@@ -272,6 +272,13 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
 
       for (const vehicle of vehicles) {
         const fromZone = zoneMap.get(vehicle.zoneId)!;
+
+        // Do not automatically choose a route at branching zones.
+        if (fromZone.nextZones.length > 1) {
+          remaining.push(vehicle);
+          continue;
+        }
+
         const targetZoneId = fromZone.nextZones[0];
         leftZones.add(vehicle.zoneId);
 
