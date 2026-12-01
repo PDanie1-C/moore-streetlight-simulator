@@ -62,7 +62,7 @@ function buildMachineGraph<S extends string, I extends string, O extends string>
     isActive: state === spec.activeState,
   }));
 
-  // Pinagsasama yung parehong (from -> to) edges para hindi magpatong-patong sa diagram
+  // pinagsasama ung parehong (from -> to) edges para di magpatong patong sa diagram
   const grouped = new Map<string, { from: S; to: S; inputs: I[] }>();
 
   for (const from of spec.states) {

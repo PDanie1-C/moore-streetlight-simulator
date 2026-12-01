@@ -32,7 +32,7 @@ export const MAIN_OUTPUTS: Record<MainState, MainOutput> = {
   'Object-Detected': 'advance_illumination',
 };
 
-// Yung mga wala sa table (Ø) automatic magiging self-loop sa resolveMainTransition
+// ung mga wala sa table (Ø) automatic magiging self-loop sa resolveMainTransition
 export const MAIN_DEFINED_TRANSITIONS: Record<
   MainState,
   Partial<Record<MainInput, MainState>>

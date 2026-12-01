@@ -66,14 +66,14 @@ flushLogs(sim);
 assertEqual(sim.getSnapshot().mainState, 'Daytime');
 assertEqual(sim.getSnapshot().mainOutput, 'lights_off');
 
-// Sasakyan pumasok habang Daytime -> dapat manatiling patay ang ilaw
+// sasakyan pumasok habang Daytime -> dapat manatiling off ung ilaw
 const dayCar = sim.spawnVehicle('Z1');
 flushLogs(sim);
 printZoneOutputs('Car at Z1 (sunny)', sim);
 assertEqual(sim.getSnapshot().mainState, 'Daytime');
 assertOk(sim.getSnapshot().zoneLights.every((z) => z.level === 'off'));
 
-// Lumimlim (rainy = 25 lux -> MED) habang may sasakyan -> mag-o-on ang advance illumination
+// Lumimlim (rainy = 25 lux -> MED) habang may sasakyan -> magoon ang advance illumination
 sim.setWeatherPreset('rainy');
 flushLogs(sim);
 printZoneOutputs('Switched to rainy (car still at Z1)', sim);
@@ -82,7 +82,7 @@ assertEqual(sim.getSnapshot().zoneLights[0].level, 'bright'); // Z1 occupied
 assertEqual(sim.getSnapshot().zoneLights[1].level, 'bright'); // Z2 ahead
 assertEqual(sim.getSnapshot().zoneLights[2].level, 'dim'); // Z3 ambient fallback (MED)
 
-// Biglang umaraw (slider = 200 lux -> HIGH) -> daytime override kahit nasa Object-Detected
+// biglang umaraw (slider = 200 lux -> HIGH) -> daytime override kahit nasa Object-Detected
 sim.setLux(200);
 flushLogs(sim);
 printZoneOutputs('Daytime override (200 lux)', sim);
