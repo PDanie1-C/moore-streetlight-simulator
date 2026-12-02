@@ -1,3 +1,9 @@
+import {
+  evaluateCoupledSequence,
+  evaluateIRSequence,
+  evaluateLuxSequence,
+  evaluateMainSequence,
+} from './evaluator';
 import { classifyLux } from './luxClassifier';
 import { createSimulator, type StreetlightSimulator } from './simulator';
 
@@ -216,5 +222,68 @@ assertEqual(parsed.road.edges.length, 8);
 console.log(
   `  Graphs serialized cleanly (${serialized.length} bytes): lux=${parsed.lux.activeState}, main=${parsed.main.activeState}, irZones=${Object.keys(parsed.ir).length}`,
 );
+
+console.log('\n=== 7. JFLAP Fast Run Evaluator & Coupled Sensor Trace ===');
+const emptyRun = evaluateMainSequence([]);
+assertEqual(emptyRun.states, ['Check']);
+assertEqual(emptyRun.outputs, ['check_sensor']);
+
+const luxRun = evaluateLuxSequence(['HIGH LUX', 'MED LUX', 'LOW LUX']);
+assertEqual(luxRun.states, ['Start', 'Bright', 'Moderate', 'Dark']);
+assertEqual(luxRun.outputs, ['WAIT', 'HIGH', 'MED', 'LOW']);
+
+const irRun = evaluateIRSequence(['DETECT', 'DETECT', 'CLEAR']);
+assertEqual(irRun.states, ['Zone Clear', 'Zone Occupied', 'Zone Occupied', 'Zone Clear']);
+assertEqual(irRun.outputs, ['SIG_CLEAR', 'SIG_DETECT', 'SIG_DETECT', 'SIG_CLEAR']);
+
+const mainRun = evaluateMainSequence([
+  'HIGH',
+  'MED',
+  'SIG_DETECT',
+  'LOW',
+  'SIG_CLEAR',
+]);
+assertEqual(mainRun.states, [
+  'Check',
+  'Daytime',
+  'Dim-Mode',
+  'Object-Detected',
+  'Object-Detected',
+  'Baseline-Mode',
+]);
+assertEqual(mainRun.outputs, [
+  'check_sensor',
+  'lights_off',
+  'lights_dim',
+  'advance_illumination',
+  'advance_illumination',
+  'lights_normal',
+]);
+console.log(`  Standalone Main Fast Run (n=${mainRun.inputs.length} -> ${mainRun.outputs.length} outputs): ${mainRun.outputs.join(' -> ')}`);
+
+const coupled = evaluateCoupledSequence(
+  { type: 'single-lane', lightCount: 3 },
+  [
+    { type: 'preset', preset: 'sunny' },
+    { type: 'ir', zoneId: 'Z1', input: 'DETECT' },
+    { type: 'lux', value: 30 },
+    { type: 'ir', zoneId: 'Z1', input: 'CLEAR' },
+    { type: 'lux', value: 120 },
+  ],
+);
+assertEqual(coupled.mainInputs, ['HIGH', 'SIG_DETECT', 'MED', 'SIG_DETECT', 'SIG_CLEAR', 'HIGH']);
+assertEqual(coupled.mainOutputs, [
+  'check_sensor',
+  'lights_off',
+  'lights_off',
+  'lights_dim',
+  'advance_illumination',
+  'lights_normal',
+  'lights_off',
+]);
+// Cross-check: dapat 100% tugma ang coupled trace sa standalone Main Fast Run
+assertEqual(evaluateMainSequence(coupled.mainInputs).outputs, coupled.mainOutputs);
+console.log(`  Coupled Trace mainInputs: [${coupled.mainInputs.join(', ')}]`);
+console.log(`  Coupled Trace mainOutputs: ${coupled.mainOutputs.join(' -> ')}`);
 
 console.log('\nAll backend checks passed!');

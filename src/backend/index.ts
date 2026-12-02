@@ -5,4 +5,5 @@ export * from './irMachine';
 export * from './mainMachine';
 export * from './roadBuilder';
 export * from './graphs';
+export * from './evaluator';
 export * from './simulator';

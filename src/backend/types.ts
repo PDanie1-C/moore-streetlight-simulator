@@ -159,3 +159,51 @@ export interface SimulationSnapshot {
   zoneLights: ZoneLightStatus[];
   logs: TransitionLogEntry[];
 }
+
+export interface EvaluationStep<S extends string, I extends string, O extends string> {
+  step: number;
+  fromState: S;
+  input: I;
+  toState: S;
+  output: O;
+}
+
+export interface EvaluationResult<S extends string, I extends string, O extends string> {
+  initialState: S;
+  initialOutput: O;
+  inputs: I[];
+  states: S[];
+  outputs: O[];
+  steps: EvaluationStep<S, I, O>[];
+  finalState: S;
+  finalOutput: O;
+}
+
+export type CoupledEvent =
+  | { type: 'lux'; value: number }
+  | { type: 'preset'; preset: WeatherPreset }
+  | { type: 'ir'; zoneId: string; input: IRInput };
+
+export interface CoupledTraceStep {
+  step: number;
+  event: CoupledEvent;
+  luxCategory?: LuxInput;
+  luxTransition?: TransitionResult<LuxState, LuxInput, LuxOutput>;
+  irTransition?: TransitionResult<IRState, IRInput, IROutput> & { zoneId: string };
+  aggregatedIR: IROutput;
+  mainTransitions: TransitionResult<MainState, MainInput, MainOutput>[];
+  mainState: MainState;
+  mainOutput: MainOutput;
+}
+
+export interface CoupledTraceResult {
+  roadConfig: RoadConfig;
+  initialMainState: MainState;
+  initialMainOutput: MainOutput;
+  mainInputs: MainInput[];
+  mainStates: MainState[];
+  mainOutputs: MainOutput[];
+  steps: CoupledTraceStep[];
+  finalMainState: MainState;
+  finalMainOutput: MainOutput;
+}
