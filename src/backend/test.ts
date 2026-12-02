@@ -79,23 +79,23 @@ flushLogs(sim);
 assertEqual(sim.getSnapshot().mainState, 'Daytime');
 assertEqual(sim.getSnapshot().mainOutput, 'lights_off');
 
-// sasakyan pumasok habang Daytime -> dapat manatiling off ung ilaw
+// sasakyan pumasok habang daytime -> dapat manatiling off ung ilaw
 const dayCar = sim.spawnVehicle('Z1');
 flushLogs(sim);
 printZoneOutputs('Car at Z1 (sunny)', sim);
 assertEqual(sim.getSnapshot().mainState, 'Daytime');
 assertOk(sim.getSnapshot().zoneLights.every((z) => z.level === 'off'));
 
-// Lumimlim (rainy = 25 lux -> MED) habang may sasakyan -> magoon ang advance illumination
+// lumimlim habang may sasakyan -> mag-on ung advance illumination
 sim.setWeatherPreset('rainy');
 flushLogs(sim);
 printZoneOutputs('Switched to rainy (car still at Z1)', sim);
 assertEqual(sim.getSnapshot().mainState, 'Object-Detected');
-assertEqual(sim.getSnapshot().zoneLights[0].level, 'bright'); // Z1 occupied
-assertEqual(sim.getSnapshot().zoneLights[1].level, 'bright'); // Z2 ahead
-assertEqual(sim.getSnapshot().zoneLights[2].level, 'dim'); // Z3 ambient fallback (MED)
+assertEqual(sim.getSnapshot().zoneLights[0].level, 'bright');
+assertEqual(sim.getSnapshot().zoneLights[1].level, 'bright');
+assertEqual(sim.getSnapshot().zoneLights[2].level, 'dim');
 
-// biglang umaraw (slider = 200 lux -> HIGH) -> daytime override kahit nasa Object-Detected
+// biglang umaraw -> daytime override kahit nasa object-detected
 sim.setLux(200);
 flushLogs(sim);
 printZoneOutputs('Daytime override (200 lux)', sim);
@@ -118,7 +118,7 @@ assertEqual(
   ['bright', 'bright', 'normal', 'normal'],
 );
 
-sim.stepVehicle(car1.id); // Z1 -> Z2
+sim.stepVehicle(car1.id);
 flushLogs(sim);
 printZoneOutputs('Step Z2', sim);
 assertEqual(
@@ -126,8 +126,8 @@ assertEqual(
   ['normal', 'bright', 'bright', 'normal'],
 );
 
-sim.stepVehicle(car1.id); // Z2 -> Z3
-sim.stepVehicle(car1.id); // Z3 -> Z4
+sim.stepVehicle(car1.id);
+sim.stepVehicle(car1.id);
 flushLogs(sim);
 printZoneOutputs('Step Z4', sim);
 assertEqual(
@@ -135,7 +135,7 @@ assertEqual(
   ['normal', 'normal', 'normal', 'bright'],
 );
 
-const exited = sim.stepVehicle(car1.id); // exit
+const exited = sim.stepVehicle(car1.id);
 assertEqual(exited, null);
 flushLogs(sim);
 printZoneOutputs('Exited road', sim);
@@ -148,7 +148,7 @@ logCursor = 0;
 assertEqual(sim.getLogs().length, 0);
 assertEqual(sim.getSnapshot().mainState, 'Check');
 
-sim.setWeatherPreset('cloudy'); // 55 lux -> MED -> Dim-Mode
+sim.setWeatherPreset('cloudy');
 const laneACar = sim.spawnVehicle('A1');
 const laneBCar = sim.spawnVehicle('B3');
 flushLogs(sim);
@@ -166,7 +166,7 @@ assertEqual(lightsById(sim), {
   B3: 'bright',
 });
 
-sim.stepAllVehicles(); // A1->A2, B3->B2
+sim.stepAllVehicles();
 flushLogs(sim);
 printZoneOutputs('After stepAll (A2 & B2)', sim);
 assertEqual(lightsById(sim), {
@@ -185,7 +185,7 @@ assertEqual(sim.getSnapshot().mainState, 'Baseline-Mode');
 console.log('\n=== 5. 4-Way Intersection Diverting Paths ===');
 sim.setRoadConfig({ type: 'intersection' });
 logCursor = 0;
-sim.setWeatherPreset('foggy'); // 35 lux -> MED -> Dim-Mode
+sim.setWeatherPreset('foggy');
 
 const intCar = sim.spawnVehicle('N_IN');
 flushLogs(sim);
@@ -194,7 +194,7 @@ assertEqual(lightsById(sim).N_IN, 'bright');
 assertEqual(lightsById(sim).CENTER, 'bright');
 assertEqual(lightsById(sim).E_OUT, 'dim');
 
-sim.stepVehicle(intCar.id); // N_IN -> CENTER
+sim.stepVehicle(intCar.id);
 flushLogs(sim);
 printZoneOutputs('Inside CENTER (all 4 exits lit)', sim);
 const centerLights = lightsById(sim);
@@ -205,14 +205,14 @@ assertEqual(centerLights.E_OUT, 'bright');
 assertEqual(centerLights.W_OUT, 'bright');
 assertEqual(centerLights.N_IN, 'dim');
 
-sim.stepVehicle(intCar.id, 'E_OUT'); // CENTER -> E_OUT
+sim.stepVehicle(intCar.id, 'E_OUT');
 flushLogs(sim);
 printZoneOutputs('Diverted to E_OUT', sim);
 assertEqual(lightsById(sim).E_OUT, 'bright');
 assertEqual(lightsById(sim).N_OUT, 'dim');
 assertEqual(lightsById(sim).CENTER, 'dim');
 
-sim.stepVehicle(intCar.id); // Exit intersection
+sim.stepVehicle(intCar.id);
 flushLogs(sim);
 printZoneOutputs('Exited intersection', sim);
 assertEqual(sim.getSnapshot().mainState, 'Baseline-Mode');
@@ -288,7 +288,7 @@ assertEqual(coupled.mainOutputs, [
   'lights_normal',
   'lights_off',
 ]);
-// Cross-check: dapat 100% tugma ang coupled trace sa standalone Main Fast Run
+// dapat 100% tugma ung coupled trace sa standalone main fast run
 assertEqual(evaluateMainSequence(coupled.mainInputs).outputs, coupled.mainOutputs);
 console.log(`  Coupled Trace mainInputs: [${coupled.mainInputs.join(', ')}]`);
 console.log(`  Coupled Trace mainOutputs: ${coupled.mainOutputs.join(' -> ')}`);
@@ -314,7 +314,7 @@ assertEqual(medCell.isUndefined, true);
 assertEqual(medCell.isSelfLoop, true);
 assertEqual(sigClearCell.isUndefined, false);
 assertEqual(sigClearCell.nextState, 'Baseline-Mode');
-assertEqual(sigClearCell.isActive, true); // huling transition sa section 5 ay Object-Detected --(SIG_CLEAR)--> Baseline-Mode
+assertEqual(sigClearCell.isActive, true); // huling transition sa section 5 ay object-detected --(sig_clear)--> baseline-mode
 assertEqual(getTransitionTables(sim.getGraphs()).main.activeState, 'Baseline-Mode');
 console.log(
   `  Definitions + live 2D tables verified (active Main cell: ${tables.main.lastTransition?.from} + ${tables.main.lastTransition?.input} -> ${tables.main.lastTransition?.to}).`,

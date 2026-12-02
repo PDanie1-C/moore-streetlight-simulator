@@ -65,7 +65,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
   let nextLogId = 1;
   let nextVehicleId = 1;
 
-  // Reset lahat pag bago ang road config para hindi mag-mutate yung finite set ng IR machines mid-run
+  // reset lahat pag nagbago road config para di mag-mutate ung ir machines mid-run
   function init(config: RoadConfig): void {
     roadConfig = { ...config };
     zones = buildRoad(config);
@@ -137,7 +137,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       const mainRes = mainMachine.step(luxRes.output);
       recordLog('main', mainRes);
 
-      // Kung may nakatambay nang sasakyan habang lumipat mula Daytime/Check pa-Dim o Baseline, i-trigger agad yung active IR signal
+      // pag may nakatambay nang sasakyan habang lumipat pa-dim/baseline, i-trigger agad ung active ir
       if (
         getAggregatedIR() === 'SIG_DETECT' &&
         (mainRes.toState === 'Dim-Mode' || mainRes.toState === 'Baseline-Mode')
@@ -278,7 +278,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       for (const vehicle of vehicles) {
         const fromZone = zoneMap.get(vehicle.zoneId)!;
 
-        // Do not automatically choose a route at branching zones.
+        // wag muna pumili ng exit kusa pag nasa branching zone (tulad ng center)
         if (fromZone.nextZones.length > 1) {
           remaining.push(vehicle);
           continue;

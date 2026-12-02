@@ -316,7 +316,7 @@ export interface ScenarioRunner {
   getSimulator: () => StreetlightSimulator;
 }
 
-// Pwedeng ipasa yung live simulator ng UI para makita step-by-step habang nagde-defense
+// pwedeng ipasa ung live simulator ng ui para makita step-by-step sa defense
 export function createScenarioRunner(
   scenario: ScenarioDefinition,
   externalSim?: StreetlightSimulator,

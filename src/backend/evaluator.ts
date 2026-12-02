@@ -38,7 +38,7 @@ import type {
   TransitionResult,
 } from './types';
 
-// Sa Moore Machine (pati sa JFLAP 7.1), n inputs ay nagbibigay ng n + 1 states at outputs simula sa q0 / λ(q0)
+// sa moore machine (pati jflap 7.1), n inputs = n + 1 states at outputs simula q0 / λ(q0)
 function evaluateSequence<S extends string, I extends string, O extends string>(
   initialState: S,
   outputsMap: Record<S, O>,
@@ -115,7 +115,7 @@ export function evaluateMainSequence(
   );
 }
 
-// Pure coupled trace na hiwalay sa live simulator — pwedeng i-feed ang mainInputs diretso sa JFLAP para i-verify
+// hiwalay sa live simulator para pwedeng i-feed diretso ung mainInputs sa jflap
 export function evaluateCoupledSequence(
   roadConfig: RoadConfig,
   events: readonly CoupledEvent[],
@@ -169,7 +169,7 @@ export function evaluateCoupledSequence(
       if (luxTransition.output !== 'WAIT') {
         const mainRes = pushMain(luxTransition.output, mainTransitions);
 
-        // Pareho sa simulator: pag lumipat pa-Dim/Baseline habang may occupied zone pa, i-apply agad yung active IR
+        // pag lumipat pa-dim/baseline habang may occupied zone pa, i-apply agad ung active ir
         if (
           getAggregatedIR() === 'SIG_DETECT' &&
           (mainRes.toState === 'Dim-Mode' || mainRes.toState === 'Baseline-Mode')

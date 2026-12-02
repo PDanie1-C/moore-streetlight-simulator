@@ -246,7 +246,7 @@ function buildTransitionTable<S extends string, I extends string, O extends stri
         nextState,
         isSelfLoop: nextState === state,
         isUndefined: spec.isUndefined ? spec.isUndefined(state, input) : false,
-        // Hina-highlight lang yung eksaktong (from, input) cell na huling tinamaan
+        // highlight lang ung eksaktong (from, input) cell na huling tinamaan
         isActive:
           spec.lastTransition !== null &&
           spec.lastTransition.from === state &&
@@ -319,7 +319,7 @@ export function buildMainTable(
   });
 }
 
-// Kung walang pinasang live graphs, ibabalik ang initial-state tables bilang static reference
+// pag walang pinasang live graphs, initial-state tables muna ibabalik
 export function getTransitionTables(
   graphs?: SimulationGraphs,
 ): SimulationTransitionTables {
