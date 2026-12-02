@@ -4,7 +4,14 @@ import {
   evaluateLuxSequence,
   evaluateMainSequence,
 } from './evaluator';
+import { getMachineDefinitions, getTransitionTables } from './graphs';
+import { exportLogsToCsv, exportLogsToJson } from './logExporter';
 import { classifyLux } from './luxClassifier';
+import {
+  createScenarioRunner,
+  DEFENSE_SCENARIOS,
+  runAllScenarios,
+} from './scenarios';
 import { createSimulator, type StreetlightSimulator } from './simulator';
 
 function assertEqual<T>(actual: T, expected: T, label?: string): void {
@@ -285,5 +292,68 @@ assertEqual(coupled.mainOutputs, [
 assertEqual(evaluateMainSequence(coupled.mainInputs).outputs, coupled.mainOutputs);
 console.log(`  Coupled Trace mainInputs: [${coupled.mainInputs.join(', ')}]`);
 console.log(`  Coupled Trace mainOutputs: ${coupled.mainOutputs.join(' -> ')}`);
+
+console.log('\n=== 8. Formal Definitions & Live 2D Transition Tables ===');
+const defs = getMachineDefinitions();
+assertEqual(defs.lux.states, ['Start', 'Bright', 'Moderate', 'Dark']);
+assertEqual(defs.lux.initialState, 'Start');
+assertEqual(defs.ir.inputAlphabet, ['CLEAR', 'DETECT']);
+assertEqual(defs.main.outputAlphabet, [
+  'check_sensor',
+  'lights_off',
+  'lights_dim',
+  'lights_normal',
+  'advance_illumination',
+]);
+
+const tables = sim.getTransitionTables();
+const mainRowObj = tables.main.rows.find((r) => r.state === 'Object-Detected')!;
+const medCell = mainRowObj.cells.find((c) => c.input === 'MED')!;
+const sigClearCell = mainRowObj.cells.find((c) => c.input === 'SIG_CLEAR')!;
+assertEqual(medCell.isUndefined, true);
+assertEqual(medCell.isSelfLoop, true);
+assertEqual(sigClearCell.isUndefined, false);
+assertEqual(sigClearCell.nextState, 'Baseline-Mode');
+assertEqual(sigClearCell.isActive, true); // huling transition sa section 5 ay Object-Detected --(SIG_CLEAR)--> Baseline-Mode
+assertEqual(getTransitionTables(sim.getGraphs()).main.activeState, 'Baseline-Mode');
+console.log(
+  `  Definitions + live 2D tables verified (active Main cell: ${tables.main.lastTransition?.from} + ${tables.main.lastTransition?.input} -> ${tables.main.lastTransition?.to}).`,
+);
+
+console.log('\n=== 9. Predefined Defense Scenarios (Step-by-Step & Run-All) ===');
+const allScenarioResults = runAllScenarios();
+assertEqual(allScenarioResults.length, DEFENSE_SCENARIOS.length);
+for (const res of allScenarioResults) {
+  assertOk(res.passed, `Scenario "${res.title}" failed: ${JSON.stringify(res.steps)}`);
+  console.log(`  [PASS] ${res.title} (${res.steps.length} steps)`);
+}
+
+const stepper = createScenarioRunner(DEFENSE_SCENARIOS[0]);
+const firstStep = stepper.nextStep();
+assertOk(firstStep !== null && firstStep.passed);
+assertEqual(stepper.getProgress().current, 1);
+assertEqual(stepper.isDone(), false);
+const completed = stepper.runRemaining();
+assertOk(completed.passed);
+assertEqual(stepper.isDone(), true);
+console.log('  Step-by-step runner passed.');
+
+console.log('\n=== 10. Log Exporter (CSV & JSON) ===');
+const sampleLogs = sim.getLogs();
+const csv = exportLogsToCsv(sampleLogs);
+const csvLines = csv.split('\n');
+assertEqual(
+  csvLines[0],
+  'id,timestamp,isoTime,machine,zoneId,fromState,input,toState,output',
+);
+assertEqual(csvLines.length, sampleLogs.length + 1);
+
+const jsonText = exportLogsToJson(sampleLogs);
+const parsedLogs = JSON.parse(jsonText);
+assertEqual(parsedLogs.length, sampleLogs.length);
+assertEqual(parsedLogs[0].fromState, sampleLogs[0].fromState);
+console.log(
+  `  Exported ${sampleLogs.length} logs (${csv.length} bytes CSV, ${jsonText.length} bytes JSON).`,
+);
 
 console.log('\nAll backend checks passed!');

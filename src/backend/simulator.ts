@@ -1,7 +1,10 @@
 import {
   buildIRGraph,
+  buildIRTable,
   buildLuxGraph,
+  buildLuxTable,
   buildMainGraph,
+  buildMainTable,
   buildRoadGraph,
 } from './graphs';
 import { createIRMachine, type IRMachine } from './irMachine';
@@ -19,6 +22,7 @@ import type {
   RoadConfig,
   SimulationGraphs,
   SimulationSnapshot,
+  SimulationTransitionTables,
   TransitionLogEntry,
   TransitionResult,
   Vehicle,
@@ -39,6 +43,7 @@ export interface StreetlightSimulator {
   removeVehicle: (vehicleId: string) => void;
   getSnapshot: () => SimulationSnapshot;
   getGraphs: () => SimulationGraphs;
+  getTransitionTables: () => SimulationTransitionTables;
   getLogs: () => TransitionLogEntry[];
 }
 
@@ -363,6 +368,28 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
           mainMachine.getLastTransition(),
         ),
         road: buildRoadGraph(roadConfig.type, zones, zoneLights),
+      };
+    },
+
+    getTransitionTables(): SimulationTransitionTables {
+      const ir: SimulationTransitionTables['ir'] = {};
+
+      for (const zone of zones) {
+        const machine = irMachines[zone.id];
+        ir[zone.id] = buildIRTable(
+          zone.id,
+          machine.getState(),
+          machine.getLastTransition(),
+        );
+      }
+
+      return {
+        lux: buildLuxTable(luxMachine.getState(), luxMachine.getLastTransition()),
+        ir,
+        main: buildMainTable(
+          mainMachine.getState(),
+          mainMachine.getLastTransition(),
+        ),
       };
     },
 

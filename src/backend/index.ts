@@ -7,3 +7,5 @@ export * from './roadBuilder';
 export * from './graphs';
 export * from './evaluator';
 export * from './simulator';
+export * from './scenarios';
+export * from './logExporter';
