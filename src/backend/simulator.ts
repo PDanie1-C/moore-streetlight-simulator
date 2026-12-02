@@ -289,6 +289,10 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
         }
       }
 
+      if (leftZones.size === 0 && enteredZones.size === 0) {
+        return;
+      }
+
       vehicles = remaining;
 
       for (const zoneId of leftZones) {
