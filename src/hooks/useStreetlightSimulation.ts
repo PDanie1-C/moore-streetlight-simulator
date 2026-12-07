@@ -2,6 +2,18 @@
 import { useCallback, useState } from 'react';
 
 import {
+  createScenarioRunner,
+  DEFENSE_SCENARIOS,
+  type ScenarioRunner,
+} from '../backend/scenarios';
+
+import type {
+  ScenarioStepResult,
+  ScenarioDefinition,
+  ScenarioRunResult,
+} from '../backend/types';
+
+import {
   createSimulator,
   type StreetlightSimulator,
 } from '../backend';
@@ -102,6 +114,72 @@ export function useStreetlightSimulation() {
     [simulator, refresh]
   );
 
+  // Defense Scenario Runner
+  const [scenarioRunner, setScenarioRunner] =
+    useState<ScenarioRunner | null>(null);
+
+  const [scenarioProgress, setScenarioProgress] = useState<{
+    current: number;
+    total: number;
+    results: ScenarioStepResult[];
+  } | null>(null);
+
+  const [scenarioResult, setScenarioResult] =
+    useState<ScenarioRunResult | null>(null);
+  
+  // Defense Scenario Controls
+  const startScenario = useCallback(
+    (scenario: ScenarioDefinition) => {
+      const runner = createScenarioRunner(scenario, simulator);
+
+      setScenarioRunner(runner);
+      setScenarioProgress(runner.getProgress());
+      setScenarioResult(null);
+
+      refresh();
+    },
+    [simulator, refresh]
+  );
+
+  const nextScenarioStep = useCallback(() => {
+    if (!scenarioRunner || scenarioRunner.isDone()) return;
+
+    scenarioRunner.nextStep();
+
+    const updatedProgress = scenarioRunner.getProgress();
+    setScenarioProgress(updatedProgress);
+
+    // Generate the final result when the last step is completed manually.
+    if (scenarioRunner.isDone()) {
+      setScenarioResult(scenarioRunner.runRemaining());
+    }
+
+    refresh();
+  }, [scenarioRunner, refresh]);
+
+  const runRemainingScenarioSteps = useCallback(() => {
+    if (!scenarioRunner || scenarioRunner.isDone()) return;
+
+    const result = scenarioRunner.runRemaining();
+
+    setScenarioProgress(scenarioRunner.getProgress());
+    setScenarioResult(result);
+
+    refresh();
+  }, [scenarioRunner, refresh]);
+
+  const resetScenario = useCallback(() => {
+    if (!scenarioRunner) return;
+
+    scenarioRunner.reset();
+
+    setScenarioProgress(scenarioRunner.getProgress());
+    setScenarioResult(null);
+
+    refresh();
+  }, [scenarioRunner, refresh]);
+
+
   return {
     snapshot,
     graphs,
@@ -116,5 +194,14 @@ export function useStreetlightSimulation() {
 
     reset,
     setRoadConfig,
+
+    defenseScenarios: DEFENSE_SCENARIOS,
+    scenarioProgress,
+    scenarioResult,
+
+    startScenario,
+    nextScenarioStep,
+    runRemainingScenarioSteps,
+    resetScenario,
   };
 }

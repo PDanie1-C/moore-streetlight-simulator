@@ -30,6 +30,15 @@ function App() {
     removeVehicle,
     reset,
     setRoadConfig,
+
+    // Defense Scenario Runner
+    defenseScenarios,
+    scenarioProgress,
+    scenarioResult,
+    startScenario,
+    nextScenarioStep,
+    runRemainingScenarioSteps,
+    resetScenario,
   } = useStreetlightSimulation();
 
   return (
@@ -65,21 +74,32 @@ function App() {
             </DashboardPanel>
           </div>
 
-          {/* Right Column: Sensor Controls */}
+          {/* Right Column: Control Center */}
           <div className="min-w-0">
             <DashboardPanel
-              id="sensor-controls"
-              title="Sensor Controls"
-              description="Adjust ambient light conditions and simulate vehicle detection."
+              id="control-center"
+              title="Control Center"
+              description="Manage ambient lighting, vehicle detection, and defense scenarios."
             >
               <SensorControls
                 snapshot={snapshot}
+
                 setLux={setLux}
                 setWeatherPreset={setWeatherPreset}
+
                 spawnVehicle={spawnVehicle}
                 stepVehicle={stepVehicle}
                 stepAllVehicles={stepAllVehicles}
                 removeVehicle={removeVehicle}
+
+                defenseScenarios={defenseScenarios}
+                scenarioProgress={scenarioProgress}
+                scenarioResult={scenarioResult}
+
+                startScenario={startScenario}
+                nextScenarioStep={nextScenarioStep}
+                runRemainingScenarioSteps={runRemainingScenarioSteps}
+                resetScenario={resetScenario}
               />
             </DashboardPanel>
           </div>
