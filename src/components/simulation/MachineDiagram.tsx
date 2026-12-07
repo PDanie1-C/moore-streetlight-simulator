@@ -101,12 +101,6 @@ function MachineStateNode({ data }: NodeProps<MachineFlowNode>) {
           {data.output}
         </p>
       </div>
-
-      {data.isActive && (
-        <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-amber-400 text-[10px] font-bold text-white">
-          ✓
-        </span>
-      )}
     </div>
   );
 }

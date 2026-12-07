@@ -22,6 +22,7 @@ function App() {
   const {
     snapshot,
     graphs,
+    transitionTables,
     setLux,
     setWeatherPreset,
     spawnVehicle,
@@ -152,7 +153,10 @@ function App() {
                 </p>
               </div>
 
-              <MachineDiagrams graphs={graphs} />
+              <MachineDiagrams
+                graphs={graphs}
+                transitionTables={transitionTables}
+              />
             </section>
 
             {/* Transition Logs */}

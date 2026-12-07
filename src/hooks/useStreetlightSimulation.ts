@@ -22,6 +22,7 @@ import type {
   RoadConfig,
   SimulationSnapshot,
   SimulationGraphs,
+  SimulationTransitionTables,
   WeatherPreset,
 } from '../backend/types';
 
@@ -45,10 +46,17 @@ export function useStreetlightSimulation() {
     () => simulator.getGraphs()
   );
 
+  // Transiton Table state
+  const [transitionTables, setTransitionTables] =
+  useState<SimulationTransitionTables>(
+    () => simulator.getTransitionTables()
+  );
+
   // Synchronize React with the simulator.
   const refresh = useCallback(() => {
     setSnapshot(simulator.getSnapshot());
     setGraphs(simulator.getGraphs());
+    setTransitionTables(simulator.getTransitionTables());
   }, [simulator]);
 
   // Sensor controls
@@ -183,6 +191,7 @@ export function useStreetlightSimulation() {
   return {
     snapshot,
     graphs,
+    transitionTables,
 
     setLux,
     setWeatherPreset,
