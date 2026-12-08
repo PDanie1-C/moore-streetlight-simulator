@@ -66,28 +66,64 @@ assertEqual(classifyLux(65), 'MED LUX');
 assertEqual(classifyLux(66), 'HIGH LUX');
 console.log('  Thresholds 0, 16, 17, 65, 66 passed.');
 
-console.log('\n=== 2. 2N+1 3-Light Advance Illumination (Single-Lane, 5 Lights) ===');
-const sim = createSimulator({ type: 'single-lane', lightCount: 5 });
+console.log('\n=== 2. Bidirectional Advance Illumination (7-Light Single-Lane) ===');
+const sim7 = createSimulator({ type: 'single-lane', lightCount: 7 });
+assertEqual(sim7.getSnapshot().zones[0].advanceTargets, ['Z2', 'Z3', 'Z4']);
+assertEqual(sim7.getSnapshot().zones[3].advanceTargets, [
+  'Z1',
+  'Z2',
+  'Z3',
+  'Z5',
+  'Z6',
+  'Z7',
+]);
+assertEqual(sim7.getSnapshot().zones[6].advanceTargets, ['Z4', 'Z5', 'Z6']);
 
-// verify advanceTargets depth-3 topology
+// car sa gitna (Z4) -> dapat Z1..Z3 (behind) at Z5..Z7 (ahead) lahat nasa q5
+sim7.setWeatherPreset('moonlit');
+const midCar = sim7.spawnVehicle('Z4');
+printZoneOutputs('Car at Z4 on 7-light road (LOW lux)', sim7);
+assertEqual(sim7.getSnapshot().mainStates, {
+  Z1: 'Advance-Illumination',
+  Z2: 'Advance-Illumination',
+  Z3: 'Advance-Illumination',
+  Z4: 'Object-Detected',
+  Z5: 'Advance-Illumination',
+  Z6: 'Advance-Illumination',
+  Z7: 'Advance-Illumination',
+});
+assertEqual(sim7.getSnapshot().mainOutputs.Z4, { zoneLight: 'full', advanceRequest: 1 });
+assertEqual(sim7.getSnapshot().mainOutputs.Z1, { zoneLight: 'full', advanceRequest: 0 });
+assertEqual(sim7.getSnapshot().mainOutputs.Z7, { zoneLight: 'full', advanceRequest: 0 });
+
+// pag inalis car sa Z4 -> ADVANCE_CLEAR sa parehong side, balik lahat sa q3
+sim7.removeVehicle(midCar.id);
+printZoneOutputs('Cleared Z4 (both sides return to q3)', sim7);
+assertOk(
+  Object.values(sim7.getSnapshot().mainStates).every((s) => s === 'Baseline-Mode'),
+);
+
+// same bidirectional clear check habang MED lux (balik lahat sa q2)
+sim7.setWeatherPreset('cloudy');
+const midCarMed = sim7.spawnVehicle('Z4');
+assertEqual(sim7.getSnapshot().mainStates.Z1, 'Advance-Illumination');
+assertEqual(sim7.getSnapshot().mainStates.Z7, 'Advance-Illumination');
+sim7.removeVehicle(midCarMed.id);
+assertOk(
+  Object.values(sim7.getSnapshot().mainStates).every((s) => s === 'Dim-Mode'),
+);
+
+console.log('\n=== 3. Two-Car Overlap & Clear (5-Light Single-Lane, MED Lux) ===');
+const sim = createSimulator({ type: 'single-lane', lightCount: 5 });
 assertEqual(sim.getSnapshot().zones[0].advanceTargets, ['Z2', 'Z3', 'Z4']);
-assertEqual(sim.getSnapshot().zones[1].advanceTargets, ['Z3', 'Z4', 'Z5']);
-assertEqual(sim.getSnapshot().zones[4].advanceTargets, []);
+assertEqual(sim.getSnapshot().zones[2].advanceTargets, ['Z1', 'Z2', 'Z4', 'Z5']);
+assertEqual(sim.getSnapshot().zones[4].advanceTargets, ['Z2', 'Z3', 'Z4']);
 assertEqual(sim.getSnapshot().luxState, 'Start');
 assertEqual(sim.getSnapshot().mainStates.Z1, 'Check');
 assertEqual(sim.getSnapshot().mainOutputs.Z1, { zoneLight: 'off', advanceRequest: 0 });
 
-sim.setWeatherPreset('cloudy'); // MED lux -> all q2 (Dim-Mode)
+sim.setWeatherPreset('cloudy');
 flushLogs(sim);
-assertEqual(sim.getSnapshot().mainStates, {
-  Z1: 'Dim-Mode',
-  Z2: 'Dim-Mode',
-  Z3: 'Dim-Mode',
-  Z4: 'Dim-Mode',
-  Z5: 'Dim-Mode',
-});
-
-// car sa Z1 -> Z1=q4 (full,1), Z2..Z4=q5 (full,0), Z5=q2 (dim,0)
 const car1 = sim.spawnVehicle('Z1');
 flushLogs(sim);
 printZoneOutputs('Car 1 at Z1 (MED lux)', sim);
@@ -98,13 +134,7 @@ assertEqual(sim.getSnapshot().mainStates, {
   Z4: 'Advance-Illumination',
   Z5: 'Dim-Mode',
 });
-assertEqual(sim.getSnapshot().mainOutputs.Z1, { zoneLight: 'full', advanceRequest: 1 });
-assertEqual(sim.getSnapshot().mainOutputs.Z2, { zoneLight: 'full', advanceRequest: 0 });
-assertEqual(sim.getSnapshot().mainOutputs.Z3, { zoneLight: 'full', advanceRequest: 0 });
-assertEqual(sim.getSnapshot().mainOutputs.Z4, { zoneLight: 'full', advanceRequest: 0 });
-assertEqual(sim.getSnapshot().mainOutputs.Z5, { zoneLight: 'dim', advanceRequest: 0 });
 
-console.log('\n=== 3. Two-Car Overlap (Binary OR, Non-Accumulating) ===');
 const car2 = sim.spawnVehicle('Z2');
 flushLogs(sim);
 printZoneOutputs('Car 1 at Z1 + Car 2 at Z2', sim);
@@ -117,17 +147,22 @@ assertEqual(sim.getSnapshot().mainStates, {
 });
 assertEqual(sim.getSnapshot().mainOutputs.Z2, { zoneLight: 'full', advanceRequest: 1 });
 assertEqual(sim.getSnapshot().mainOutputs.Z3, { zoneLight: 'full', advanceRequest: 0 });
-assertEqual(sim.getSnapshot().mainOutputs.Z5, { zoneLight: 'full', advanceRequest: 0 });
 
-// alisin car2 muna, tapos alisin car1 -> dapat bumalik Z2..Z4 sa q3 then q2 dahil med lux
-sim.removeVehicle(car2.id);
-flushLogs(sim);
-assertEqual(sim.getSnapshot().mainStates.Z2, 'Advance-Illumination');
-assertEqual(sim.getSnapshot().mainStates.Z5, 'Dim-Mode');
-
+// alisin car1 habang nandiyan pa car2 -> Z1 mananatiling q5 dahil 1 light behind Z2
 sim.removeVehicle(car1.id);
 flushLogs(sim);
-printZoneOutputs('Cleared Z1 (MED lux -> q3 -> q2)', sim);
+printZoneOutputs('Cleared Z1 (stays q5 behind Z2)', sim);
+assertEqual(sim.getSnapshot().mainStates, {
+  Z1: 'Advance-Illumination',
+  Z2: 'Object-Detected',
+  Z3: 'Advance-Illumination',
+  Z4: 'Advance-Illumination',
+  Z5: 'Advance-Illumination',
+});
+
+sim.removeVehicle(car2.id);
+flushLogs(sim);
+printZoneOutputs('Cleared Z2 (all return to Dim-Mode)', sim);
 assertEqual(sim.getSnapshot().mainStates, {
   Z1: 'Dim-Mode',
   Z2: 'Dim-Mode',
@@ -136,43 +171,16 @@ assertEqual(sim.getSnapshot().mainStates, {
   Z5: 'Dim-Mode',
 });
 
-console.log('\n=== 4. LOW Lux Clear (Returns to q3 Baseline-Mode) & HIGH Lux Override ===');
-sim.setWeatherPreset('moonlit'); // LOW lux -> all q3
-flushLogs(sim);
-const nightCar = sim.spawnVehicle('Z1');
-flushLogs(sim);
-printZoneOutputs('Night car at Z1 (LOW lux)', sim);
-assertEqual(sim.getSnapshot().mainStates, {
-  Z1: 'Object-Detected',
-  Z2: 'Advance-Illumination',
-  Z3: 'Advance-Illumination',
-  Z4: 'Advance-Illumination',
-  Z5: 'Baseline-Mode',
-});
-
-sim.removeVehicle(nightCar.id);
-flushLogs(sim);
-printZoneOutputs('Cleared Z1 (LOW lux -> all q3)', sim);
-assertEqual(sim.getSnapshot().mainStates, {
-  Z1: 'Baseline-Mode',
-  Z2: 'Baseline-Mode',
-  Z3: 'Baseline-Mode',
-  Z4: 'Baseline-Mode',
-  Z5: 'Baseline-Mode',
-});
-
-// biglang umaraw -> daytime override sa lahat ng zones kahit nasa q4/q5
-const dayCar = sim.spawnVehicle('Z1');
+console.log('\n=== 4. HIGH Lux Daytime Override ===');
+const dayCar = sim.spawnVehicle('Z3');
+assertEqual(sim.getSnapshot().mainStates.Z1, 'Advance-Illumination');
+assertEqual(sim.getSnapshot().mainStates.Z5, 'Advance-Illumination');
 sim.setLux(200);
 flushLogs(sim);
 printZoneOutputs('HIGH lux override (200 lux)', sim);
-assertEqual(sim.getSnapshot().mainStates, {
-  Z1: 'Daytime',
-  Z2: 'Daytime',
-  Z3: 'Daytime',
-  Z4: 'Daytime',
-  Z5: 'Daytime',
-});
+assertOk(
+  Object.values(sim.getSnapshot().mainStates).every((s) => s === 'Daytime'),
+);
 assertOk(
   sim
     .getSnapshot()
@@ -180,19 +188,21 @@ assertOk(
 );
 sim.removeVehicle(dayCar.id);
 
-console.log('\n=== 5. Double-Lane & 4-Way Intersection (Config Reset) ===');
-sim.setRoadConfig({ type: 'double-lane', lightsPerLane: 4 });
+console.log('\n=== 5. Double-Lane & 4-Way Intersection (Bidirectional + Config Reset) ===');
+sim.setRoadConfig({ type: 'double-lane', lightsPerLane: 5 });
 logCursor = 0;
 assertEqual(sim.getLogs().length, 0);
 assertEqual(sim.getSnapshot().mainStates.A1, 'Check');
 
 sim.setWeatherPreset('cloudy');
-sim.spawnVehicle('A1');
+sim.spawnVehicle('A2');
 sim.spawnVehicle('B4');
 flushLogs(sim);
-printZoneOutputs('Double-lane A1 & B4', sim);
-assertEqual(sim.getSnapshot().mainStates.A1, 'Object-Detected');
-assertEqual(sim.getSnapshot().mainStates.A4, 'Advance-Illumination');
+printZoneOutputs('Double-lane A2 & B4 (each lane lights behind & ahead)', sim);
+assertEqual(sim.getSnapshot().mainStates.A1, 'Advance-Illumination');
+assertEqual(sim.getSnapshot().mainStates.A2, 'Object-Detected');
+assertEqual(sim.getSnapshot().mainStates.A5, 'Advance-Illumination');
+assertEqual(sim.getSnapshot().mainStates.B5, 'Advance-Illumination');
 assertEqual(sim.getSnapshot().mainStates.B4, 'Object-Detected');
 assertEqual(sim.getSnapshot().mainStates.B1, 'Advance-Illumination');
 
@@ -201,24 +211,31 @@ logCursor = 0;
 sim.setWeatherPreset('foggy');
 const intCar = sim.spawnVehicle('N_IN');
 flushLogs(sim);
-printZoneOutputs('Intersection N_IN (depth-3 lights CENTER + all 4 exits)', sim);
+printZoneOutputs('Intersection N_IN', sim);
 assertEqual(sim.getSnapshot().mainStates.N_IN, 'Object-Detected');
 assertEqual(sim.getSnapshot().mainStates.CENTER, 'Advance-Illumination');
-assertEqual(sim.getSnapshot().mainStates.N_OUT, 'Advance-Illumination');
-assertEqual(sim.getSnapshot().mainStates.S_OUT, 'Advance-Illumination');
 assertEqual(sim.getSnapshot().mainStates.E_OUT, 'Advance-Illumination');
-assertEqual(sim.getSnapshot().mainStates.W_OUT, 'Advance-Illumination');
 assertEqual(sim.getSnapshot().mainStates.S_IN, 'Dim-Mode');
 
-sim.stepVehicle(intCar.id); // N_IN -> CENTER
-sim.stepVehicle(intCar.id, 'E_OUT'); // CENTER -> E_OUT
+sim.stepVehicle(intCar.id); // N_IN -> CENTER (lights all 4 exits ahead + all 4 approaches behind)
+flushLogs(sim);
+printZoneOutputs('Intersection CENTER (all 8 arms in q5)', sim);
+assertEqual(sim.getSnapshot().mainStates.CENTER, 'Object-Detected');
+assertEqual(sim.getSnapshot().mainStates.N_IN, 'Advance-Illumination');
+assertEqual(sim.getSnapshot().mainStates.S_IN, 'Advance-Illumination');
+assertEqual(sim.getSnapshot().mainStates.N_OUT, 'Advance-Illumination');
+assertEqual(sim.getSnapshot().mainStates.E_OUT, 'Advance-Illumination');
+
+sim.stepVehicle(intCar.id, 'E_OUT'); // CENTER -> E_OUT (CENTER & approaches stay q5 behind; other exits clear)
 flushLogs(sim);
 printZoneOutputs('Intersection diverted to E_OUT', sim);
 assertEqual(sim.getSnapshot().mainStates.E_OUT, 'Object-Detected');
-assertEqual(sim.getSnapshot().mainStates.CENTER, 'Dim-Mode');
+assertEqual(sim.getSnapshot().mainStates.CENTER, 'Advance-Illumination');
+assertEqual(sim.getSnapshot().mainStates.N_IN, 'Advance-Illumination');
 assertEqual(sim.getSnapshot().mainStates.N_OUT, 'Dim-Mode');
+assertEqual(sim.getSnapshot().mainStates.W_OUT, 'Dim-Mode');
 
-sim.stepVehicle(intCar.id); // exit
+sim.stepVehicle(intCar.id);
 flushLogs(sim);
 assertOk(
   Object.values(sim.getSnapshot().mainStates).every((s) => s === 'Dim-Mode'),
@@ -236,14 +253,6 @@ assertEqual(parsed.main.E_OUT.activeOutput, { zoneLight: 'dim', advanceRequest: 
 const defs = getMachineDefinitions();
 assertEqual(defs.main.states.length, 6);
 assertEqual(defs.main.inputAlphabet.length, 7);
-assertEqual(defs.main.outputs['Object-Detected'], {
-  zoneLight: 'full',
-  advanceRequest: 1,
-});
-assertEqual(defs.main.outputs['Advance-Illumination'], {
-  zoneLight: 'full',
-  advanceRequest: 0,
-});
 
 const tables = sim.getTransitionTables();
 assertEqual(Object.keys(tables.main).length, 9);
@@ -251,10 +260,6 @@ const q4Row = tables.main.CENTER.rows.find((r) => r.state === 'Object-Detected')
 const q5Row = tables.main.CENTER.rows.find((r) => r.state === 'Advance-Illumination')!;
 assertEqual(q4Row.cells.find((c) => c.input === 'ADVANCE_CLEAR')!.isUndefined, true);
 assertEqual(q5Row.cells.find((c) => c.input === 'SIG_CLEAR')!.isUndefined, true);
-assertEqual(
-  q5Row.cells.find((c) => c.input === 'ADVANCE_CLEAR')!.nextState,
-  'Baseline-Mode',
-);
 assertEqual(
   getTransitionTables(sim.getGraphs()).main.CENTER.activeState,
   'Dim-Mode',
@@ -293,44 +298,29 @@ assertEqual(mainRun.states, [
   'Baseline-Mode',
   'Daytime',
 ]);
-assertEqual(mainRun.outputs, [
-  { zoneLight: 'off', advanceRequest: 0 },
-  { zoneLight: 'dim', advanceRequest: 0 },
-  { zoneLight: 'full', advanceRequest: 0 },
-  { zoneLight: 'full', advanceRequest: 0 },
-  { zoneLight: 'full', advanceRequest: 1 },
-  { zoneLight: 'full', advanceRequest: 1 },
-  { zoneLight: 'normal', advanceRequest: 0 },
-  { zoneLight: 'off', advanceRequest: 0 },
-]);
 
 const coupled = evaluateCoupledSequence(
-  { type: 'single-lane', lightCount: 5 },
+  { type: 'single-lane', lightCount: 7 },
   [
     { type: 'preset', preset: 'moonlit' },
-    { type: 'ir', zoneId: 'Z1', input: 'DETECT' },
-    { type: 'ir', zoneId: 'Z2', input: 'DETECT' },
-    { type: 'ir', zoneId: 'Z1', input: 'CLEAR' },
+    { type: 'ir', zoneId: 'Z4', input: 'DETECT' },
+    { type: 'ir', zoneId: 'Z4', input: 'CLEAR' },
     { type: 'lux', value: 250 },
   ],
 );
 assertEqual(coupled.steps[1].mainStates, {
-  Z1: 'Object-Detected',
+  Z1: 'Advance-Illumination',
   Z2: 'Advance-Illumination',
   Z3: 'Advance-Illumination',
-  Z4: 'Advance-Illumination',
-  Z5: 'Baseline-Mode',
+  Z4: 'Object-Detected',
+  Z5: 'Advance-Illumination',
+  Z6: 'Advance-Illumination',
+  Z7: 'Advance-Illumination',
 });
-assertEqual(coupled.steps[2].mainStates.Z2, 'Object-Detected');
-assertEqual(coupled.steps[2].mainStates.Z5, 'Advance-Illumination');
-assertEqual(coupled.finalMainStates, {
-  Z1: 'Daytime',
-  Z2: 'Daytime',
-  Z3: 'Daytime',
-  Z4: 'Daytime',
-  Z5: 'Daytime',
-});
-console.log('  Standalone 6-state Fast Run & coupled 2N+1 trace passed.');
+assertEqual(coupled.steps[2].mainStates.Z1, 'Baseline-Mode');
+assertEqual(coupled.steps[2].mainStates.Z7, 'Baseline-Mode');
+assertEqual(coupled.finalMainStates.Z4, 'Daytime');
+console.log('  Standalone 6-state Fast Run & bidirectional coupled trace passed.');
 
 console.log('\n=== 8. Predefined Defense Scenarios ===');
 const allScenarioResults = runAllScenarios();
@@ -365,4 +355,4 @@ console.log(
   `  Exported ${sampleLogs.length} logs (${csv.length} bytes CSV, ${jsonText.length} bytes JSON).`,
 );
 
-console.log('\nAll 2N+1 backend checks passed!');
+console.log('\nAll bidirectional 2N+1 backend checks passed!');

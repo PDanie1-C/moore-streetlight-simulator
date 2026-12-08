@@ -74,14 +74,12 @@ function buildIntersection(): BaseZone[] {
   ];
 }
 
-// bfs hanggang depth 3 sa nextZones para makuha ung 3 streetlights ahead nang walang duplicates o cycles
-export function computeAdvanceTargets(
-  zones: readonly BaseZone[],
+function traverseBfs(
+  adjacency: Map<string, string[]>,
   startId: string,
-  maxDepth = ADVANCE_ILLUMINATION_DEPTH,
+  maxDepth: number,
 ): string[] {
-  const zoneMap = new Map(zones.map((z) => [z.id, z]));
-  const targets: string[] = [];
+  const results: string[] = [];
   const visited = new Set<string>([startId]);
   const queue: Array<{ id: string; depth: number }> = [{ id: startId, depth: 0 }];
 
@@ -89,19 +87,44 @@ export function computeAdvanceTargets(
     const current = queue.shift()!;
     if (current.depth >= maxDepth) continue;
 
-    const zone = zoneMap.get(current.id);
-    if (!zone) continue;
-
-    for (const nextId of zone.nextZones) {
-      if (!visited.has(nextId) && zoneMap.has(nextId)) {
-        visited.add(nextId);
-        targets.push(nextId);
-        queue.push({ id: nextId, depth: current.depth + 1 });
+    for (const neighborId of adjacency.get(current.id) ?? []) {
+      if (!visited.has(neighborId) && adjacency.has(neighborId)) {
+        visited.add(neighborId);
+        results.push(neighborId);
+        queue.push({ id: neighborId, depth: current.depth + 1 });
       }
     }
   }
 
-  return targets;
+  return results;
+}
+
+// bfs hanggang depth 3 sa nextZones (ahead) at prevZones (behind), walang duplicates o cycles
+export function computeAdvanceTargets(
+  zones: readonly BaseZone[],
+  startId: string,
+  maxDepth = ADVANCE_ILLUMINATION_DEPTH,
+): string[] {
+  const nextMap = new Map<string, string[]>();
+  const prevMap = new Map<string, string[]>();
+
+  for (const zone of zones) {
+    nextMap.set(zone.id, [...zone.nextZones]);
+    prevMap.set(zone.id, []);
+  }
+
+  for (const zone of zones) {
+    for (const nextId of zone.nextZones) {
+      prevMap.get(nextId)?.push(zone.id);
+    }
+  }
+
+  const forward = traverseBfs(nextMap, startId, maxDepth);
+  const backward = traverseBfs(prevMap, startId, maxDepth);
+  const targetSet = new Set<string>([...backward, ...forward]);
+  targetSet.delete(startId);
+
+  return zones.filter((zone) => targetSet.has(zone.id)).map((zone) => zone.id);
 }
 
 function attachAdvanceTargets(baseZones: BaseZone[]): ZoneConfig[] {

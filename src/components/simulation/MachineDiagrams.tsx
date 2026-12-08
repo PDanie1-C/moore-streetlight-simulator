@@ -63,7 +63,7 @@ function MachineDiagrams({
     {
       id: 'main',
       label: 'Main Controllers',
-      description: 'Per-zone 6-state Moore controllers driving each streetlight and 3-light advance requests.',
+      description: 'Per-zone 6-state Moore controllers driving each streetlight and advance requests (up to 3 lights ahead and 3 behind).',
       status: mainStatusSummary,
     },
   ];
