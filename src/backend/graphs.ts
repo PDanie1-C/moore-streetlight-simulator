@@ -44,7 +44,7 @@ import type {
   ZoneLightStatus,
 } from './types';
 
-interface MachineGraphSpec<S extends string, I extends string, O extends string> {
+interface MachineGraphSpec<S extends string, I extends string, O> {
   id: string;
   title: string;
   states: readonly S[];
@@ -56,13 +56,17 @@ interface MachineGraphSpec<S extends string, I extends string, O extends string>
   lastTransition: LastTransition<S, I> | null;
 }
 
-function buildMachineGraph<S extends string, I extends string, O extends string>(
+function cloneOutput<O>(output: O): O {
+  return typeof output === 'object' && output !== null ? { ...output } : output;
+}
+
+function buildMachineGraph<S extends string, I extends string, O>(
   spec: MachineGraphSpec<S, I, O>,
 ): MachineGraph<S, I, O> {
   const nodes: GraphNode<S, O>[] = spec.states.map((state) => ({
     id: state,
     label: state,
-    output: spec.outputs[state],
+    output: cloneOutput(spec.outputs[state]),
     isInitial: state === spec.initialState,
     isActive: state === spec.activeState,
   }));
@@ -104,7 +108,7 @@ function buildMachineGraph<S extends string, I extends string, O extends string>
     title: spec.title,
     initialState: spec.initialState,
     activeState: spec.activeState,
-    activeOutput: spec.outputs[spec.activeState],
+    activeOutput: cloneOutput(spec.outputs[spec.activeState]),
     lastTransition: spec.lastTransition ? { ...spec.lastTransition } : null,
     nodes,
     edges,
@@ -147,12 +151,13 @@ export function buildIRGraph(
 }
 
 export function buildMainGraph(
+  zoneId: string,
   activeState: MainState,
   lastTransition: LastTransition<MainState, MainInput> | null,
 ): MachineGraph<MainState, MainInput, MainOutput> {
   return buildMachineGraph({
-    id: 'main',
-    title: 'Main Streetlight Controller',
+    id: `main:${zoneId}`,
+    title: `Main Controller (${zoneId})`,
     states: MAIN_STATES,
     inputs: MAIN_INPUTS,
     initialState: MAIN_INITIAL_STATE,
@@ -180,6 +185,8 @@ export function buildRoadGraph(
       occupied: status?.occupied ?? false,
       isAdvanceIlluminated: status?.isAdvanceIlluminated ?? false,
       level: status?.level ?? 'off',
+      advanceRequest: status?.advanceRequest ?? 0,
+      mainState: status?.mainState ?? MAIN_INITIAL_STATE,
     };
   });
 
@@ -195,6 +202,10 @@ export function buildRoadGraph(
 }
 
 export function getMachineDefinitions(): MachineDefinitions {
+  const mainOutputs = Object.fromEntries(
+    MAIN_STATES.map((s) => [s, { ...MAIN_OUTPUTS[s] }]),
+  ) as Record<MainState, MainOutput>;
+
   return {
     lux: {
       id: 'lux',
@@ -219,24 +230,24 @@ export function getMachineDefinitions(): MachineDefinitions {
       title: 'Main Streetlight Controller',
       states: [...MAIN_STATES],
       inputAlphabet: [...MAIN_INPUTS],
-      outputAlphabet: MAIN_STATES.map((s) => MAIN_OUTPUTS[s]),
+      outputAlphabet: MAIN_STATES.map((s) => ({ ...MAIN_OUTPUTS[s] })),
       initialState: MAIN_INITIAL_STATE,
-      outputs: { ...MAIN_OUTPUTS },
+      outputs: mainOutputs,
     },
   };
 }
 
-interface TransitionTableSpec<S extends string, I extends string, O extends string>
+interface TransitionTableSpec<S extends string, I extends string, O>
   extends MachineGraphSpec<S, I, O> {
   isUndefined?: (state: S, input: I) => boolean;
 }
 
-function buildTransitionTable<S extends string, I extends string, O extends string>(
+function buildTransitionTable<S extends string, I extends string, O>(
   spec: TransitionTableSpec<S, I, O>,
 ): TransitionTable<S, I, O> {
   const rows = spec.states.map((state) => ({
     state,
-    output: spec.outputs[state],
+    output: cloneOutput(spec.outputs[state]),
     isInitial: state === spec.initialState,
     isActive: state === spec.activeState,
     cells: spec.inputs.map((input) => {
@@ -260,7 +271,7 @@ function buildTransitionTable<S extends string, I extends string, O extends stri
     title: spec.title,
     columns: [...spec.inputs],
     activeState: spec.activeState,
-    activeOutput: spec.outputs[spec.activeState],
+    activeOutput: cloneOutput(spec.outputs[spec.activeState]),
     lastTransition: spec.lastTransition ? { ...spec.lastTransition } : null,
     rows,
   };
@@ -302,12 +313,13 @@ export function buildIRTable(
 }
 
 export function buildMainTable(
+  zoneId: string,
   activeState: MainState,
   lastTransition: LastTransition<MainState, MainInput> | null,
 ): TransitionTable<MainState, MainInput, MainOutput> {
   return buildTransitionTable({
-    id: 'main',
-    title: 'Main Streetlight Controller',
+    id: `main:${zoneId}`,
+    title: `Main Controller (${zoneId})`,
     states: MAIN_STATES,
     inputs: MAIN_INPUTS,
     initialState: MAIN_INITIAL_STATE,
@@ -327,7 +339,7 @@ export function getTransitionTables(
     return {
       lux: buildLuxTable(LUX_INITIAL_STATE, null),
       ir: { default: buildIRTable('default', IR_INITIAL_STATE, null) },
-      main: buildMainTable(MAIN_INITIAL_STATE, null),
+      main: { default: buildMainTable('default', MAIN_INITIAL_STATE, null) },
     };
   }
 
@@ -336,9 +348,18 @@ export function getTransitionTables(
     ir[zoneId] = buildIRTable(zoneId, irGraph.activeState, irGraph.lastTransition);
   }
 
+  const main: SimulationTransitionTables['main'] = {};
+  for (const [zoneId, mainGraph] of Object.entries(graphs.main)) {
+    main[zoneId] = buildMainTable(
+      zoneId,
+      mainGraph.activeState,
+      mainGraph.lastTransition,
+    );
+  }
+
   return {
     lux: buildLuxTable(graphs.lux.activeState, graphs.lux.lastTransition),
     ir,
-    main: buildMainTable(graphs.main.activeState, graphs.main.lastTransition),
+    main,
   };
 }

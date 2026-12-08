@@ -1,10 +1,14 @@
 
-import type { MachineGraph } from '../../backend/types';
+import {
+  formatOutput,
+  type AnyOutput,
+  type MachineGraph,
+} from '../../backend/types';
 
 interface MachineDiagramProps<
   S extends string,
   I extends string,
-  O extends string,
+  O extends AnyOutput,
 > {
   graph: MachineGraph<S, I, O>;
 }
@@ -12,7 +16,7 @@ interface MachineDiagramProps<
 function MachineDiagram<
   S extends string,
   I extends string,
-  O extends string,
+  O extends AnyOutput,
 >({ graph }: MachineDiagramProps<S, I, O>) {
   return (
     <div className="space-y-5">
@@ -28,7 +32,7 @@ function MachineDiagram<
         <div className="rounded-lg bg-emerald-50 px-4 py-2">
           <p className="text-xs text-emerald-600">Current Output</p>
           <p className="mt-1 text-sm font-bold text-emerald-700">
-            {graph.activeOutput}
+            {formatOutput(graph.activeOutput)}
           </p>
         </div>
       </div>
@@ -72,7 +76,7 @@ function MachineDiagram<
               <div className="mt-3 border-t border-slate-200 pt-2">
                 <p className="text-xs text-slate-500">Output λ(q)</p>
                 <p className="mt-1 text-sm font-bold text-slate-700">
-                  {node.output}
+                  {formatOutput(node.output)}
                 </p>
               </div>
             </div>

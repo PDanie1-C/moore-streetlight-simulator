@@ -26,7 +26,7 @@ function ZoneTile({
     off: 'border-slate-500 bg-slate-700 text-slate-100',
     dim: 'border-amber-400 bg-amber-300 text-slate-900',
     normal: 'border-amber-300 bg-amber-400 text-slate-900',
-    bright: 'border-yellow-200 bg-yellow-100 text-slate-900',
+    full: 'border-yellow-200 bg-yellow-100 text-slate-900',
   };
 
   const vehiclesPresent = lightStatus?.occupied ?? false;
@@ -262,7 +262,7 @@ function RoadVisualization({ snapshot }: RoadVisualizationProps) {
         </span>
         <span className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-sm bg-yellow-100" />
-          Bright
+          Full
         </span>
         <span className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-sm bg-blue-600" />

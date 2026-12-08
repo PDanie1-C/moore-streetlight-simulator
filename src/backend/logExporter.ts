@@ -1,4 +1,4 @@
-import type { TransitionLogEntry } from './types';
+import { formatOutput, type TransitionLogEntry } from './types';
 
 function escapeCsvCell(value: string | number | undefined): string {
   if (value === undefined) return '';
@@ -23,7 +23,7 @@ export function exportLogsToCsv(logs: readonly TransitionLogEntry[]): string {
       entry.fromState,
       entry.input,
       entry.toState,
-      entry.output,
+      formatOutput(entry.output),
     ]
       .map(escapeCsvCell)
       .join(','),

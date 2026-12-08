@@ -10,7 +10,7 @@ import {
 import { createIRMachine, type IRMachine } from './irMachine';
 import { classifyLux, getPresetLux } from './luxClassifier';
 import { createLuxMachine, type LuxMachine } from './luxMachine';
-import { createMainMachine, type MainMachine } from './mainMachine';
+import { createMainMachine, type MainMooreMachine } from './mainMachine';
 import { buildRoad, getEntryZones } from './roadBuilder';
 import type {
   AnyInput,
@@ -19,6 +19,9 @@ import type {
   IROutput,
   LuxInput,
   MachineKind,
+  MainInput,
+  MainOutput,
+  MainState,
   RoadConfig,
   SimulationGraphs,
   SimulationSnapshot,
@@ -28,7 +31,6 @@ import type {
   Vehicle,
   WeatherPreset,
   ZoneConfig,
-  ZoneLightLevel,
   ZoneLightStatus,
 } from './types';
 
@@ -41,20 +43,27 @@ export interface StreetlightSimulator {
   stepVehicle: (vehicleId: string, nextZoneId?: string) => Vehicle | null;
   stepAllVehicles: () => void;
   removeVehicle: (vehicleId: string) => void;
+  step: () => void;
   getSnapshot: () => SimulationSnapshot;
   getGraphs: () => SimulationGraphs;
   getTransitionTables: () => SimulationTransitionTables;
   getLogs: () => TransitionLogEntry[];
 }
 
+interface StepOptions {
+  logLux?: boolean;
+  touchedZones?: Set<string>;
+}
+
 export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator {
   let roadConfig: RoadConfig = { ...initialConfig };
   let zones: ZoneConfig[] = [];
   let zoneMap = new Map<string, ZoneConfig>();
+  let upstreamMap = new Map<string, string[]>();
 
   let luxMachine: LuxMachine = createLuxMachine();
   let irMachines: Record<string, IRMachine> = {};
-  let mainMachine: MainMachine = createMainMachine();
+  let mainMachines: Record<string, MainMooreMachine> = {};
 
   let luxValue: number | null = null;
   let luxCategory: LuxInput | null = null;
@@ -65,18 +74,26 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
   let nextLogId = 1;
   let nextVehicleId = 1;
 
-  // reset lahat pag nagbago road config para di mag-mutate ung ir machines mid-run
+  // reset lahat pag nagbago road config para di mag-mutate ung 2n+1 machines mid-run
   function init(config: RoadConfig): void {
     roadConfig = { ...config };
     zones = buildRoad(config);
     zoneMap = new Map(zones.map((z) => [z.id, z]));
+    upstreamMap = new Map(zones.map((z) => [z.id, []]));
+
+    for (const zone of zones) {
+      for (const targetId of zone.advanceTargets) {
+        upstreamMap.get(targetId)?.push(zone.id);
+      }
+    }
 
     luxMachine = createLuxMachine();
     irMachines = {};
+    mainMachines = {};
     for (const zone of zones) {
       irMachines[zone.id] = createIRMachine(zone.id);
+      mainMachines[zone.id] = createMainMachine(zone.id);
     }
-    mainMachine = createMainMachine();
 
     luxValue = null;
     luxCategory = null;
@@ -93,6 +110,8 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
     res: TransitionResult<AnyState, AnyInput, AnyOutput>,
     zoneId?: string,
   ): void {
+    const output =
+      typeof res.output === 'object' ? { ...res.output } : res.output;
     logs.push({
       id: nextLogId++,
       timestamp: Date.now(),
@@ -101,92 +120,115 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       fromState: res.fromState,
       input: res.input,
       toState: res.toState,
-      output: res.output,
+      output,
     });
-  }
-
-  function getAggregatedIR(): IROutput {
-    for (const zone of zones) {
-      if (irMachines[zone.id].getOutput() === 'SIG_DETECT') {
-        return 'SIG_DETECT';
-      }
-    }
-    return 'SIG_CLEAR';
   }
 
   function hasVehicleInZone(zoneId: string): boolean {
     return vehicles.some((v) => v.zoneId === zoneId);
   }
 
-  function syncMainWithIR(): void {
-    const signal = getAggregatedIR();
-    const res = mainMachine.step(signal);
-    recordLog('main', res);
-  }
+  // deterministic 2n+1 step: lux -> ir -> main(lux+ir) -> binary OR advance -> main(advance) -> med pass
+  function runSimulationStep(options: StepOptions = {}): void {
+    const { logLux = false, touchedZones } = options;
 
-  function applyLux(lux: number, preset: WeatherPreset | null): void {
-    const category = classifyLux(lux);
-    luxValue = lux;
-    luxCategory = category;
-    weatherPreset = preset;
-
-    const luxRes = luxMachine.step(category);
-    recordLog('lux', luxRes);
-
-    if (luxRes.output !== 'WAIT') {
-      const mainRes = mainMachine.step(luxRes.output);
-      recordLog('main', mainRes);
-
-      // pag may nakatambay nang sasakyan habang lumipat pa-dim/baseline, i-trigger agad ung active ir
-      if (
-        getAggregatedIR() === 'SIG_DETECT' &&
-        (mainRes.toState === 'Dim-Mode' || mainRes.toState === 'Baseline-Mode')
-      ) {
-        syncMainWithIR();
+    // 1. step 1 global lux machine
+    if (luxCategory !== null) {
+      const luxRes = luxMachine.step(luxCategory);
+      if (logLux || luxRes.fromState !== luxRes.toState) {
+        recordLog('lux', luxRes);
       }
     }
-  }
+    const luxOutput = luxMachine.getOutput();
 
-  function computeZoneLights(): ZoneLightStatus[] {
-    const mainOutput = mainMachine.getOutput();
-    const advanceZones = new Set<string>();
+    // 2. step lahat ng N ir machines
+    const irOutputs: Record<string, IROutput> = {};
+    for (const zone of zones) {
+      const input = hasVehicleInZone(zone.id) ? 'DETECT' : 'CLEAR';
+      const irRes = irMachines[zone.id].step(input);
+      irOutputs[zone.id] = irRes.output;
+      if (irRes.fromState !== irRes.toState || touchedZones?.has(zone.id)) {
+        recordLog('ir', irRes, zone.id);
+      }
+    }
 
-    if (mainOutput === 'advance_illumination') {
+    // 3. feed global lux at local ir sa bawat zone main machine
+    for (const zone of zones) {
+      const main = mainMachines[zone.id];
+      if (luxOutput !== 'WAIT') {
+        const mainLuxRes = main.step(luxOutput);
+        if (mainLuxRes.fromState !== mainLuxRes.toState || logLux) {
+          recordLog('main', mainLuxRes, zone.id);
+        }
+      }
+
+      const irSignal = irOutputs[zone.id];
+      const mainIrRes = main.step(irSignal);
+      if (
+        mainIrRes.fromState !== mainIrRes.toState ||
+        (irSignal === 'SIG_DETECT' && touchedZones?.has(zone.id))
+      ) {
+        recordLog('main', mainIrRes, zone.id);
+      }
+    }
+
+    // 4. binary logical OR ng upstream advanceRequest bago mag-step sa step 5
+    const advanceInputs: Record<string, MainInput> = {};
+    for (const zone of zones) {
+      const upstreamIds = upstreamMap.get(zone.id) ?? [];
+      const hasRequest = upstreamIds.some(
+        (upId) => mainMachines[upId].getOutput().advanceRequest === 1,
+      );
+      advanceInputs[zone.id] = hasRequest ? 'ADVANCE_IN' : 'ADVANCE_CLEAR';
+    }
+
+    // 5. feed advance_in / advance_clear sa bawat main machine
+    for (const zone of zones) {
+      const res = mainMachines[zone.id].step(advanceInputs[zone.id]);
+      if (res.fromState !== res.toState) {
+        recordLog('main', res, zone.id);
+      }
+    }
+
+    // 6. post-clear lux pass: pag balik q3 habang med lux, kusa lilipat sa q2 (dim-mode)
+    if (luxOutput === 'MED') {
       for (const zone of zones) {
-        if (irMachines[zone.id].getOutput() === 'SIG_DETECT') {
-          advanceZones.add(zone.id);
-          for (const nextId of zone.nextZones) {
-            advanceZones.add(nextId);
+        const main = mainMachines[zone.id];
+        if (main.getState() === 'Baseline-Mode') {
+          const res = main.step('MED');
+          if (res.fromState !== res.toState) {
+            recordLog('main', res, zone.id);
           }
         }
       }
     }
+  }
 
-    const ambientFallback: ZoneLightLevel =
-      luxMachine.getOutput() === 'MED' ? 'dim' : 'normal';
+  function applyLux(lux: number, preset: WeatherPreset | null): void {
+    luxValue = lux;
+    luxCategory = classifyLux(lux);
+    weatherPreset = preset;
+    runSimulationStep({ logLux: true });
+  }
 
+  function readZoneLights(): ZoneLightStatus[] {
     return zones.map((zone) => {
       const ir = irMachines[zone.id];
-      const occupied = ir.getOutput() === 'SIG_DETECT';
-      const isAdvanceIlluminated = advanceZones.has(zone.id);
-
-      let level: ZoneLightLevel = 'off';
-      if (mainOutput === 'lights_dim') {
-        level = 'dim';
-      } else if (mainOutput === 'lights_normal') {
-        level = 'normal';
-      } else if (mainOutput === 'advance_illumination') {
-        level = isAdvanceIlluminated ? 'bright' : ambientFallback;
-      }
+      const main = mainMachines[zone.id];
+      const mainState = main.getState();
+      const mainOutput = main.getOutput();
 
       return {
         zoneId: zone.id,
         label: zone.label,
-        occupied,
-        isAdvanceIlluminated,
-        level,
+        occupied: ir.getOutput() === 'SIG_DETECT',
+        isAdvanceIlluminated: mainState === 'Advance-Illumination',
+        level: mainOutput.zoneLight,
+        advanceRequest: mainOutput.advanceRequest,
         irState: ir.getState(),
         irOutput: ir.getOutput(),
+        mainState,
+        mainOutput,
       };
     });
   }
@@ -218,10 +260,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
 
       const vehicle: Vehicle = { id: `V${nextVehicleId++}`, zoneId: targetId };
       vehicles.push(vehicle);
-
-      const irRes = irMachines[targetId].step('DETECT');
-      recordLog('ir', irRes, targetId);
-      syncMainWithIR();
+      runSimulationStep({ touchedZones: new Set([targetId]) });
 
       return { ...vehicle };
     },
@@ -254,26 +293,19 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
         vehicles.splice(idx, 1);
       }
 
-      if (!hasVehicleInZone(fromZoneId)) {
-        const clearRes = irMachines[fromZoneId].step('CLEAR');
-        recordLog('ir', clearRes, fromZoneId);
-      }
+      const touched = new Set<string>([fromZoneId]);
+      if (targetZoneId) touched.add(targetZoneId);
+      runSimulationStep({ touchedZones: touched });
 
-      if (targetZoneId) {
-        const detectRes = irMachines[targetZoneId].step('DETECT');
-        recordLog('ir', detectRes, targetZoneId);
-      }
-
-      syncMainWithIR();
       return targetZoneId ? { ...vehicle } : null;
     },
 
     stepAllVehicles(): void {
       if (vehicles.length === 0) return;
 
-      const leftZones = new Set<string>();
-      const enteredZones = new Set<string>();
+      const touched = new Set<string>();
       const remaining: Vehicle[] = [];
+      let moved = false;
 
       for (const vehicle of vehicles) {
         const fromZone = zoneMap.get(vehicle.zoneId)!;
@@ -284,35 +316,21 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
           continue;
         }
 
+        moved = true;
+        touched.add(vehicle.zoneId);
         const targetZoneId = fromZone.nextZones[0];
-        leftZones.add(vehicle.zoneId);
 
         if (targetZoneId) {
           vehicle.zoneId = targetZoneId;
-          enteredZones.add(targetZoneId);
+          touched.add(targetZoneId);
           remaining.push(vehicle);
         }
       }
 
-      if (leftZones.size === 0 && enteredZones.size === 0) {
-        return;
-      }
+      if (!moved) return;
 
       vehicles = remaining;
-
-      for (const zoneId of leftZones) {
-        if (!hasVehicleInZone(zoneId)) {
-          const res = irMachines[zoneId].step('CLEAR');
-          recordLog('ir', res, zoneId);
-        }
-      }
-
-      for (const zoneId of enteredZones) {
-        const res = irMachines[zoneId].step('DETECT');
-        recordLog('ir', res, zoneId);
-      }
-
-      syncMainWithIR();
+      runSimulationStep({ touchedZones: touched });
     },
 
     removeVehicle(vehicleId: string): void {
@@ -322,79 +340,107 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       }
 
       const [removed] = vehicles.splice(idx, 1);
-      if (!hasVehicleInZone(removed.zoneId)) {
-        const res = irMachines[removed.zoneId].step('CLEAR');
-        recordLog('ir', res, removed.zoneId);
-      }
-      syncMainWithIR();
+      runSimulationStep({ touchedZones: new Set([removed.zoneId]) });
+    },
+
+    step(): void {
+      runSimulationStep();
     },
 
     getSnapshot(): SimulationSnapshot {
+      const mainStates: Record<string, MainState> = {};
+      const mainOutputs: Record<string, MainOutput> = {};
+      for (const zone of zones) {
+        mainStates[zone.id] = mainMachines[zone.id].getState();
+        mainOutputs[zone.id] = mainMachines[zone.id].getOutput();
+      }
+
       return {
         roadConfig: { ...roadConfig },
-        zones: zones.map((z) => ({ ...z, nextZones: [...z.nextZones] })),
+        zones: zones.map((z) => ({
+          ...z,
+          nextZones: [...z.nextZones],
+          advanceTargets: [...z.advanceTargets],
+        })),
         luxValue,
         luxCategory,
         weatherPreset,
         luxState: luxMachine.getState(),
         luxOutput: luxMachine.getOutput(),
-        mainState: mainMachine.getState(),
-        mainOutput: mainMachine.getOutput(),
-        aggregatedIR: getAggregatedIR(),
+        mainStates,
+        mainOutputs,
         vehicles: vehicles.map((v) => ({ ...v })),
-        zoneLights: computeZoneLights(),
-        logs: logs.map((entry) => ({ ...entry })),
+        zoneLights: readZoneLights(),
+        logs: logs.map((entry) => ({
+          ...entry,
+          output:
+            typeof entry.output === 'object' ? { ...entry.output } : entry.output,
+        })),
       };
     },
 
     getGraphs(): SimulationGraphs {
-      const zoneLights = computeZoneLights();
+      const zoneLights = readZoneLights();
       const ir: SimulationGraphs['ir'] = {};
+      const main: SimulationGraphs['main'] = {};
 
       for (const zone of zones) {
-        const machine = irMachines[zone.id];
+        const irMachine = irMachines[zone.id];
         ir[zone.id] = buildIRGraph(
           zone.id,
-          machine.getState(),
-          machine.getLastTransition(),
+          irMachine.getState(),
+          irMachine.getLastTransition(),
+        );
+
+        const mainMachine = mainMachines[zone.id];
+        main[zone.id] = buildMainGraph(
+          zone.id,
+          mainMachine.getState(),
+          mainMachine.getLastTransition(),
         );
       }
 
       return {
         lux: buildLuxGraph(luxMachine.getState(), luxMachine.getLastTransition()),
         ir,
-        main: buildMainGraph(
-          mainMachine.getState(),
-          mainMachine.getLastTransition(),
-        ),
+        main,
         road: buildRoadGraph(roadConfig.type, zones, zoneLights),
       };
     },
 
     getTransitionTables(): SimulationTransitionTables {
       const ir: SimulationTransitionTables['ir'] = {};
+      const main: SimulationTransitionTables['main'] = {};
 
       for (const zone of zones) {
-        const machine = irMachines[zone.id];
+        const irMachine = irMachines[zone.id];
         ir[zone.id] = buildIRTable(
           zone.id,
-          machine.getState(),
-          machine.getLastTransition(),
+          irMachine.getState(),
+          irMachine.getLastTransition(),
+        );
+
+        const mainMachine = mainMachines[zone.id];
+        main[zone.id] = buildMainTable(
+          zone.id,
+          mainMachine.getState(),
+          mainMachine.getLastTransition(),
         );
       }
 
       return {
         lux: buildLuxTable(luxMachine.getState(), luxMachine.getLastTransition()),
         ir,
-        main: buildMainTable(
-          mainMachine.getState(),
-          mainMachine.getLastTransition(),
-        ),
+        main,
       };
     },
 
     getLogs(): TransitionLogEntry[] {
-      return logs.map((entry) => ({ ...entry }));
+      return logs.map((entry) => ({
+        ...entry,
+        output:
+          typeof entry.output === 'object' ? { ...entry.output } : entry.output,
+      }));
     },
   };
 }

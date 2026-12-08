@@ -1,5 +1,6 @@
 import { createSimulator, type StreetlightSimulator } from './simulator';
 import type {
+  MainState,
   ScenarioAction,
   ScenarioDefinition,
   ScenarioExpectation,
@@ -12,126 +13,223 @@ export const DEFENSE_SCENARIOS: readonly ScenarioDefinition[] = [
     id: 'daytime-override',
     title: 'Daytime Override',
     description:
-      'Proves HIGH ambient light blocks vehicle illumination and overrides active Object-Detected mode back to Daytime.',
-    roadConfig: { type: 'single-lane', lightCount: 4 },
+      'Proves HIGH ambient light forces all zone controllers to Daytime (off, 0) and ignores vehicle detection.',
+    roadConfig: { type: 'single-lane', lightCount: 5 },
     steps: [
       {
         label: 'Set Sunny (500 lux → HIGH)',
         action: { type: 'setWeatherPreset', preset: 'sunny' },
-        expected: { mainState: 'Daytime', mainOutput: 'lights_off', brightZones: [] },
+        expected: {
+          zoneStates: { Z1: 'Daytime', Z2: 'Daytime', Z5: 'Daytime' },
+          fullZones: [],
+          requestingZones: [],
+        },
       },
       {
         label: 'Spawn vehicle at Z1 during Daytime',
         action: { type: 'spawnVehicle', zoneId: 'Z1', alias: 'car1' },
-        expected: { mainState: 'Daytime', mainOutput: 'lights_off', brightZones: [] },
+        expected: {
+          zoneStates: { Z1: 'Daytime', Z2: 'Daytime', Z4: 'Daytime' },
+          fullZones: [],
+          requestingZones: [],
+        },
       },
       {
         label: 'Switch to Rainy (25 lux → MED) while car is at Z1',
         action: { type: 'setWeatherPreset', preset: 'rainy' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['Z1', 'Z2'],
+          zoneStates: {
+            Z1: 'Object-Detected',
+            Z2: 'Advance-Illumination',
+            Z3: 'Advance-Illumination',
+            Z4: 'Advance-Illumination',
+            Z5: 'Dim-Mode',
+          },
+          fullZones: ['Z1', 'Z2', 'Z3', 'Z4'],
+          requestingZones: ['Z1'],
         },
       },
       {
-        label: 'Override with 200 lux (HIGH) while in Object-Detected',
+        label: 'Override with 200 lux (HIGH) while Z1–Z4 are full',
         action: { type: 'setLux', value: 200 },
-        expected: { mainState: 'Daytime', mainOutput: 'lights_off', brightZones: [] },
+        expected: {
+          zoneStates: {
+            Z1: 'Daytime',
+            Z2: 'Daytime',
+            Z3: 'Daytime',
+            Z4: 'Daytime',
+            Z5: 'Daytime',
+          },
+          fullZones: [],
+          requestingZones: [],
+        },
       },
     ],
   },
   {
-    id: 'dim-to-baseline-on-clear',
-    title: 'Dim → Object-Detected → Baseline on Clear',
+    id: 'two-car-overlap-and-clear',
+    title: 'Two-Car Overlap & Clear (MED Lux)',
     description:
-      'Demonstrates formal rule #4: clearing all zones from Object-Detected transitions directly to Baseline-Mode even when entered from Dim-Mode.',
-    roadConfig: { type: 'single-lane', lightCount: 3 },
+      'Verifies binary OR advance requests when cars occupy Z1 and Z2, and clean return to Dim-Mode via q3 → q2 on clear.',
+    roadConfig: { type: 'single-lane', lightCount: 5 },
     steps: [
       {
         label: 'Set Cloudy (55 lux → MED)',
         action: { type: 'setWeatherPreset', preset: 'cloudy' },
-        expected: { mainState: 'Dim-Mode', mainOutput: 'lights_dim', brightZones: [] },
-      },
-      {
-        label: 'Vehicle enters Z1 (triggers SIG_DETECT)',
-        action: { type: 'spawnVehicle', zoneId: 'Z1', alias: 'car1' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['Z1', 'Z2'],
+          zoneStates: { Z1: 'Dim-Mode', Z5: 'Dim-Mode' },
+          fullZones: [],
+          requestingZones: [],
         },
       },
       {
-        label: 'Vehicle clears Z1 (SIG_CLEAR → Baseline-Mode)',
+        label: 'Spawn Car 1 at Z1 (lights Z1 q4 + Z2–Z4 q5)',
+        action: { type: 'spawnVehicle', zoneId: 'Z1', alias: 'car1' },
+        expected: {
+          zoneStates: {
+            Z1: 'Object-Detected',
+            Z2: 'Advance-Illumination',
+            Z3: 'Advance-Illumination',
+            Z4: 'Advance-Illumination',
+            Z5: 'Dim-Mode',
+          },
+          fullZones: ['Z1', 'Z2', 'Z3', 'Z4'],
+          requestingZones: ['Z1'],
+        },
+      },
+      {
+        label: 'Spawn Car 2 at Z2 (Z2 upgrades q5→q4, Z3 non-accumulating, Z5 lights q5)',
+        action: { type: 'spawnVehicle', zoneId: 'Z2', alias: 'car2' },
+        expected: {
+          zoneStates: {
+            Z1: 'Object-Detected',
+            Z2: 'Object-Detected',
+            Z3: 'Advance-Illumination',
+            Z4: 'Advance-Illumination',
+            Z5: 'Advance-Illumination',
+          },
+          fullZones: ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'],
+          requestingZones: ['Z1', 'Z2'],
+        },
+      },
+      {
+        label: 'Clear Car 1 from Z1 (Z1 returns to Dim-Mode; Z2 stays q4)',
         action: { type: 'removeVehicle', alias: 'car1' },
         expected: {
-          mainState: 'Baseline-Mode',
-          mainOutput: 'lights_normal',
-          brightZones: [],
+          zoneStates: {
+            Z1: 'Dim-Mode',
+            Z2: 'Object-Detected',
+            Z3: 'Advance-Illumination',
+            Z4: 'Advance-Illumination',
+            Z5: 'Advance-Illumination',
+          },
+          fullZones: ['Z2', 'Z3', 'Z4', 'Z5'],
+          requestingZones: ['Z2'],
+        },
+      },
+      {
+        label: 'Clear Car 2 from Z2 (all zones return to Dim-Mode)',
+        action: { type: 'removeVehicle', alias: 'car2' },
+        expected: {
+          zoneStates: {
+            Z1: 'Dim-Mode',
+            Z2: 'Dim-Mode',
+            Z3: 'Dim-Mode',
+            Z4: 'Dim-Mode',
+            Z5: 'Dim-Mode',
+          },
+          fullZones: [],
+          requestingZones: [],
         },
       },
     ],
   },
   {
     id: 'single-lane-advance-wave',
-    title: 'Single-Lane Advance Wave',
+    title: 'Single-Lane 3-Light Advance Wave',
     description:
-      'Tracks a vehicle across 4 zones under moonlit conditions, lighting the occupied zone plus 1 zone ahead at each step.',
-    roadConfig: { type: 'single-lane', lightCount: 4 },
+      'Tracks a vehicle across 5 zones under moonlit (LOW) conditions with 3-light advance illumination.',
+    roadConfig: { type: 'single-lane', lightCount: 5 },
     steps: [
       {
         label: 'Set Moonlit (5 lux → LOW)',
         action: { type: 'setWeatherPreset', preset: 'moonlit' },
         expected: {
-          mainState: 'Baseline-Mode',
-          mainOutput: 'lights_normal',
-          brightZones: [],
+          zoneStates: { Z1: 'Baseline-Mode', Z5: 'Baseline-Mode' },
+          fullZones: [],
+          requestingZones: [],
         },
       },
       {
-        label: 'Spawn vehicle at Z1',
+        label: 'Spawn vehicle at Z1 (Z1 q4, Z2–Z4 q5, Z5 q3)',
         action: { type: 'spawnVehicle', zoneId: 'Z1', alias: 'car1' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['Z1', 'Z2'],
+          zoneStates: {
+            Z1: 'Object-Detected',
+            Z2: 'Advance-Illumination',
+            Z3: 'Advance-Illumination',
+            Z4: 'Advance-Illumination',
+            Z5: 'Baseline-Mode',
+          },
+          fullZones: ['Z1', 'Z2', 'Z3', 'Z4'],
+          requestingZones: ['Z1'],
         },
       },
       {
-        label: 'Step Z1 → Z2',
+        label: 'Step Z1 → Z2 (Z1 clears to q3, Z2 q4, Z3–Z5 q5)',
         action: { type: 'stepVehicle', alias: 'car1' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['Z2', 'Z3'],
+          zoneStates: {
+            Z1: 'Baseline-Mode',
+            Z2: 'Object-Detected',
+            Z3: 'Advance-Illumination',
+            Z4: 'Advance-Illumination',
+            Z5: 'Advance-Illumination',
+          },
+          fullZones: ['Z2', 'Z3', 'Z4', 'Z5'],
+          requestingZones: ['Z2'],
         },
       },
       {
         label: 'Step Z2 → Z3',
         action: { type: 'stepVehicle', alias: 'car1' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['Z3', 'Z4'],
+          zoneStates: {
+            Z1: 'Baseline-Mode',
+            Z2: 'Baseline-Mode',
+            Z3: 'Object-Detected',
+            Z4: 'Advance-Illumination',
+            Z5: 'Advance-Illumination',
+          },
+          fullZones: ['Z3', 'Z4', 'Z5'],
+          requestingZones: ['Z3'],
         },
       },
       {
-        label: 'Step Z3 → Z4 (last zone)',
+        label: 'Step Z3 → Z4',
         action: { type: 'stepVehicle', alias: 'car1' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['Z4'],
+          zoneStates: { Z4: 'Object-Detected', Z5: 'Advance-Illumination' },
+          fullZones: ['Z4', 'Z5'],
+          requestingZones: ['Z4'],
         },
       },
       {
-        label: 'Vehicle exits road (SIG_CLEAR)',
+        label: 'Step Z4 → Z5 (boundary)',
         action: { type: 'stepVehicle', alias: 'car1' },
         expected: {
-          mainState: 'Baseline-Mode',
-          mainOutput: 'lights_normal',
-          brightZones: [],
+          zoneStates: { Z5: 'Object-Detected' },
+          fullZones: ['Z5'],
+          requestingZones: ['Z5'],
+        },
+      },
+      {
+        label: 'Vehicle exits road (all return to Baseline-Mode)',
+        action: { type: 'stepVehicle', alias: 'car1' },
+        expected: {
+          zoneStates: { Z1: 'Baseline-Mode', Z5: 'Baseline-Mode' },
+          fullZones: [],
+          requestingZones: [],
         },
       },
     ],
@@ -140,57 +238,57 @@ export const DEFENSE_SCENARIOS: readonly ScenarioDefinition[] = [
     id: 'double-lane-opposite-flow',
     title: 'Double-Lane Opposite Flow',
     description:
-      'Runs two oncoming vehicles on Lane A (A1→A3) and Lane B (B3→B1) with independent per-zone IR machines.',
-    roadConfig: { type: 'double-lane', lightsPerLane: 3 },
+      'Runs two oncoming vehicles on Lane A (A1→A4) and Lane B (B4→B1) with independent 3-light advance paths.',
+    roadConfig: { type: 'double-lane', lightsPerLane: 4 },
     steps: [
       {
         label: 'Set Cloudy (55 lux → MED)',
         action: { type: 'setWeatherPreset', preset: 'cloudy' },
-        expected: { mainState: 'Dim-Mode', mainOutput: 'lights_dim', brightZones: [] },
+        expected: {
+          zoneStates: { A1: 'Dim-Mode', B4: 'Dim-Mode' },
+          fullZones: [],
+          requestingZones: [],
+        },
       },
       {
-        label: 'Spawn eastbound car at A1',
+        label: 'Spawn eastbound car at A1 (A1 q4, A2–A4 q5)',
         action: { type: 'spawnVehicle', zoneId: 'A1', alias: 'east' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['A1', 'A2'],
+          zoneStates: {
+            A1: 'Object-Detected',
+            A2: 'Advance-Illumination',
+            A4: 'Advance-Illumination',
+            B4: 'Dim-Mode',
+          },
+          fullZones: ['A1', 'A2', 'A3', 'A4'],
+          requestingZones: ['A1'],
         },
       },
       {
-        label: 'Spawn westbound car at B3',
-        action: { type: 'spawnVehicle', zoneId: 'B3', alias: 'west' },
+        label: 'Spawn westbound car at B4 (B4 q4, B3–B1 q5)',
+        action: { type: 'spawnVehicle', zoneId: 'B4', alias: 'west' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['A1', 'A2', 'B2', 'B3'],
+          zoneStates: {
+            A1: 'Object-Detected',
+            B4: 'Object-Detected',
+            B1: 'Advance-Illumination',
+          },
+          fullZones: ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4'],
+          requestingZones: ['A1', 'B4'],
         },
       },
       {
-        label: 'Step all vehicles (A2 & B2)',
+        label: 'Step all vehicles (A2 & B3; A1 and B4 return to Dim-Mode)',
         action: { type: 'stepAllVehicles' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['A2', 'A3', 'B1', 'B2'],
-        },
-      },
-      {
-        label: 'Step all vehicles (A3 & B1)',
-        action: { type: 'stepAllVehicles' },
-        expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['A3', 'B1'],
-        },
-      },
-      {
-        label: 'Both vehicles exit road',
-        action: { type: 'stepAllVehicles' },
-        expected: {
-          mainState: 'Baseline-Mode',
-          mainOutput: 'lights_normal',
-          brightZones: [],
+          zoneStates: {
+            A1: 'Dim-Mode',
+            A2: 'Object-Detected',
+            B4: 'Dim-Mode',
+            B3: 'Object-Detected',
+          },
+          fullZones: ['A2', 'A3', 'A4', 'B1', 'B2', 'B3'],
+          requestingZones: ['A2', 'B3'],
         },
       },
     ],
@@ -199,48 +297,67 @@ export const DEFENSE_SCENARIOS: readonly ScenarioDefinition[] = [
     id: 'intersection-diverting-paths',
     title: '4-Way Intersection Diverting Paths',
     description:
-      'Illuminates CENTER and all four possible exits (N/S/E/W) while a vehicle is inside the junction before diverting east.',
+      'Traverses up to depth 3 across CENTER and all four exits from N_IN before diverting to E_OUT.',
     roadConfig: { type: 'intersection' },
     steps: [
       {
         label: 'Set Foggy (35 lux → MED)',
         action: { type: 'setWeatherPreset', preset: 'foggy' },
-        expected: { mainState: 'Dim-Mode', mainOutput: 'lights_dim', brightZones: [] },
+        expected: {
+          zoneStates: { N_IN: 'Dim-Mode', CENTER: 'Dim-Mode' },
+          fullZones: [],
+          requestingZones: [],
+        },
       },
       {
-        label: 'Vehicle enters North Approach (N_IN)',
+        label: 'Vehicle enters North Approach (N_IN q4 lights CENTER + all 4 exits q5)',
         action: { type: 'spawnVehicle', zoneId: 'N_IN', alias: 'car1' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['N_IN', 'CENTER'],
+          zoneStates: {
+            N_IN: 'Object-Detected',
+            CENTER: 'Advance-Illumination',
+            N_OUT: 'Advance-Illumination',
+            E_OUT: 'Advance-Illumination',
+            S_IN: 'Dim-Mode',
+          },
+          fullZones: ['N_IN', 'CENTER', 'N_OUT', 'S_OUT', 'E_OUT', 'W_OUT'],
+          requestingZones: ['N_IN'],
         },
       },
       {
-        label: 'Enter CENTER (lights all 4 diverting exits)',
+        label: 'Enter CENTER (N_IN clears to Dim-Mode; all 4 exits stay q5)',
         action: { type: 'stepVehicle', alias: 'car1' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['CENTER', 'N_OUT', 'S_OUT', 'E_OUT', 'W_OUT'],
+          zoneStates: {
+            N_IN: 'Dim-Mode',
+            CENTER: 'Object-Detected',
+            N_OUT: 'Advance-Illumination',
+            E_OUT: 'Advance-Illumination',
+          },
+          fullZones: ['CENTER', 'N_OUT', 'S_OUT', 'E_OUT', 'W_OUT'],
+          requestingZones: ['CENTER'],
         },
       },
       {
-        label: 'Divert to East Exit (E_OUT)',
+        label: 'Divert to East Exit (E_OUT q4; CENTER & other exits return to Dim-Mode)',
         action: { type: 'stepVehicle', alias: 'car1', nextZoneId: 'E_OUT' },
         expected: {
-          mainState: 'Object-Detected',
-          mainOutput: 'advance_illumination',
-          brightZones: ['E_OUT'],
+          zoneStates: {
+            CENTER: 'Dim-Mode',
+            N_OUT: 'Dim-Mode',
+            E_OUT: 'Object-Detected',
+          },
+          fullZones: ['E_OUT'],
+          requestingZones: ['E_OUT'],
         },
       },
       {
-        label: 'Exit intersection (SIG_CLEAR)',
+        label: 'Exit intersection (all return to Dim-Mode)',
         action: { type: 'stepVehicle', alias: 'car1' },
         expected: {
-          mainState: 'Baseline-Mode',
-          mainOutput: 'lights_normal',
-          brightZones: [],
+          zoneStates: { E_OUT: 'Dim-Mode', CENTER: 'Dim-Mode' },
+          fullZones: [],
+          requestingZones: [],
         },
       },
     ],
@@ -286,21 +403,36 @@ function applyAction(
 
 function compareExpectation(
   expected: ScenarioExpectation,
-  actual: ScenarioExpectation,
+  actual: {
+    zoneStates: Record<string, MainState>;
+    fullZones: string[];
+    requestingZones: string[];
+  },
 ): string[] {
   const mismatches: string[] = [];
 
-  if (actual.mainState !== expected.mainState) {
-    mismatches.push(`mainState: expected ${expected.mainState}, got ${actual.mainState}`);
-  }
-  if (actual.mainOutput !== expected.mainOutput) {
-    mismatches.push(`mainOutput: expected ${expected.mainOutput}, got ${actual.mainOutput}`);
+  if (expected.zoneStates) {
+    for (const [zoneId, expectedState] of Object.entries(expected.zoneStates)) {
+      if (expectedState && actual.zoneStates[zoneId] !== expectedState) {
+        mismatches.push(
+          `${zoneId} state: expected ${expectedState}, got ${actual.zoneStates[zoneId]}`,
+        );
+      }
+    }
   }
 
-  const expZones = [...expected.brightZones].sort().join(',');
-  const actZones = [...actual.brightZones].sort().join(',');
-  if (actZones !== expZones) {
-    mismatches.push(`brightZones: expected [${expZones}], got [${actZones}]`);
+  const expFull = [...expected.fullZones].sort().join(',');
+  const actFull = [...actual.fullZones].sort().join(',');
+  if (actFull !== expFull) {
+    mismatches.push(`fullZones: expected [${expFull}], got [${actFull}]`);
+  }
+
+  if (expected.requestingZones) {
+    const expReq = [...expected.requestingZones].sort().join(',');
+    const actReq = [...actual.requestingZones].sort().join(',');
+    if (actReq !== expReq) {
+      mismatches.push(`requestingZones: expected [${expReq}], got [${actReq}]`);
+    }
   }
 
   return mismatches;
@@ -344,11 +476,13 @@ export function createScenarioRunner(
     applyAction(sim, stepDef.action, aliases);
 
     const snap = sim.getSnapshot();
-    const actual: ScenarioExpectation = {
-      mainState: snap.mainState,
-      mainOutput: snap.mainOutput,
-      brightZones: snap.zoneLights
-        .filter((z) => z.level === 'bright')
+    const actual = {
+      zoneStates: { ...snap.mainStates },
+      fullZones: snap.zoneLights
+        .filter((z) => z.level === 'full')
+        .map((z) => z.zoneId),
+      requestingZones: snap.zoneLights
+        .filter((z) => z.advanceRequest === 1)
         .map((z) => z.zoneId),
     };
 
@@ -358,8 +492,13 @@ export function createScenarioRunner(
       label: stepDef.label,
       passed: mismatches.length === 0,
       expected: {
-        ...stepDef.expected,
-        brightZones: [...stepDef.expected.brightZones],
+        ...(stepDef.expected.zoneStates
+          ? { zoneStates: { ...stepDef.expected.zoneStates } }
+          : {}),
+        fullZones: [...stepDef.expected.fullZones],
+        ...(stepDef.expected.requestingZones
+          ? { requestingZones: [...stepDef.expected.requestingZones] }
+          : {}),
       },
       actual,
       mismatches,

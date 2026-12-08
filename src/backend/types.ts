@@ -8,19 +8,30 @@ export type IRInput = 'CLEAR' | 'DETECT';
 export type IRState = 'Zone Clear' | 'Zone Occupied';
 export type IROutput = 'SIG_CLEAR' | 'SIG_DETECT';
 
-export type MainInput = 'HIGH' | 'MED' | 'LOW' | 'SIG_DETECT' | 'SIG_CLEAR';
+export type MainInput =
+  | 'HIGH'
+  | 'MED'
+  | 'LOW'
+  | 'SIG_DETECT'
+  | 'SIG_CLEAR'
+  | 'ADVANCE_IN'
+  | 'ADVANCE_CLEAR';
+
 export type MainState =
   | 'Check'
   | 'Daytime'
   | 'Dim-Mode'
   | 'Baseline-Mode'
-  | 'Object-Detected';
-export type MainOutput =
-  | 'check_sensor'
-  | 'lights_off'
-  | 'lights_dim'
-  | 'lights_normal'
-  | 'advance_illumination';
+  | 'Object-Detected'
+  | 'Advance-Illumination';
+
+export type ZoneLightLevel = 'off' | 'dim' | 'normal' | 'full';
+export type AdvanceRequest = 0 | 1;
+
+export interface MainOutput {
+  zoneLight: ZoneLightLevel;
+  advanceRequest: AdvanceRequest;
+}
 
 export type MachineKind = 'lux' | 'ir' | 'main';
 
@@ -28,7 +39,15 @@ export type AnyState = LuxState | IRState | MainState;
 export type AnyInput = LuxInput | IRInput | MainInput;
 export type AnyOutput = LuxOutput | IROutput | MainOutput;
 
-export interface TransitionResult<S extends string, I extends string, O extends string> {
+export function formatMainOutput(output: MainOutput): string {
+  return `(${output.zoneLight}, ${output.advanceRequest})`;
+}
+
+export function formatOutput(output: AnyOutput): string {
+  return typeof output === 'string' ? output : formatMainOutput(output);
+}
+
+export interface TransitionResult<S extends string, I extends string, O> {
   fromState: S;
   input: I;
   toState: S;
@@ -59,6 +78,7 @@ export interface ZoneConfig {
   id: string;
   label: string;
   nextZones: string[];
+  advanceTargets: string[];
   lane?: 'A' | 'B';
   role?: ZoneRole;
 }
@@ -68,16 +88,17 @@ export interface Vehicle {
   zoneId: string;
 }
 
-export type ZoneLightLevel = 'off' | 'dim' | 'normal' | 'bright';
-
 export interface ZoneLightStatus {
   zoneId: string;
   label: string;
   occupied: boolean;
   isAdvanceIlluminated: boolean;
   level: ZoneLightLevel;
+  advanceRequest: AdvanceRequest;
   irState: IRState;
   irOutput: IROutput;
+  mainState: MainState;
+  mainOutput: MainOutput;
 }
 
 export interface LastTransition<S extends string, I extends string> {
@@ -86,7 +107,7 @@ export interface LastTransition<S extends string, I extends string> {
   input: I;
 }
 
-export interface GraphNode<S extends string, O extends string> {
+export interface GraphNode<S extends string, O> {
   id: S;
   label: S;
   output: O;
@@ -104,7 +125,7 @@ export interface GraphEdge<S extends string, I extends string> {
   isActive: boolean;
 }
 
-export interface MachineGraph<S extends string, I extends string, O extends string> {
+export interface MachineGraph<S extends string, I extends string, O> {
   id: string;
   title: string;
   initialState: S;
@@ -123,6 +144,8 @@ export interface RoadGraphNode {
   occupied: boolean;
   isAdvanceIlluminated: boolean;
   level: ZoneLightLevel;
+  advanceRequest: AdvanceRequest;
+  mainState: MainState;
 }
 
 export interface RoadGraphEdge {
@@ -140,7 +163,7 @@ export interface RoadGraph {
 export interface SimulationGraphs {
   lux: MachineGraph<LuxState, LuxInput, LuxOutput>;
   ir: Record<string, MachineGraph<IRState, IRInput, IROutput>>;
-  main: MachineGraph<MainState, MainInput, MainOutput>;
+  main: Record<string, MachineGraph<MainState, MainInput, MainOutput>>;
   road: RoadGraph;
 }
 
@@ -152,15 +175,14 @@ export interface SimulationSnapshot {
   weatherPreset: WeatherPreset | null;
   luxState: LuxState;
   luxOutput: LuxOutput;
-  mainState: MainState;
-  mainOutput: MainOutput;
-  aggregatedIR: IROutput;
+  mainStates: Record<string, MainState>;
+  mainOutputs: Record<string, MainOutput>;
   vehicles: Vehicle[];
   zoneLights: ZoneLightStatus[];
   logs: TransitionLogEntry[];
 }
 
-export interface EvaluationStep<S extends string, I extends string, O extends string> {
+export interface EvaluationStep<S extends string, I extends string, O> {
   step: number;
   fromState: S;
   input: I;
@@ -168,7 +190,7 @@ export interface EvaluationStep<S extends string, I extends string, O extends st
   output: O;
 }
 
-export interface EvaluationResult<S extends string, I extends string, O extends string> {
+export interface EvaluationResult<S extends string, I extends string, O> {
   initialState: S;
   initialOutput: O;
   inputs: I[];
@@ -189,30 +211,23 @@ export interface CoupledTraceStep {
   event: CoupledEvent;
   luxCategory?: LuxInput;
   luxTransition?: TransitionResult<LuxState, LuxInput, LuxOutput>;
-  irTransition?: TransitionResult<IRState, IRInput, IROutput> & { zoneId: string };
-  aggregatedIR: IROutput;
-  mainTransitions: TransitionResult<MainState, MainInput, MainOutput>[];
-  mainState: MainState;
-  mainOutput: MainOutput;
+  irTransitions: Array<TransitionResult<IRState, IRInput, IROutput> & { zoneId: string }>;
+  mainTransitions: Array<
+    TransitionResult<MainState, MainInput, MainOutput> & { zoneId: string }
+  >;
+  mainStates: Record<string, MainState>;
+  mainOutputs: Record<string, MainOutput>;
 }
 
 export interface CoupledTraceResult {
   roadConfig: RoadConfig;
-  initialMainState: MainState;
-  initialMainOutput: MainOutput;
-  mainInputs: MainInput[];
-  mainStates: MainState[];
-  mainOutputs: MainOutput[];
+  zones: ZoneConfig[];
   steps: CoupledTraceStep[];
-  finalMainState: MainState;
-  finalMainOutput: MainOutput;
+  finalMainStates: Record<string, MainState>;
+  finalMainOutputs: Record<string, MainOutput>;
 }
 
-export interface MachineDefinition<
-  S extends string,
-  I extends string,
-  O extends string,
-> {
+export interface MachineDefinition<S extends string, I extends string, O> {
   id: MachineKind;
   title: string;
   states: S[];
@@ -236,11 +251,7 @@ export interface TransitionTableCell<S extends string, I extends string> {
   isActive: boolean;
 }
 
-export interface TransitionTableRow<
-  S extends string,
-  I extends string,
-  O extends string,
-> {
+export interface TransitionTableRow<S extends string, I extends string, O> {
   state: S;
   output: O;
   isInitial: boolean;
@@ -248,11 +259,7 @@ export interface TransitionTableRow<
   cells: TransitionTableCell<S, I>[];
 }
 
-export interface TransitionTable<
-  S extends string,
-  I extends string,
-  O extends string,
-> {
+export interface TransitionTable<S extends string, I extends string, O> {
   id: string;
   title: string;
   columns: I[];
@@ -265,7 +272,7 @@ export interface TransitionTable<
 export interface SimulationTransitionTables {
   lux: TransitionTable<LuxState, LuxInput, LuxOutput>;
   ir: Record<string, TransitionTable<IRState, IRInput, IROutput>>;
-  main: TransitionTable<MainState, MainInput, MainOutput>;
+  main: Record<string, TransitionTable<MainState, MainInput, MainOutput>>;
 }
 
 export type ScenarioAction =
@@ -277,9 +284,9 @@ export type ScenarioAction =
   | { type: 'removeVehicle'; alias: string };
 
 export interface ScenarioExpectation {
-  mainState: MainState;
-  mainOutput: MainOutput;
-  brightZones: string[];
+  zoneStates?: Partial<Record<string, MainState>>;
+  fullZones: string[];
+  requestingZones?: string[];
 }
 
 export interface ScenarioStep {
@@ -301,7 +308,11 @@ export interface ScenarioStepResult {
   label: string;
   passed: boolean;
   expected: ScenarioExpectation;
-  actual: ScenarioExpectation;
+  actual: {
+    zoneStates: Record<string, MainState>;
+    fullZones: string[];
+    requestingZones: string[];
+  };
   mismatches: string[];
 }
 

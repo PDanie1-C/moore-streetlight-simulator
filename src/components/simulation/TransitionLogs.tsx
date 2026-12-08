@@ -1,7 +1,11 @@
 
 import { useState } from 'react';
 
-import type { TransitionLogEntry, MachineKind } from '../../backend/types';
+import {
+  formatOutput,
+  type MachineKind,
+  type TransitionLogEntry,
+} from '../../backend/types';
 
 interface TransitionLogsProps {
   logs: TransitionLogEntry[];
@@ -189,7 +193,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                     Output
                   </p>
                   <p className="mt-1 break-words font-mono text-xs font-semibold text-amber-700">
-                    {log.output}
+                    {formatOutput(log.output)}
                   </p>
                 </div>
               </div>

@@ -9,6 +9,7 @@ interface MachineDiagramsProps {
 
 function MachineDiagrams({ graphs }: MachineDiagramsProps) {
   const irGraphs = Object.entries(graphs.ir);
+  const mainGraphs = Object.entries(graphs.main);
 
   return (
     <div className="space-y-6">
@@ -82,25 +83,39 @@ function MachineDiagrams({ graphs }: MachineDiagramsProps) {
         )}
       </section>
 
-      {/* MAIN MOORE MACHINE */}
+      {/* MAIN MOORE MACHINES */}
       <section className="rounded-xl border border-slate-200 p-4 sm:p-5">
         <div className="mb-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="font-bold text-slate-800">
-              Main Moore Machine
+              Main Moore Machines
             </h4>
             <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
-              Main Controller
+              Per-Zone Controllers ({mainGraphs.length})
             </span>
           </div>
 
           <p className="mt-1 text-sm text-slate-500">
-            Receives the sensor machine outputs and determines the
-            streetlight behavior.
+            Each streetlight has its own 6-state Main Moore Machine receiving global Lux, local IR, and upstream advance requests.
           </p>
         </div>
 
-        <MachineDiagram graph={graphs.main} />
+        <div className="space-y-5">
+          {mainGraphs.map(([zoneId, graph]) => (
+            <div key={zoneId} className="rounded-lg bg-slate-50 p-4">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold text-slate-800">
+                  Zone: {zoneId}
+                </p>
+                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  {graph.activeState}
+                </span>
+              </div>
+
+              <MachineDiagram graph={graph} />
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   );
