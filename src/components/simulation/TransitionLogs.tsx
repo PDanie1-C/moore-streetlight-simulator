@@ -12,7 +12,7 @@ type MachineFilter = 'all' | MachineKind;
 const machineLabels: Record<MachineKind, string> = {
   lux: 'Lux Sensor',
   ir: 'IR Sensor',
-  main: 'Main Moore Machine',
+  main: 'Main Machine',
 };
 
 const machineStyles: Record<MachineKind, string> = {
@@ -30,7 +30,6 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
       ? logs
       : logs.filter((log) => log.machine === machineFilter);
 
-  // Show the newest transition first without changing the original logs.
   const displayedLogs = [...filteredLogs].reverse();
 
   const filterOptions: { value: MachineFilter; label: string }[] = [
@@ -41,46 +40,15 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
   ];
 
   return (
-    <div className="space-y-5">
-      {/* SUMMARY */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-lg bg-slate-100 p-3">
-          <p className="text-xs text-slate-500">Total Transitions</p>
-          <p className="mt-1 text-2xl font-bold text-slate-800">
-            {logs.length}
-          </p>
-        </div>
-
-        <div className="rounded-lg bg-amber-50 p-3">
-          <p className="text-xs text-amber-700">Lux Logs</p>
-          <p className="mt-1 text-2xl font-bold text-amber-800">
-            {logs.filter((log) => log.machine === 'lux').length}
-          </p>
-        </div>
-
-        <div className="rounded-lg bg-blue-50 p-3">
-          <p className="text-xs text-blue-700">IR Logs</p>
-          <p className="mt-1 text-2xl font-bold text-blue-800">
-            {logs.filter((log) => log.machine === 'ir').length}
-          </p>
-        </div>
-
-        <div className="rounded-lg bg-emerald-50 p-3">
-          <p className="text-xs text-emerald-700">Main Machine Logs</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-800">
-            {logs.filter((log) => log.machine === 'main').length}
-          </p>
-        </div>
-      </div>
-
-      {/* FILTERS */}
+    <div className="space-y-4">
+      {/* HEADER AND FILTERS */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h4 className="font-semibold text-slate-800">
             Transition History
           </h4>
           <p className="mt-1 text-xs text-slate-500">
-            Newest transitions appear first.
+            Showing newest transitions first.
           </p>
         </div>
 
@@ -102,106 +70,99 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
         </div>
       </div>
 
-      {/* LOG ENTRIES */}
+      {/* TRANSITION TABLE */}
       {displayedLogs.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-slate-200 p-10 text-center">
+        <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center">
           <p className="text-sm font-medium text-slate-600">
             {logs.length === 0
               ? 'No transitions recorded yet.'
               : 'No transitions found for this machine.'}
           </p>
+
           <p className="mt-1 text-xs text-slate-400">
             {logs.length === 0
-              ? 'Change the ambient light or spawn a vehicle to generate machine transitions.'
+              ? 'Change the ambient light or spawn a vehicle to generate transitions.'
               : 'Try selecting another machine filter.'}
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {displayedLogs.map((log) => (
-            <article
-              key={log.id}
-              className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${
-                      machineStyles[log.machine]
-                    }`}
-                  >
-                    {machineLabels[log.machine]}
-                  </span>
+        <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <table className="w-full min-w-[950px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="bg-slate-100 text-xs uppercase tracking-wider text-slate-600">
+                <th className="px-4 py-3 font-bold">Timestamp</th>
+                <th className="px-4 py-3 font-bold">Machine</th>
+                <th className="px-4 py-3 font-bold">Zone</th>
+                <th className="px-4 py-3 font-bold">Previous State</th>
+                <th className="px-4 py-3 font-bold">Input</th>
+                <th className="px-4 py-3 font-bold">Next State</th>
+                <th className="px-4 py-3 font-bold">Output</th>
+              </tr>
+            </thead>
 
-                  {log.zoneId && (
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                      Zone: {log.zoneId}
-                    </span>
-                  )}
-                </div>
-
-                <time
-                  dateTime={new Date(log.timestamp).toISOString()}
-                  className="text-xs text-slate-400"
+            <tbody className="divide-y divide-slate-100">
+              {displayedLogs.map((log) => (
+                <tr
+                  key={log.id}
+                  className="bg-white transition hover:bg-slate-50"
                 >
-                  {new Date(log.timestamp).toLocaleString()}
-                </time>
-              </div>
+                  {/* TIMESTAMP */}
+                  <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">
+                    {new Date(log.timestamp).toLocaleTimeString()}
+                  </td>
 
-              {/* STATE TRANSITION */}
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <div className="min-w-0 flex-1 rounded-lg bg-slate-100 px-3 py-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    Previous State
-                  </p>
-                  <p className="mt-1 break-words text-sm font-semibold text-slate-700">
+                  {/* MACHINE */}
+                  <td className="px-4 py-3">
+                    <span
+                      className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${
+                        machineStyles[log.machine]
+                      }`}
+                    >
+                      {machineLabels[log.machine]}
+                    </span>
+                  </td>
+
+                  {/* ZONE */}
+                  <td className="px-4 py-3 text-xs text-slate-500">
+                    {log.zoneId ?? '—'}
+                  </td>
+
+                  {/* PREVIOUS STATE */}
+                  <td className="px-4 py-3 font-medium text-slate-700">
                     {log.fromState}
-                  </p>
-                </div>
+                  </td>
 
-                <span className="text-lg font-bold text-slate-400">
-                  →
-                </span>
+                  {/* INPUT */}
+                  <td className="px-4 py-3">
+                    <span className="whitespace-nowrap rounded-md bg-blue-50 px-2 py-1 font-mono text-xs font-semibold text-blue-700">
+                      {log.input}
+                    </span>
+                  </td>
 
-                <div className="min-w-0 flex-1 rounded-lg bg-emerald-50 px-3 py-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600">
-                    New State
-                  </p>
-                  <p className="mt-1 break-words text-sm font-semibold text-emerald-800">
+                  {/* NEXT STATE */}
+                  <td className="px-4 py-3 font-semibold text-slate-800">
                     {log.toState}
-                  </p>
-                </div>
-              </div>
+                  </td>
 
-              {/* INPUT AND OUTPUT */}
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    Input
-                  </p>
-                  <p className="mt-1 break-words font-mono text-xs font-semibold text-blue-700">
-                    {log.input}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    Output
-                  </p>
-                  <p className="mt-1 break-words font-mono text-xs font-semibold text-amber-700">
-                    {log.output}
-                  </p>
-                </div>
-              </div>
-            </article>
-          ))}
+                  {/* OUTPUT */}
+                  <td className="px-4 py-3">
+                    <span className="whitespace-nowrap rounded-md bg-amber-50 px-2 py-1 font-mono text-xs font-semibold text-amber-700">
+                      {log.output}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
+      {/* FOOTER */}
       <div className="flex items-center justify-between border-t border-slate-200 pt-3">
         <p className="text-xs text-slate-400">
           Showing {displayedLogs.length} of {logs.length} transitions
         </p>
+
         <p className="text-xs text-slate-400">
           Live simulation records
         </p>
