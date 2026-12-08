@@ -64,11 +64,16 @@ function InfraredVehicleControls({
 
         <div className="rounded-lg bg-slate-100 p-3">
           <p className="text-xs text-slate-500">
-            Combined IR Signal
+            Occupied Zones (IR)
           </p>
 
           <p className="mt-1 break-words text-sm font-bold text-slate-800">
-            {snapshot.aggregatedIR}
+            {snapshot.zoneLights.some((z) => z.occupied)
+              ? snapshot.zoneLights
+                  .filter((z) => z.occupied)
+                  .map((z) => z.zoneId)
+                  .join(', ')
+              : 'All Clear'}
           </p>
         </div>
       </div>

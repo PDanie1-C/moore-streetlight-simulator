@@ -26,10 +26,21 @@ function MachineDiagrams({
   );
 
   const irGraphs = Object.entries(graphs.ir);
+  const mainGraphs = Object.entries(graphs.main);
 
   // Keep the selected zone valid if the road configuration changes.
   const activeZone =
     irGraphs.find(([zoneId]) => zoneId === selectedZone) ?? irGraphs[0];
+  const activeMainZone =
+    mainGraphs.find(([zoneId]) => zoneId === selectedZone) ?? mainGraphs[0];
+
+  const mainActiveStates = Array.from(
+    new Set(mainGraphs.map(([, graph]) => graph.activeState)),
+  );
+  const mainStatusSummary =
+    mainActiveStates.length === 1
+      ? mainActiveStates[0]
+      : `${mainGraphs.filter(([, g]) => g.activeState === 'Object-Detected').length} detect · ${mainGraphs.filter(([, g]) => g.activeState === 'Advance-Illumination').length} adv`;
 
   const machineTabs: {
     id: MachineTab;
@@ -51,9 +62,9 @@ function MachineDiagrams({
     },
     {
       id: 'main',
-      label: 'Main Controller',
-      description: 'Coordinates sensor outputs and determines streetlight behavior.',
-      status: graphs.main.activeState,
+      label: 'Main Controllers',
+      description: 'Per-zone 6-state Moore controllers driving each streetlight and advance requests (up to 3 lights ahead and 3 behind).',
+      status: mainStatusSummary,
     },
   ];
 
@@ -280,22 +291,94 @@ function MachineDiagrams({
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 className="font-bold text-slate-800">
-                  Main Streetlight Controller FSM
+                  Main Streetlight Controller FSMs
                 </h4>
                 <p className="mt-1 text-sm text-slate-500">
-                  {machineTabs[2].description}
+                  Select a road zone to inspect its dedicated 6-state Main Moore Machine.
                 </p>
               </div>
 
               <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
-                Main Controller
+                {mainGraphs.length} Controllers
               </span>
             </div>
 
-            {activeView === 'diagram' ? (
-              <MachineDiagram graph={graphs.main} />
+            {mainGraphs.length === 0 ? (
+              <p className="rounded-lg bg-slate-50 p-5 text-center text-sm text-slate-500">
+                No Main controller machines are currently available.
+              </p>
             ) : (
-              <TransitionTableView table={transitionTables.main} />
+              <>
+                <div className="mb-5 rounded-lg bg-slate-50 p-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Monitored Zones
+                    </p>
+
+                    <p className="text-[10px] text-slate-400">
+                      {mainStatusSummary}
+                    </p>
+                  </div>
+
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {mainGraphs.map(([zoneId, graph]) => {
+                      const isSelected = activeMainZone?.[0] === zoneId;
+                      const isFull = graph.activeOutput.zoneLight === 'full';
+
+                      return (
+                        <button
+                          key={zoneId}
+                          type="button"
+                          onClick={() => setSelectedZone(zoneId)}
+                          className={`flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                            isSelected
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              graph.activeState === 'Object-Detected'
+                                ? 'bg-amber-500'
+                                : isFull
+                                  ? 'bg-emerald-500'
+                                  : 'bg-slate-300'
+                            }`}
+                          />
+                          {zoneId}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {activeMainZone && (
+                  <div>
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs text-slate-400">
+                          Selected Main Controller
+                        </p>
+                        <h5 className="mt-0.5 font-bold text-slate-800">
+                          Zone: {activeMainZone[0]}
+                        </h5>
+                      </div>
+
+                      <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+                        {activeMainZone[1].activeState}
+                      </span>
+                    </div>
+
+                    {activeView === 'diagram' ? (
+                      <MachineDiagram graph={activeMainZone[1]} />
+                    ) : (
+                      <TransitionTableView
+                        table={transitionTables.main[activeMainZone[0]]}
+                      />
+                    )}
+                  </div>
+                )}
+              </>
             )}
           </>
         )}

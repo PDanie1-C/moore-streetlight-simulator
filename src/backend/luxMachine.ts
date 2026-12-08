@@ -6,6 +6,7 @@ import type {
   TransitionResult,
 } from './types';
 
+// formal states (q) tsaka inputs (sigma) ng 1 global lux sensor machine
 export const LUX_STATES: readonly LuxState[] = [
   'Start',
   'Bright',
@@ -21,6 +22,7 @@ export const LUX_INPUTS: readonly LuxInput[] = [
 
 export const LUX_INITIAL_STATE: LuxState = 'Start';
 
+// state-only moore outputs (lambda) ng lux machine
 export const LUX_OUTPUTS: Record<LuxState, LuxOutput> = {
   Start: 'WAIT',
   Bright: 'HIGH',
@@ -28,12 +30,14 @@ export const LUX_OUTPUTS: Record<LuxState, LuxOutput> = {
   Dark: 'LOW',
 };
 
+// pareho lng target state ng bawat lux category kahit saang state galing
 const LUX_INPUT_TARGET: Record<LuxInput, LuxState> = {
   'HIGH LUX': 'Bright',
   'MED LUX': 'Moderate',
   'LOW LUX': 'Dark',
 };
 
+// buong transition table (delta) ng lux machine
 export const LUX_TRANSITIONS: Record<LuxState, Record<LuxInput, LuxState>> = {
   Start: { ...LUX_INPUT_TARGET },
   Bright: { ...LUX_INPUT_TARGET },
@@ -41,6 +45,7 @@ export const LUX_TRANSITIONS: Record<LuxState, Record<LuxInput, LuxState>> = {
   Dark: { ...LUX_INPUT_TARGET },
 };
 
+// public interface ng lux machine instance
 export interface LuxMachine {
   getState: () => LuxState;
   getOutput: () => LuxOutput;
@@ -49,6 +54,7 @@ export interface LuxMachine {
   reset: () => void;
 }
 
+// factory pra s 1 global lux sensor moore machine
 export function createLuxMachine(): LuxMachine {
   let state: LuxState = LUX_INITIAL_STATE;
   let lastTransition: LastTransition<LuxState, LuxInput> | null = null;
@@ -57,6 +63,7 @@ export function createLuxMachine(): LuxMachine {
     getState: () => state,
     getOutput: () => LUX_OUTPUTS[state],
     getLastTransition: () => lastTransition,
+    // apply delta(state, input) tapos ibalik ung state-only output ng bagong state
     step(input: LuxInput) {
       const fromState = state;
       const toState = LUX_TRANSITIONS[fromState][input];
@@ -70,6 +77,7 @@ export function createLuxMachine(): LuxMachine {
         output: LUX_OUTPUTS[toState],
       };
     },
+    // balik s q0 (start) pag ni-reset ung simulation
     reset() {
       state = LUX_INITIAL_STATE;
       lastTransition = null;

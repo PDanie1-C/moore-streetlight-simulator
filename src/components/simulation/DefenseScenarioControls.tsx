@@ -205,7 +205,8 @@ function DefenseScenarioControls({
                         </p>
 
                         <p className="mt-1 text-xs text-slate-500">
-                          Expected state: {step.expected.mainState}
+                          Expected full zones:{' '}
+                          {step.expected.fullZones.join(', ') || 'None'}
                         </p>
                       </div>
                     </div>
@@ -237,17 +238,26 @@ function DefenseScenarioControls({
                         </p>
 
                         <p className="text-xs text-slate-700">
-                          State: {stepResult.expected.mainState}
+                          Full Zones:{' '}
+                          {stepResult.expected.fullZones.join(', ') || 'None'}
                         </p>
 
-                        <p className="text-xs text-slate-700">
-                          Output: {stepResult.expected.mainOutput}
-                        </p>
+                        {stepResult.expected.requestingZones && (
+                          <p className="text-xs text-slate-700">
+                            Requesting (q4):{' '}
+                            {stepResult.expected.requestingZones.join(', ') ||
+                              'None'}
+                          </p>
+                        )}
 
-                        <p className="text-xs text-slate-700">
-                          Bright Zones:{' '}
-                          {stepResult.expected.brightZones.join(', ') || 'None'}
-                        </p>
+                        {stepResult.expected.zoneStates && (
+                          <p className="text-xs text-slate-700">
+                            States:{' '}
+                            {Object.entries(stepResult.expected.zoneStates)
+                              .map(([z, s]) => `${z}=${s}`)
+                              .join(', ')}
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -256,17 +266,26 @@ function DefenseScenarioControls({
                         </p>
 
                         <p className="text-xs text-slate-700">
-                          State: {stepResult.actual.mainState}
+                          Full Zones:{' '}
+                          {stepResult.actual.fullZones.join(', ') || 'None'}
                         </p>
 
                         <p className="text-xs text-slate-700">
-                          Output: {stepResult.actual.mainOutput}
+                          Requesting (q4):{' '}
+                          {stepResult.actual.requestingZones.join(', ') ||
+                            'None'}
                         </p>
 
-                        <p className="text-xs text-slate-700">
-                          Bright Zones:{' '}
-                          {stepResult.actual.brightZones.join(', ') || 'None'}
-                        </p>
+                        {stepResult.expected.zoneStates && (
+                          <p className="text-xs text-slate-700">
+                            States:{' '}
+                            {Object.keys(stepResult.expected.zoneStates)
+                              .map(
+                                (z) => `${z}=${stepResult.actual.zoneStates[z]}`,
+                              )
+                              .join(', ')}
+                          </p>
+                        )}
                       </div>
 
                       {stepResult.mismatches.length > 0 && (

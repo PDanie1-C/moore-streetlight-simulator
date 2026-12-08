@@ -1,9 +1,13 @@
-import type { TransitionTable } from '../../backend/types';
+import {
+  formatOutput,
+  type AnyOutput,
+  type TransitionTable,
+} from '../../backend/types';
 
 interface TransitionTableViewProps<
   S extends string,
   I extends string,
-  O extends string,
+  O extends AnyOutput,
 > {
   table: TransitionTable<S, I, O>;
 }
@@ -11,7 +15,7 @@ interface TransitionTableViewProps<
 function TransitionTableView<
   S extends string,
   I extends string,
-  O extends string,
+  O extends AnyOutput,
 >({ table }: TransitionTableViewProps<S, I, O>) {
   return (
     <div className="space-y-4">
@@ -33,7 +37,7 @@ function TransitionTableView<
             Current Output
           </p>
           <p className="mt-1 font-bold text-blue-700">
-            {table.activeOutput}
+            {formatOutput(table.activeOutput)}
           </p>
         </div>
       </div>
@@ -100,7 +104,7 @@ function TransitionTableView<
                 {/* MOORE OUTPUT */}
                 <td className="px-4 py-3">
                   <span className="font-medium text-slate-600">
-                    {row.output}
+                    {formatOutput(row.output)}
                   </span>
                 </td>
 

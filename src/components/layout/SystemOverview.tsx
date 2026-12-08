@@ -20,6 +20,23 @@ function SystemOverview({ snapshot }: SystemOverviewProps) {
         ? `${snapshot.roadConfig.lightsPerLane} per lane`
         : '4-way junction';
 
+  const mainStatesList = Object.values(snapshot.mainStates);
+  const uniqueMainStates = Array.from(new Set(mainStatesList));
+  const detectedCount = mainStatesList.filter((s) => s === 'Object-Detected').length;
+  const advanceCount = mainStatesList.filter(
+    (s) => s === 'Advance-Illumination',
+  ).length;
+  const totalMachines = snapshot.zones.length * 2 + 1;
+
+  const mainSummaryValue =
+    uniqueMainStates.length === 1
+      ? uniqueMainStates[0]
+      : detectedCount > 0
+        ? `${detectedCount} Detect · ${advanceCount} Adv`
+        : `${uniqueMainStates.length} Active Modes`;
+
+  const mainSummaryDetail = `${totalMachines} machines (1 Lux + ${snapshot.zones.length} IR + ${snapshot.zones.length} Main)`;
+
   const overviewItems = [
     {
       label: 'Ambient Light',
@@ -30,9 +47,9 @@ function SystemOverview({ snapshot }: SystemOverviewProps) {
       valueColor: 'text-amber-600',
     },
     {
-      label: 'Main Machine',
-      value: snapshot.mainState,
-      detail: `Output: ${snapshot.mainOutput.replaceAll('_', ' ')}`,
+      label: 'Main Controllers',
+      value: mainSummaryValue,
+      detail: mainSummaryDetail,
       valueColor: 'text-slate-800',
     },
     {

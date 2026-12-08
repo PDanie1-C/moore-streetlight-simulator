@@ -84,7 +84,7 @@ const LIGHT_STYLES: Record<
     spillX: 1.7,
     spillY: 0.82,
   },
-  bright: {
+  full: {
     glow: '#ffd34f',
     core: '#fff4bd',
     intensity: 0.75,
@@ -448,7 +448,6 @@ function RoadVisualization({ snapshot }: RoadVisualizationProps) {
     const point = scene.positions[zone.id];
     if (!point) return null;
     const light = lightByZone.get(zone.id);
-    const vehicles = snapshot.vehicles.filter((vehicle) => vehicle.zoneId === zone.id);
 
     return (
       <Group key={zone.id}>
@@ -604,7 +603,7 @@ function RoadVisualization({ snapshot }: RoadVisualizationProps) {
         <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-slate-500" /> Lights off</span>
         <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-orange-300" /> Dim</span>
         <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-amber-400" /> Normal</span>
-        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-amber-100 ring-1 ring-amber-300" /> Bright</span>
+        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-amber-100 ring-1 ring-amber-300" /> Full</span>
         <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-sky-400" /> Vehicle</span>
         <span className="text-slate-400">Hover over a car, zone marker, or streetlight to reveal its ID.</span>
       </div>

@@ -13,7 +13,11 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 
-import type { MachineGraph } from '../../backend/types';
+import {
+  formatOutput,
+  type AnyOutput,
+  type MachineGraph,
+} from '../../backend/types';
 
 interface MachineStateData extends Record<string, unknown> {
   label: string;
@@ -112,7 +116,7 @@ const nodeTypes = {
 interface MachineDiagramProps<
   S extends string,
   I extends string,
-  O extends string,
+  O extends AnyOutput,
 > {
   graph: MachineGraph<S, I, O>;
 }
@@ -120,7 +124,7 @@ interface MachineDiagramProps<
 function MachineDiagram<
   S extends string,
   I extends string,
-  O extends string,
+  O extends AnyOutput,
 >({ graph }: MachineDiagramProps<S, I, O>) {
   const { nodes, edges } = useMemo(() => {
     const count = graph.nodes.length;
@@ -156,7 +160,7 @@ function MachineDiagram<
       position: positions.get(node.id)!,
       data: {
         label: node.label,
-        output: node.output,
+        output: formatOutput(node.output),
         isInitial: node.isInitial,
         isActive: node.isActive,
       },
@@ -237,7 +241,7 @@ function MachineDiagram<
         <div className="rounded-lg bg-emerald-50 px-4 py-2">
           <p className="text-xs text-emerald-600">Current Output</p>
           <p className="mt-1 text-sm font-bold text-emerald-700">
-            {graph.activeOutput}
+            {formatOutput(graph.activeOutput)}
           </p>
         </div>
       </div>

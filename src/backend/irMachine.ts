@@ -6,17 +6,18 @@ import type {
   TransitionResult,
 } from './types';
 
+// formal states (q) tsaka inputs (sigma) ng per-zone ir sensor machine
 export const IR_STATES: readonly IRState[] = ['Zone Clear', 'Zone Occupied'];
-
 export const IR_INPUTS: readonly IRInput[] = ['CLEAR', 'DETECT'];
-
 export const IR_INITIAL_STATE: IRState = 'Zone Clear';
 
+// state-only moore outputs (lambda): sig_clear pag walang kotse, sig_detect pag meron
 export const IR_OUTPUTS: Record<IRState, IROutput> = {
   'Zone Clear': 'SIG_CLEAR',
   'Zone Occupied': 'SIG_DETECT',
 };
 
+// buong transition table (delta) ng ir machine
 export const IR_TRANSITIONS: Record<IRState, Record<IRInput, IRState>> = {
   'Zone Clear': {
     CLEAR: 'Zone Clear',
@@ -28,6 +29,7 @@ export const IR_TRANSITIONS: Record<IRState, Record<IRInput, IRState>> = {
   },
 };
 
+// public interface ng isang per-zone ir machine
 export interface IRMachine {
   readonly zoneId: string;
   getState: () => IRState;
@@ -37,6 +39,7 @@ export interface IRMachine {
   reset: () => void;
 }
 
+// factory pra s isang independent ir sensor moore machine per streetlight/zone
 export function createIRMachine(zoneId: string): IRMachine {
   let state: IRState = IR_INITIAL_STATE;
   let lastTransition: LastTransition<IRState, IRInput> | null = null;
@@ -46,6 +49,7 @@ export function createIRMachine(zoneId: string): IRMachine {
     getState: () => state,
     getOutput: () => IR_OUTPUTS[state],
     getLastTransition: () => lastTransition,
+    // lipat ng state base s local clear/detect input at ibalik ung bagong ir signal
     step(input: IRInput) {
       const fromState = state;
       const toState = IR_TRANSITIONS[fromState][input];
@@ -59,6 +63,7 @@ export function createIRMachine(zoneId: string): IRMachine {
         output: IR_OUTPUTS[toState],
       };
     },
+    // balik s zone clear pag nag-reset
     reset() {
       state = IR_INITIAL_STATE;
       lastTransition = null;
