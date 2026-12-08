@@ -6,6 +6,7 @@ import type {
   TransitionResult,
 } from './types';
 
+// setup ng 6-state pure moore machine pra s bawat streetlight (q0 hanggang q5)
 export const MAIN_STATES: readonly MainState[] = [
   'Check',
   'Daytime',
@@ -15,6 +16,7 @@ export const MAIN_STATES: readonly MainState[] = [
   'Advance-Illumination',
 ];
 
+// 7 inputs ng bawat per-zone main controller
 export const MAIN_INPUTS: readonly MainInput[] = [
   'HIGH',
   'MED',
@@ -27,6 +29,7 @@ export const MAIN_INPUTS: readonly MainInput[] = [
 
 export const MAIN_INITIAL_STATE: MainState = 'Check';
 
+// state-only outputs (lambda): q4 lng naglalabas ng advanceRequest=1 pra di mag-cascade ung q5
 export const MAIN_OUTPUTS: Record<MainState, MainOutput> = {
   Check: { zoneLight: 'off', advanceRequest: 0 },
   Daytime: { zoneLight: 'off', advanceRequest: 0 },
@@ -36,21 +39,24 @@ export const MAIN_OUTPUTS: Record<MainState, MainOutput> = {
   'Advance-Illumination': { zoneLight: 'full', advanceRequest: 0 },
 };
 
-// ung mga wala sa table (Ø) automatic magiging self-loop sa resolveMainTransition
+// ung mga wala s table (Ø) automatic magiging self-loop s resolveMainTransition
 export const MAIN_DEFINED_TRANSITIONS: Record<
   MainState,
   Partial<Record<MainInput, MainState>>
 > = {
+  // q0 (check): naghihintay muna ng unang lux reading bago pumasok s kahit anong mode
   Check: {
     HIGH: 'Daytime',
     MED: 'Dim-Mode',
     LOW: 'Baseline-Mode',
   },
+  // q1 (daytime): pinapansin lng ung lux, deadma s sasakyan at advance requests
   Daytime: {
     HIGH: 'Daytime',
     MED: 'Dim-Mode',
     LOW: 'Baseline-Mode',
   },
+  // q2 (dim-mode): pwedeng tumaas s q4 pag may lokal n kotse o q5 pag may advance_in
   'Dim-Mode': {
     HIGH: 'Daytime',
     MED: 'Dim-Mode',
@@ -58,6 +64,7 @@ export const MAIN_DEFINED_TRANSITIONS: Record<
     SIG_DETECT: 'Object-Detected',
     ADVANCE_IN: 'Advance-Illumination',
   },
+  // q3 (baseline-mode): same vehicle/advance transitions tulad ng q2
   'Baseline-Mode': {
     HIGH: 'Daytime',
     MED: 'Dim-Mode',
@@ -65,13 +72,13 @@ export const MAIN_DEFINED_TRANSITIONS: Record<
     SIG_DETECT: 'Object-Detected',
     ADVANCE_IN: 'Advance-Illumination',
   },
-  // mas priority ung local detection kaysa advance_in / advance_clear
+  // q4 (object-detected): mas priority ung local detection kaysa advance_in / advance_clear
   'Object-Detected': {
     HIGH: 'Daytime',
     SIG_DETECT: 'Object-Detected',
     SIG_CLEAR: 'Baseline-Mode',
   },
-  // walang sasakyan dito sa q5 kaya advance_clear lang ang makakapagbalik sa q3
+  // q5 (advance-illumination): walang kotse dito kaya advance_clear lng nagbabalik s q3
   'Advance-Illumination': {
     HIGH: 'Daytime',
     SIG_DETECT: 'Object-Detected',
@@ -80,10 +87,12 @@ export const MAIN_DEFINED_TRANSITIONS: Record<
   },
 };
 
+// total transition function: pag undefined (Ø) stay lng s current state
 export function resolveMainTransition(state: MainState, input: MainInput): MainState {
   return MAIN_DEFINED_TRANSITIONS[state][input] ?? state;
 }
 
+// public interface ng isang dedicated main moore machine per streetlight
 export interface MainMooreMachine {
   readonly zoneId?: string;
   getState: () => MainState;
@@ -93,8 +102,7 @@ export interface MainMooreMachine {
   reset: () => void;
 }
 
-export type MainMachine = MainMooreMachine;
-
+// factory ng pure moore controller, di n need ng timer o hidden memory
 export function createMainMachine(zoneId?: string): MainMooreMachine {
   let state: MainState = MAIN_INITIAL_STATE;
   let lastTransition: LastTransition<MainState, MainInput> | null = null;
@@ -102,8 +110,10 @@ export function createMainMachine(zoneId?: string): MainMooreMachine {
   return {
     ...(zoneId !== undefined ? { zoneId } : {}),
     getState: () => state,
+    // bagong copy ng output object pra di ma-edit ung MAIN_OUTPUTS constant
     getOutput: () => ({ ...MAIN_OUTPUTS[state] }),
     getLastTransition: () => lastTransition,
+    // step ng isang input at ibalik ung bagong state-only output
     step(input: MainInput) {
       const fromState = state;
       const toState = resolveMainTransition(fromState, input);
@@ -117,6 +127,7 @@ export function createMainMachine(zoneId?: string): MainMooreMachine {
         output: { ...MAIN_OUTPUTS[toState] },
       };
     },
+    // balik s q0 (check) pag ni-reset ung simulator
     reset() {
       state = MAIN_INITIAL_STATE;
       lastTransition = null;

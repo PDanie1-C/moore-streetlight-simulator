@@ -1,19 +1,23 @@
 import type { RoadConfig, ZoneConfig } from './types';
 
+// hanggang 3 streetlights ahead tsaka 3 streetlights behind ung abot ng advance illumination
 export const ADVANCE_ILLUMINATION_DEPTH = 3;
 
 type BaseZone = Omit<ZoneConfig, 'advanceTargets'>;
 
+// siguraduhin n positive integer ung binigay n light count
 function assertPositiveInt(value: number, name: string): void {
   if (!Number.isInteger(value) || value < 1) {
     throw new RangeError(`${name} must be an integer >= 1, received: ${value}`);
   }
 }
 
+// build ng single-lane road (z1 -> z2 -> ... -> zn)
 function buildSingleLane(lightCount: number): BaseZone[] {
   assertPositiveInt(lightCount, 'lightCount');
 
   const zones: BaseZone[] = [];
+  // bawat zone nakakonekta lng s susunod n streetlight hanggang dulo
   for (let i = 1; i <= lightCount; i++) {
     zones.push({
       id: `Z${i}`,
@@ -25,6 +29,7 @@ function buildSingleLane(lightCount: number): BaseZone[] {
   return zones;
 }
 
+// build ng double-lane road n may kasalubong n direction bawat lane
 function buildDoubleLane(lightsPerLane: number): BaseZone[] {
   assertPositiveInt(lightsPerLane, 'lightsPerLane');
 
@@ -41,7 +46,7 @@ function buildDoubleLane(lightsPerLane: number): BaseZone[] {
     });
   }
 
-  // lane b: kasalubong na direction (bn -> ... -> b2 -> b1)
+  // lane b: kasalubong n direction (bn -> ... -> b2 -> b1)
   for (let i = 1; i <= lightsPerLane; i++) {
     zones.push({
       id: `B${i}`,
@@ -55,6 +60,7 @@ function buildDoubleLane(lightsPerLane: number): BaseZone[] {
   return zones;
 }
 
+// standard 4-way intersection: 4 approaches papasok ng center, tapos 4 exits palabas
 function buildIntersection(): BaseZone[] {
   return [
     { id: 'N_IN', label: 'North Approach', nextZones: ['CENTER'], role: 'approach' },
@@ -74,6 +80,7 @@ function buildIntersection(): BaseZone[] {
   ];
 }
 
+// bfs hanggang maxDepth s binigay n adjacency map, may visited set pra iwas cycle at duplicates
 function traverseBfs(
   adjacency: Map<string, string[]>,
   startId: string,
@@ -83,10 +90,12 @@ function traverseBfs(
   const visited = new Set<string>([startId]);
   const queue: Array<{ id: string; depth: number }> = [{ id: startId, depth: 0 }];
 
+  // ikot habang may node p s queue at di p lagpas s maxDepth
   while (queue.length > 0) {
     const current = queue.shift()!;
     if (current.depth >= maxDepth) continue;
 
+    // idagdag lahat ng katabing zone n di p napupuntahan
     for (const neighborId of adjacency.get(current.id) ?? []) {
       if (!visited.has(neighborId) && adjacency.has(neighborId)) {
         visited.add(neighborId);
@@ -99,7 +108,7 @@ function traverseBfs(
   return results;
 }
 
-// bfs hanggang depth 3 sa nextZones (ahead) at prevZones (behind), walang duplicates o cycles
+// hanapin ung 3 lights ahead (nextZones) tsaka 3 lights behind (prevZones) gamit bfs
 export function computeAdvanceTargets(
   zones: readonly BaseZone[],
   startId: string,
@@ -108,25 +117,30 @@ export function computeAdvanceTargets(
   const nextMap = new Map<string, string[]>();
   const prevMap = new Map<string, string[]>();
 
+  // init ng forward tsaka reverse adjacency maps
   for (const zone of zones) {
     nextMap.set(zone.id, [...zone.nextZones]);
     prevMap.set(zone.id, []);
   }
 
+  // baliktarin ung nextZones edges pra mabuo ung prevMap (papuntang likod)
   for (const zone of zones) {
     for (const nextId of zone.nextZones) {
       prevMap.get(nextId)?.push(zone.id);
     }
   }
 
+  // hiwalay ung forward at backward bfs pra di mag-zigzag s intersection, tapos merge nang walang duplicate
   const forward = traverseBfs(nextMap, startId, maxDepth);
   const backward = traverseBfs(prevMap, startId, maxDepth);
   const targetSet = new Set<string>([...backward, ...forward]);
   targetSet.delete(startId);
 
+  // ibalik s original order ng zones pra malinis tingnan
   return zones.filter((zone) => targetSet.has(zone.id)).map((zone) => zone.id);
 }
 
+// lagyan ng advanceTargets ung bawat zone bago ibalik s simulator
 function attachAdvanceTargets(baseZones: BaseZone[]): ZoneConfig[] {
   return baseZones.map((zone) => ({
     ...zone,
@@ -134,6 +148,7 @@ function attachAdvanceTargets(baseZones: BaseZone[]): ZoneConfig[] {
   }));
 }
 
+// entry point pra gumawa ng road topology base s napiling config
 export function buildRoad(config: RoadConfig): ZoneConfig[] {
   switch (config.type) {
     case 'single-lane':
@@ -145,12 +160,16 @@ export function buildRoad(config: RoadConfig): ZoneConfig[] {
   }
 }
 
+// kunin lahat ng entry zones (ung walang papasok n edge galing s ibang zone)
 export function getEntryZones(zones: ZoneConfig[]): ZoneConfig[] {
   const referenced = new Set<string>();
+
+  // markahan lahat ng zones n target ng ibang zone
   for (const zone of zones) {
     for (const nextId of zone.nextZones) {
       referenced.add(nextId);
     }
   }
+
   return zones.filter((zone) => !referenced.has(zone.id));
 }

@@ -8,7 +8,9 @@ import type {
   ScenarioStepResult,
 } from './types';
 
+// 5 scripted scenarios n pwedeng i-demo step-by-step o run-all habang defense
 export const DEFENSE_SCENARIOS: readonly ScenarioDefinition[] = [
+  // scenario 1: daytime override kahit may sasakyan s kalsada
   {
     id: 'daytime-override',
     title: 'Daytime Override',
@@ -66,6 +68,7 @@ export const DEFENSE_SCENARIOS: readonly ScenarioDefinition[] = [
       },
     ],
   },
+  // scenario 2: dalawang kotse n magkatabi (binary or + q4 priority) tsaka clear s med lux
   {
     id: 'two-car-overlap-and-clear',
     title: 'Two-Car Overlap & Clear (MED Lux)',
@@ -144,6 +147,7 @@ export const DEFENSE_SCENARIOS: readonly ScenarioDefinition[] = [
       },
     ],
   },
+  // scenario 3: 7-light single-lane pra kita ung 3 ahead tsaka 3 behind pag nasa gitna ung kotse
   {
     id: 'single-lane-advance-wave',
     title: 'Single-Lane Bidirectional Advance Wave (3 Ahead & 3 Behind)',
@@ -249,6 +253,7 @@ export const DEFENSE_SCENARIOS: readonly ScenarioDefinition[] = [
       },
     ],
   },
+  // scenario 4: double-lane kasalubong n kotse, hiwalay ung advance targets ng lane a at lane b
   {
     id: 'double-lane-opposite-flow',
     title: 'Double-Lane Opposite Flow',
@@ -311,6 +316,7 @@ export const DEFENSE_SCENARIOS: readonly ScenarioDefinition[] = [
       },
     ],
   },
+  // scenario 5: 4-way intersection n umiilaw ahead at behind hanggang depth 3
   {
     id: 'intersection-diverting-paths',
     title: '4-Way Intersection Bidirectional Paths',
@@ -396,6 +402,7 @@ export const DEFENSE_SCENARIOS: readonly ScenarioDefinition[] = [
   },
 ];
 
+// i-execute ung isang scripted action s simulator gamit ung vehicle aliases
 function applyAction(
   sim: StreetlightSimulator,
   action: ScenarioAction,
@@ -433,6 +440,7 @@ function applyAction(
   }
 }
 
+// compare ng expected vs actual per-zone states, fullZones, at requestingZones (sorted pra di maapektuhan ng order)
 function compareExpectation(
   expected: ScenarioExpectation,
   actual: {
@@ -470,6 +478,7 @@ function compareExpectation(
   return mismatches;
 }
 
+// public interface ng step-by-step scenario runner
 export interface ScenarioRunner {
   readonly scenario: ScenarioDefinition;
   nextStep: () => ScenarioStepResult | null;
@@ -480,7 +489,7 @@ export interface ScenarioRunner {
   getSimulator: () => StreetlightSimulator;
 }
 
-// pwedeng ipasa ung live simulator ng ui para makita step-by-step sa defense
+// pwedeng ipasa ung live simulator ng ui pra makita step-by-step habang nagde-defense
 export function createScenarioRunner(
   scenario: ScenarioDefinition,
   externalSim?: StreetlightSimulator,
@@ -490,6 +499,7 @@ export function createScenarioRunner(
   let index = 0;
   let results: ScenarioStepResult[] = [];
 
+  // balik s umpisa ng scenario at i-reset ung road config
   function reset(): void {
     sim.setRoadConfig(scenario.roadConfig);
     aliases.clear();
@@ -501,6 +511,7 @@ export function createScenarioRunner(
     reset();
   }
 
+  // patakbuhin ung susunod n step at i-verify kung tugma s expected outputs
   function nextStep(): ScenarioStepResult | null {
     if (index >= scenario.steps.length) return null;
 
@@ -544,6 +555,7 @@ export function createScenarioRunner(
   return {
     scenario,
     nextStep,
+    // tapusin lahat ng natitirang steps at ibalik ung overall pass/fail result
     runRemaining(): ScenarioRunResult {
       while (index < scenario.steps.length) {
         nextStep();
@@ -566,10 +578,12 @@ export function createScenarioRunner(
   };
 }
 
+// shortcut pra patakbuhin buong scenario s isang tawag
 export function runScenario(scenario: ScenarioDefinition): ScenarioRunResult {
   return createScenarioRunner(scenario).runRemaining();
 }
 
+// patakbuhin lahat ng defense scenarios pra s automated validation
 export function runAllScenarios(): ScenarioRunResult[] {
   return DEFENSE_SCENARIOS.map((scenario) => runScenario(scenario));
 }

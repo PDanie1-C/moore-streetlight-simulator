@@ -12,28 +12,30 @@ import { classifyLux, getPresetLux } from './luxClassifier';
 import { createLuxMachine, type LuxMachine } from './luxMachine';
 import { createMainMachine, type MainMooreMachine } from './mainMachine';
 import { buildRoad, getEntryZones } from './roadBuilder';
-import type {
-  AnyInput,
-  AnyOutput,
-  AnyState,
-  IROutput,
-  LuxInput,
-  MachineKind,
-  MainInput,
-  MainOutput,
-  MainState,
-  RoadConfig,
-  SimulationGraphs,
-  SimulationSnapshot,
-  SimulationTransitionTables,
-  TransitionLogEntry,
-  TransitionResult,
-  Vehicle,
-  WeatherPreset,
-  ZoneConfig,
-  ZoneLightStatus,
+import {
+  cloneOutput,
+  type AnyInput,
+  type AnyOutput,
+  type AnyState,
+  type IROutput,
+  type LuxInput,
+  type MachineKind,
+  type MainInput,
+  type MainOutput,
+  type MainState,
+  type RoadConfig,
+  type SimulationGraphs,
+  type SimulationSnapshot,
+  type SimulationTransitionTables,
+  type TransitionLogEntry,
+  type TransitionResult,
+  type Vehicle,
+  type WeatherPreset,
+  type ZoneConfig,
+  type ZoneLightStatus,
 } from './types';
 
+// public api ng decentralized 2n+1 streetlight simulator
 export interface StreetlightSimulator {
   setRoadConfig: (config: RoadConfig) => void;
   reset: () => void;
@@ -55,6 +57,7 @@ interface StepOptions {
   touchedZones?: Set<string>;
 }
 
+// factory ng buong 2n+1 simulation controller (1 global lux + n ir + n main)
 export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator {
   let roadConfig: RoadConfig = { ...initialConfig };
   let zones: ZoneConfig[] = [];
@@ -74,19 +77,21 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
   let nextLogId = 1;
   let nextVehicleId = 1;
 
-  // reset lahat pag nagbago road config para di mag-mutate ung 2n+1 machines mid-run
+  // reset lahat pag nagbago road config pra di mag-mutate ung finite set ng 2n+1 machines mid-run
   function init(config: RoadConfig): void {
     roadConfig = { ...config };
     zones = buildRoad(config);
     zoneMap = new Map(zones.map((z) => [z.id, z]));
     upstreamMap = new Map(zones.map((z) => [z.id, []]));
 
+    // precompute kung sinong mga zone ang nagpapadala ng advanceRequest papunta s bawat target zone
     for (const zone of zones) {
       for (const targetId of zone.advanceTargets) {
         upstreamMap.get(targetId)?.push(zone.id);
       }
     }
 
+    // fresh instances: 1 global lux, n ir machines, tsaka n per-zone main machines
     luxMachine = createLuxMachine();
     irMachines = {};
     mainMachines = {};
@@ -105,13 +110,12 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
     nextVehicleId = 1;
   }
 
+  // sulat ng isang transition record s history log
   function recordLog(
     machine: MachineKind,
     res: TransitionResult<AnyState, AnyInput, AnyOutput>,
     zoneId?: string,
   ): void {
-    const output =
-      typeof res.output === 'object' ? { ...res.output } : res.output;
     logs.push({
       id: nextLogId++,
       timestamp: Date.now(),
@@ -120,19 +124,20 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       fromState: res.fromState,
       input: res.input,
       toState: res.toState,
-      output,
+      output: cloneOutput(res.output),
     });
   }
 
+  // check kung may sasakyan s zone, pag wala balik s clear
   function hasVehicleInZone(zoneId: string): boolean {
     return vehicles.some((v) => v.zoneId === zoneId);
   }
 
-  // deterministic 2n+1 step: lux -> ir -> main(lux+ir) -> binary OR advance -> main(advance) -> med pass
+  // deterministic 2n+1 step loop, di n need ng timer o hidden memory kasi pure moore lng to
   function runSimulationStep(options: StepOptions = {}): void {
     const { logLux = false, touchedZones } = options;
 
-    // 1. step 1 global lux machine
+    // step 1: i-step ung 1 global lux machine pra makuha ung ambient output
     if (luxCategory !== null) {
       const luxRes = luxMachine.step(luxCategory);
       if (logLux || luxRes.fromState !== luxRes.toState) {
@@ -141,7 +146,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
     }
     const luxOutput = luxMachine.getOutput();
 
-    // 2. step lahat ng N ir machines
+    // step 2: i-step lahat ng n ir machines base s kung may kotse s bawat zone
     const irOutputs: Record<string, IROutput> = {};
     for (const zone of zones) {
       const input = hasVehicleInZone(zone.id) ? 'DETECT' : 'CLEAR';
@@ -152,7 +157,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       }
     }
 
-    // 3. feed global lux at local ir sa bawat zone main machine
+    // step 3: ipasok ung global lux tsaka local ir signal s bawat zone main machine
     for (const zone of zones) {
       const main = mainMachines[zone.id];
       if (luxOutput !== 'WAIT') {
@@ -172,7 +177,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       }
     }
 
-    // 4. binary logical OR ng upstream advanceRequest bago mag-step sa step 5
+    // step 4: binary or lng pra di mag-stack ung brightness pag maraming kotse n sabay nag-request
     const advanceInputs: Record<string, MainInput> = {};
     for (const zone of zones) {
       const upstreamIds = upstreamMap.get(zone.id) ?? [];
@@ -182,7 +187,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       advanceInputs[zone.id] = hasRequest ? 'ADVANCE_IN' : 'ADVANCE_CLEAR';
     }
 
-    // 5. feed advance_in / advance_clear sa bawat main machine
+    // step 5: i-feed ung advance_in o advance_clear s bawat per-zone main machine
     for (const zone of zones) {
       const res = mainMachines[zone.id].step(advanceInputs[zone.id]);
       if (res.fromState !== res.toState) {
@@ -190,7 +195,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       }
     }
 
-    // 6. post-clear lux pass: pag balik q3 habang med lux, kusa lilipat sa q2 (dim-mode)
+    // step 6: pag med ung lux at kakabalik lng s q3, balik agad s dim mode
     if (luxOutput === 'MED') {
       for (const zone of zones) {
         const main = mainMachines[zone.id];
@@ -204,6 +209,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
     }
   }
 
+  // set ng numeric lux at i-trigger agad ung simulation step
   function applyLux(lux: number, preset: WeatherPreset | null): void {
     luxValue = lux;
     luxCategory = classifyLux(lux);
@@ -211,6 +217,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
     runSimulationStep({ logLux: true });
   }
 
+  // diretsong basa ng brightness tsaka state mula s ir at main machine ng bawat zone
   function readZoneLights(): ZoneLightStatus[] {
     return zones.map((zone) => {
       const ir = irMachines[zone.id];
@@ -236,22 +243,27 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
   init(initialConfig);
 
   return {
+    // palit ng road layout sabay full reset
     setRoadConfig(config: RoadConfig) {
       init(config);
     },
 
+    // reset ng simulation gamit ung current road config
     reset() {
       init(roadConfig);
     },
 
+    // custom lux slider input
     setLux(lux: number) {
       applyLux(lux, null);
     },
 
+    // preset weather button (lux number lng pinapasa, category lng nakikita ng fsm)
     setWeatherPreset(preset: WeatherPreset) {
       applyLux(getPresetLux(preset), preset);
     },
 
+    // lagay ng bagong kotse s zone (default s unang entry zone pag walang pinasa)
     spawnVehicle(zoneId?: string): Vehicle {
       const targetId = zoneId ?? getEntryZones(zones)[0]?.id;
       if (!targetId || !zoneMap.has(targetId)) {
@@ -265,6 +277,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       return { ...vehicle };
     },
 
+    // galaw ng isang kotse papunta s next zone o palabas ng road pag dulo n
     stepVehicle(vehicleId: string, nextZoneId?: string): Vehicle | null {
       const idx = vehicles.findIndex((v) => v.id === vehicleId);
       if (idx === -1) {
@@ -275,6 +288,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       const fromZoneId = vehicle.zoneId;
       const fromZone = zoneMap.get(fromZoneId)!;
 
+      // siguraduhin n valid ung piniling exit pag may custom nextZoneId (hal. s intersection)
       let targetZoneId: string | undefined;
       if (nextZoneId !== undefined) {
         if (!fromZone.nextZones.includes(nextZoneId)) {
@@ -287,6 +301,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
         targetZoneId = fromZone.nextZones[0];
       }
 
+      // lipat ng zone o alisin n ung kotse pag lumabas n ng road
       if (targetZoneId) {
         vehicle.zoneId = targetZoneId;
       } else {
@@ -300,6 +315,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       return targetZoneId ? { ...vehicle } : null;
     },
 
+    // sabay-sabay n galaw ng lahat ng kotse n di nakatigil s branching zone
     stepAllVehicles(): void {
       if (vehicles.length === 0) return;
 
@@ -307,6 +323,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       const remaining: Vehicle[] = [];
       let moved = false;
 
+      // check bawat kotse kung pwedeng umabante nang kusa
       for (const vehicle of vehicles) {
         const fromZone = zoneMap.get(vehicle.zoneId)!;
 
@@ -327,12 +344,14 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
         }
       }
 
+      // wag n mag-step at mag-log pag walang gumalaw kahit isa
       if (!moved) return;
 
       vehicles = remaining;
       runSimulationStep({ touchedZones: touched });
     },
 
+    // manual n tanggal ng kotse s kalsada sabay update ng machines
     removeVehicle(vehicleId: string): void {
       const idx = vehicles.findIndex((v) => v.id === vehicleId);
       if (idx === -1) {
@@ -343,13 +362,17 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       runSimulationStep({ touchedZones: new Set([removed.zoneId]) });
     },
 
+    // manual tick pra i-run ung buong 2n+1 step kahit walang bagong vehicle event
     step(): void {
       runSimulationStep();
     },
 
+    // buong serializable snapshot pra s react state ng frontend
     getSnapshot(): SimulationSnapshot {
       const mainStates: Record<string, MainState> = {};
       const mainOutputs: Record<string, MainOutput> = {};
+
+      // kolektahin ung state tsaka output ng bawat per-zone main controller
       for (const zone of zones) {
         mainStates[zone.id] = mainMachines[zone.id].getState();
         mainOutputs[zone.id] = mainMachines[zone.id].getOutput();
@@ -373,12 +396,12 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
         zoneLights: readZoneLights(),
         logs: logs.map((entry) => ({
           ...entry,
-          output:
-            typeof entry.output === 'object' ? { ...entry.output } : entry.output,
+          output: cloneOutput(entry.output),
         })),
       };
     },
 
+    // export ng live graphs pra s 1 lux, n ir, n main, tsaka road layout
     getGraphs(): SimulationGraphs {
       const zoneLights = readZoneLights();
       const ir: SimulationGraphs['ir'] = {};
@@ -408,6 +431,7 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       };
     },
 
+    // export ng live 2d transition tables pra s 1 lux, n ir, tsaka n main
     getTransitionTables(): SimulationTransitionTables {
       const ir: SimulationTransitionTables['ir'] = {};
       const main: SimulationTransitionTables['main'] = {};
@@ -435,11 +459,11 @@ export function createSimulator(initialConfig: RoadConfig): StreetlightSimulator
       };
     },
 
+    // shallow copy ng transition logs pra di ma-mutate ng ui
     getLogs(): TransitionLogEntry[] {
       return logs.map((entry) => ({
         ...entry,
-        output:
-          typeof entry.output === 'object' ? { ...entry.output } : entry.output,
+        output: cloneOutput(entry.output),
       }));
     },
   };
