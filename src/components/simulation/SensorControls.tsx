@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 
 import type {
@@ -58,36 +59,49 @@ function SensorControls({
 
   const tabs: {
     id: ControlTab;
-    icon: string;
     label: string;
-    activeClass: string;
   }[] = [
     {
       id: 'ambient',
-      icon: '',
       label: 'Ambient Light',
-      activeClass: 'text-amber-700',
     },
     {
       id: 'infrared',
-      icon: '',
       label: 'IR Detection',
-      activeClass: 'text-blue-700',
     },
     {
       id: 'scenarios',
-      icon: '',
       label: 'Scenarios',
-      activeClass: 'text-emerald-700',
     },
   ];
 
   return (
     <div className="space-y-4">
 
-      {/* CONTROL CENTER NAVIGATION */}
-      <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+      {/* CONTROL CENTER HEADING */}
+      <div>
+        <h3
+          className="text-sm font-bold"
+          style={{ color: 'var(--color-text)' }}
+        >
+          Control Center
+        </h3>
 
+        <p
+          className="mt-1 text-xs"
+          style={{ color: 'var(--color-text-secondary)' }}
+        >
+          Manage ambient lighting, vehicle detection, and defense scenarios.
+        </p>
+      </div>
+
+      {/* CONTROL CENTER NAVIGATION */}
+      <div
+        className="grid grid-cols-3 gap-1 rounded-xl p-1"
+        style={{
+          backgroundColor: 'var(--color-surface-elevated)',
+        }}
+      >
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
 
@@ -97,18 +111,25 @@ function SensorControls({
               type="button"
               onClick={() => setActiveTab(tab.id)}
               aria-pressed={isActive}
-              className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-3 text-xs font-semibold transition sm:flex-row sm:gap-2 sm:px-2 sm:text-sm ${
-                isActive
-                  ? `bg-white ${tab.activeClass} shadow-sm ring-1 ring-slate-200`
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
+              className="min-w-0 rounded-lg px-2 py-3 text-xs font-semibold transition-all duration-200 sm:text-sm"
+              style={{
+                backgroundColor: isActive
+                  ? 'var(--color-primary)'
+                  : 'transparent',
+
+                color: isActive
+                  ? 'var(--color-text-inverse)'
+                  : 'var(--color-text-secondary)',
+
+                boxShadow: isActive
+                  ? '0 0 1rem var(--shadow-gold)'
+                  : 'none',
+              }}
             >
-              <span>{tab.icon}</span>
-              <span>{tab.label}</span>
+              {tab.label}
             </button>
           );
         })}
-
       </div>
 
       {/* AMBIENT LIGHT */}
