@@ -45,26 +45,51 @@ function DefenseScenarioControls({
     startScenario(selectedScenario);
   };
 
-  return (
-    <section className="rounded-xl border border-slate-200 p-4 space-y-5">
+  const neutralButtonStyle = {
+    backgroundColor: 'var(--color-surface-elevated)',
+    borderColor: 'var(--color-border)',
+    color: 'var(--color-text)',
+  };
 
-      {/* Header */}
+  const goldButtonStyle = {
+    backgroundColor: 'var(--color-primary)',
+    borderColor: 'var(--color-primary)',
+    color: 'var(--color-text-inverse)',
+    boxShadow: '0 0 12px rgba(248, 208, 72, 0.25)',
+  };
+
+  return (
+    <section
+      className="space-y-4 rounded-xl border p-3 sm:p-4"
+      style={{
+        backgroundColor: 'var(--color-surface-panel)',
+        borderColor: 'var(--color-border)',
+      }}
+    >
+      {/* HEADER */}
       <div>
-        <h4 className="font-semibold text-slate-800">
+        <h4
+          className="text-sm font-bold"
+          style={{ color: 'var(--color-text)' }}
+        >
           Defense Scenario Runner
         </h4>
 
-        <p className="mt-1 text-xs text-slate-500">
-          Execute predefined scenarios and verify the expected
-          behavior of the coordinated Moore machines.
+        <p
+          className="mt-1 text-xs leading-relaxed"
+          style={{ color: 'var(--color-text-secondary)' }}
+        >
+          Execute predefined scenarios and verify the expected behavior
+          of the coordinated Moore machines.
         </p>
       </div>
 
-      {/* Scenario Selection */}
-      <div className="space-y-2">
+      {/* SCENARIO SELECTION */}
+      <div className="space-y-1.5">
         <label
           htmlFor="scenario-select"
-          className="text-sm font-medium text-slate-700"
+          className="block text-xs font-semibold"
+          style={{ color: 'var(--color-text)' }}
         >
           Select Defense Scenario
         </label>
@@ -73,11 +98,15 @@ function DefenseScenarioControls({
           id="scenario-select"
           value={selectedScenarioId}
           onChange={(event) => {
-							resetScenario();
-							setSelectedScenarioId(event.target.value);
-            }
-					}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+            resetScenario();
+            setSelectedScenarioId(event.target.value);
+          }}
+          className="w-full rounded-lg border px-3 py-2 text-xs outline-none transition-colors focus:ring-2"
+          style={{
+            backgroundColor: 'var(--color-surface-inset)',
+            borderColor: 'var(--color-border)',
+            color: 'var(--color-text)',
+          }}
         >
           {scenarios.map((scenario) => (
             <option key={scenario.id} value={scenario.id}>
@@ -87,19 +116,23 @@ function DefenseScenarioControls({
         </select>
 
         {selectedScenario && (
-          <p className="text-xs leading-relaxed text-slate-500">
+          <p
+            className="text-xs leading-relaxed"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
             {selectedScenario.description}
           </p>
         )}
       </div>
 
-      {/* Execution Buttons */}
+      {/* EXECUTION BUTTONS */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <button
           type="button"
           onClick={handleStart}
           disabled={!selectedScenario}
-          className="rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-40"
+          className="rounded-lg border px-3 py-2 text-xs font-bold transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+          style={goldButtonStyle}
         >
           Start
         </button>
@@ -108,7 +141,8 @@ function DefenseScenarioControls({
           type="button"
           onClick={nextScenarioStep}
           disabled={!isStarted || isDone}
-          className="rounded-lg border border-slate-300 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
+          className="rounded-lg border px-3 py-2 text-xs font-semibold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+          style={neutralButtonStyle}
         >
           Next Step
         </button>
@@ -117,7 +151,8 @@ function DefenseScenarioControls({
           type="button"
           onClick={runRemainingScenarioSteps}
           disabled={!isStarted || isDone}
-          className="rounded-lg border border-slate-300 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
+          className="rounded-lg border px-3 py-2 text-xs font-semibold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+          style={neutralButtonStyle}
         >
           Run All
         </button>
@@ -126,58 +161,86 @@ function DefenseScenarioControls({
           type="button"
           onClick={resetScenario}
           disabled={!isStarted}
-          className="rounded-lg border border-red-200 px-3 py-2.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+          className="rounded-lg border px-3 py-2 text-xs font-semibold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+          style={{
+            backgroundColor: 'var(--color-surface-elevated)',
+            borderColor: 'var(--color-danger)',
+            color: 'var(--color-danger)',
+          }}
         >
           Reset
         </button>
       </div>
 
-      {/* Empty State */}
+      {/* EMPTY STATE */}
       {!isStarted && (
-        <div className="rounded-lg border-2 border-dashed border-slate-200 p-5 text-center">
-          <p className="text-sm font-semibold text-slate-600">
+        <div
+          className="rounded-lg border-2 border-dashed p-5 text-center"
+          style={{ borderColor: 'var(--color-border)' }}
+        >
+          <p
+            className="text-sm font-semibold"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
             No scenario running
           </p>
 
-          <p className="mt-1 text-xs text-slate-400">
+          <p
+            className="mt-1 text-xs"
+            style={{ color: 'var(--color-text-muted)' }}
+          >
             Select a scenario and press Start to begin execution.
           </p>
         </div>
       )}
 
-      {/* Progress and Results */}
+      {/* PROGRESS AND RESULTS */}
       {isStarted && progress && (
         <div className="space-y-4">
 
-          {/* Progress */}
+          {/* EXECUTION PROGRESS */}
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <p className="text-sm font-semibold text-slate-700">
+              <p
+                className="text-xs font-semibold"
+                style={{ color: 'var(--color-text)' }}
+              >
                 Execution Progress
               </p>
 
-              <span className="text-xs font-semibold text-slate-500">
+              <span
+                className="text-xs font-semibold tabular-nums"
+                style={{ color: 'var(--color-text-secondary)' }}
+              >
                 {progress.current} / {progress.total}
               </span>
             </div>
 
-            <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-2 overflow-hidden rounded-full"
+              style={{ backgroundColor: 'var(--color-surface-elevated)' }}
+            >
               <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                className="h-full rounded-full transition-all duration-300"
                 style={{
                   width: `${
                     progress.total > 0
                       ? (progress.current / progress.total) * 100
                       : 0
                   }%`,
+                  backgroundColor: 'var(--color-primary)',
+                  boxShadow: '0 0 8px rgba(248, 208, 72, 0.4)',
                 }}
               />
             </div>
           </div>
 
-          {/* Scenario Steps */}
+          {/* SCENARIO STEPS */}
           <div className="space-y-2">
-            <h5 className="text-sm font-semibold text-slate-700">
+            <h5
+              className="text-xs font-semibold"
+              style={{ color: 'var(--color-text)' }}
+            >
               Scenario Steps
             </h5>
 
@@ -188,113 +251,188 @@ function DefenseScenarioControls({
                 (item) => item.step === stepNumber
               );
 
+              const expectedStates = step.expected.zoneStates
+                ? Object.values(step.expected.zoneStates).join(', ')
+                : '';
+
               return (
                 <div
                   key={stepNumber}
-                  className="rounded-lg border border-slate-200 p-3"
+                  className="rounded-lg border p-2.5"
+                  style={{
+                    backgroundColor: 'var(--color-surface-elevated)',
+                    borderColor: 'var(--color-border)',
+                  }}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
+
+                    {/* STEP INFORMATION */}
+                    <div className="flex min-w-0 items-start gap-2">
+                      <span
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                        style={{
+                          backgroundColor: 'var(--color-surface-hover)',
+                          color: 'var(--color-text)',
+                        }}
+                      >
                         {stepNumber}
                       </span>
 
-                      <div>
-                        <p className="text-sm font-semibold text-slate-800">
+                      <div className="min-w-0">
+                        <p
+                          className="text-xs font-semibold leading-relaxed"
+                          style={{ color: 'var(--color-text)' }}
+                        >
                           {step.label}
                         </p>
 
-                        <p className="mt-1 text-xs text-slate-500">
-                          Expected full zones:{' '}
-                          {step.expected.fullZones.join(', ') || 'None'}
+                        <p
+                          className="mt-0.5 text-[11px] leading-relaxed"
+                          style={{ color: 'var(--color-text-secondary)' }}
+                        >
+                          Expected state:{' '}
+                          {expectedStates ||
+                            step.expected.fullZones.join(', ') ||
+                            'None'}
                         </p>
                       </div>
                     </div>
 
+                    {/* STEP STATUS */}
                     {stepResult ? (
                       <span
-                        className={`rounded-full px-2 py-1 text-[10px] font-bold ${
-                          stepResult.passed
-                            ? 'bg-emerald-100 text-emerald-700'
-                            : 'bg-red-100 text-red-700'
-                        }`}
+                        className="shrink-0 rounded-full border px-2 py-1 text-[10px] font-bold"
+                        style={{
+                          backgroundColor: stepResult.passed
+                            ? 'color-mix(in srgb, var(--color-success) 15%, transparent)'
+                            : 'color-mix(in srgb, var(--color-danger) 15%, transparent)',
+                          borderColor: stepResult.passed
+                            ? 'var(--color-success)'
+                            : 'var(--color-danger)',
+                          color: stepResult.passed
+                            ? 'var(--color-success)'
+                            : 'var(--color-danger)',
+                        }}
                       >
                         {stepResult.passed ? 'PASS' : 'FAIL'}
                       </span>
                     ) : (
-                      <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-500">
+                      <span
+                        className="shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--color-surface-hover)',
+                          color: 'var(--color-text-muted)',
+                        }}
+                      >
                         Pending
                       </span>
                     )}
                   </div>
 
-                  {/* Verification Details */}
+                  {/* VERIFICATION DETAILS */}
                   {stepResult && (
-                    <div className="mt-3 grid gap-3 rounded-md bg-slate-50 p-3 sm:grid-cols-2">
-
+                    <div
+                      className="mt-3 grid gap-3 rounded-md border p-3 sm:grid-cols-2"
+                      style={{
+                        backgroundColor: 'var(--color-surface-inset)',
+                        borderColor: 'var(--color-border-subtle)',
+                      }}
+                    >
+                      {/* EXPECTED */}
                       <div>
-                        <p className="mb-1 text-[10px] font-bold uppercase text-slate-500">
+                        <p
+                          className="mb-1 text-[10px] font-bold uppercase tracking-wide"
+                          style={{ color: 'var(--color-text-muted)' }}
+                        >
                           Expected
                         </p>
 
-                        <p className="text-xs text-slate-700">
+                        <p
+                          className="text-xs"
+                          style={{ color: 'var(--color-text-secondary)' }}
+                        >
                           Full Zones:{' '}
                           {stepResult.expected.fullZones.join(', ') || 'None'}
                         </p>
 
                         {stepResult.expected.requestingZones && (
-                          <p className="text-xs text-slate-700">
+                          <p
+                            className="mt-1 text-xs"
+                            style={{ color: 'var(--color-text-secondary)' }}
+                          >
                             Requesting (q4):{' '}
-                            {stepResult.expected.requestingZones.join(', ') ||
-                              'None'}
+                            {stepResult.expected.requestingZones.join(', ') || 'None'}
                           </p>
                         )}
 
                         {stepResult.expected.zoneStates && (
-                          <p className="text-xs text-slate-700">
+                          <p
+                            className="mt-1 text-xs"
+                            style={{ color: 'var(--color-text-secondary)' }}
+                          >
                             States:{' '}
                             {Object.entries(stepResult.expected.zoneStates)
-                              .map(([z, s]) => `${z}=${s}`)
+                              .map(([zone, state]) => `${zone}=${state}`)
                               .join(', ')}
                           </p>
                         )}
                       </div>
 
+                      {/* ACTUAL */}
                       <div>
-                        <p className="mb-1 text-[10px] font-bold uppercase text-slate-500">
+                        <p
+                          className="mb-1 text-[10px] font-bold uppercase tracking-wide"
+                          style={{ color: 'var(--color-text-muted)' }}
+                        >
                           Actual
                         </p>
 
-                        <p className="text-xs text-slate-700">
+                        <p
+                          className="text-xs"
+                          style={{ color: 'var(--color-text-secondary)' }}
+                        >
                           Full Zones:{' '}
                           {stepResult.actual.fullZones.join(', ') || 'None'}
                         </p>
 
-                        <p className="text-xs text-slate-700">
+                        <p
+                          className="mt-1 text-xs"
+                          style={{ color: 'var(--color-text-secondary)' }}
+                        >
                           Requesting (q4):{' '}
-                          {stepResult.actual.requestingZones.join(', ') ||
-                            'None'}
+                          {stepResult.actual.requestingZones.join(', ') || 'None'}
                         </p>
 
                         {stepResult.expected.zoneStates && (
-                          <p className="text-xs text-slate-700">
+                          <p
+                            className="mt-1 text-xs"
+                            style={{ color: 'var(--color-text-secondary)' }}
+                          >
                             States:{' '}
                             {Object.keys(stepResult.expected.zoneStates)
                               .map(
-                                (z) => `${z}=${stepResult.actual.zoneStates[z]}`,
+                                (zone) =>
+                                  `${zone}=${stepResult.actual.zoneStates[zone]}`
                               )
                               .join(', ')}
                           </p>
                         )}
                       </div>
 
+                      {/* MISMATCHES */}
                       {stepResult.mismatches.length > 0 && (
                         <div className="sm:col-span-2">
-                          <p className="text-xs font-bold text-red-700">
+                          <p
+                            className="text-xs font-bold"
+                            style={{ color: 'var(--color-danger)' }}
+                          >
                             Mismatches
                           </p>
 
-                          <ul className="mt-1 list-inside list-disc text-xs text-red-600">
+                          <ul
+                            className="mt-1 list-inside list-disc text-xs"
+                            style={{ color: 'var(--color-danger)' }}
+                          >
                             {stepResult.mismatches.map((mismatch, i) => (
                               <li key={i}>{mismatch}</li>
                             ))}
@@ -308,28 +446,36 @@ function DefenseScenarioControls({
             })}
           </div>
 
-          {/* Final Result */}
+          {/* FINAL RESULT */}
           {result && (
             <div
-              className={`rounded-lg border p-4 ${
-                result.passed
-                  ? 'border-emerald-200 bg-emerald-50'
-                  : 'border-red-200 bg-red-50'
-              }`}
+              className="rounded-lg border p-3"
+              style={{
+                backgroundColor: result.passed
+                  ? 'color-mix(in srgb, var(--color-success) 10%, var(--color-surface))'
+                  : 'color-mix(in srgb, var(--color-danger) 10%, var(--color-surface))',
+                borderColor: result.passed
+                  ? 'var(--color-success)'
+                  : 'var(--color-danger)',
+              }}
             >
               <h5
-                className={`text-sm font-bold ${
-                  result.passed
-                    ? 'text-emerald-800'
-                    : 'text-red-800'
-                }`}
+                className="text-sm font-bold"
+                style={{
+                  color: result.passed
+                    ? 'var(--color-success)'
+                    : 'var(--color-danger)',
+                }}
               >
                 {result.passed
                   ? 'Scenario Passed!'
                   : 'Scenario Failed'}
               </h5>
 
-              <p className="mt-1 text-xs text-slate-600">
+              <p
+                className="mt-1 text-xs"
+                style={{ color: 'var(--color-text-secondary)' }}
+              >
                 {result.steps.filter((step) => step.passed).length}
                 {' / '}
                 {result.steps.length} steps passed verification.

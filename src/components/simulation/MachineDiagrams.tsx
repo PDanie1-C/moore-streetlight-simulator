@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+
 import type {
   SimulationGraphs,
   SimulationTransitionTables,
@@ -31,16 +32,24 @@ function MachineDiagrams({
   // Keep the selected zone valid if the road configuration changes.
   const activeZone =
     irGraphs.find(([zoneId]) => zoneId === selectedZone) ?? irGraphs[0];
+
   const activeMainZone =
     mainGraphs.find(([zoneId]) => zoneId === selectedZone) ?? mainGraphs[0];
 
-  const mainActiveStates = Array.from(
-    new Set(mainGraphs.map(([, graph]) => graph.activeState)),
-  );
+  const detectedCount = mainGraphs.filter(
+    ([, graph]) => graph.activeState === 'Object-Detected',
+  ).length;
+
+  const advanceLitCount = mainGraphs.filter(
+    ([, graph]) => graph.activeState === 'Advance-Illumination',
+  ).length;
+
+  const requestingCount = mainGraphs.filter(
+    ([, graph]) => graph.activeOutput.advanceRequest === 1,
+  ).length;
+
   const mainStatusSummary =
-    mainActiveStates.length === 1
-      ? mainActiveStates[0]
-      : `${mainGraphs.filter(([, g]) => g.activeState === 'Object-Detected').length} detect · ${mainGraphs.filter(([, g]) => g.activeState === 'Advance-Illumination').length} adv`;
+    `${detectedCount} detected · ${advanceLitCount} advance-lit · ${requestingCount} requesting`;
 
   const machineTabs: {
     id: MachineTab;
@@ -62,17 +71,51 @@ function MachineDiagrams({
     },
     {
       id: 'main',
-      label: 'Main Controllers',
-      description: 'Per-zone 6-state Moore controllers driving each streetlight and advance requests (up to 3 lights ahead and 3 behind).',
+      label: 'Main Controller',
+      description: 'Per-zone Moore controllers driving streetlight behavior and advance requests.',
       status: mainStatusSummary,
     },
   ];
 
+  const panelStyle = {
+    backgroundColor: 'var(--color-surface-panel)',
+    borderColor: 'var(--color-border)',
+  };
+
+  const headingStyle = {
+    color: 'var(--color-text)',
+  };
+
+  const descriptionStyle = {
+    color: 'var(--color-text-secondary)',
+  };
+
+  const neutralButtonStyle = {
+    backgroundColor: 'var(--color-surface-elevated)',
+    borderColor: 'var(--color-border)',
+    color: 'var(--color-text-secondary)',
+  };
+
+  const activeButtonStyle = {
+    backgroundColor: 'var(--color-primary)',
+    borderColor: 'var(--color-primary)',
+    color: 'var(--color-text-inverse)',
+    boxShadow: '0 0 1rem var(--shadow-gold)',
+  };
+
+  const sectionLabelStyle = {
+    color: 'var(--color-text-muted)',
+  };
+
   return (
     <div className="space-y-4">
-      {/* MAIN FSM NAVIGATION */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-2">
-        <div className="grid grid-cols-3 gap-2">
+
+      {/* MAIN TAB NAVIGATION */}
+      <div
+        className="rounded-xl border p-2 bg-(--color-surface-elevated)!"
+        style={panelStyle}
+      >
+        <div className="grid grid-cols-3 gap-1">
           {machineTabs.map((tab) => {
             const isActive = activeMachine === tab.id;
 
@@ -81,31 +124,40 @@ function MachineDiagrams({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveMachine(tab.id)}
-                className={`min-w-0 rounded-lg px-3 py-3 text-left transition ${
-                  isActive
-                    ? 'bg-white shadow-sm ring-1 ring-slate-200'
-                    : 'text-slate-500 hover:bg-white/70 hover:text-slate-800'
-                }`}
+                aria-pressed={isActive}
+                className="min-w-0 rounded-lg px-2 py-3 text-left transition-all duration-200 sm:px-3"
+                style={isActive ? activeButtonStyle : {}}
               >
                 <div className="flex items-center gap-2">
                   <span
-                    className={`h-2 w-2 shrink-0 rounded-full ${
-                      isActive ? 'bg-amber-500' : 'bg-slate-300'
-                    }`}
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{
+                      backgroundColor: isActive
+                        ? 'var(--color-text-inverse)'
+                        : 'var(--color-text-muted)',
+                    }}
                   />
+
                   <span
-                    className={`truncate text-xs font-bold sm:text-sm ${
-                      isActive ? 'text-slate-900' : ''
-                    }`}
+                    className="truncate text-xs font-bold sm:text-sm"
+                    style={{
+                      color: isActive
+                        ? 'var(--color-text-inverse)'
+                        : 'var(--color-text)',
+                    }}
                   >
                     {tab.label}
                   </span>
                 </div>
 
                 <p
-                  className={`mt-1 truncate pl-4 text-[10px] sm:text-xs ${
-                    isActive ? 'text-slate-500' : 'text-slate-400'
-                  }`}
+                  className="mt-1 truncate pl-4 text-[10px] sm:text-xs"
+                  style={{
+                    color: isActive
+                      ? 'var(--color-text-inverse)'
+                      : 'var(--color-text-secondary)',
+                    opacity: isActive ? 0.8 : 1,
+                  }}
                 >
                   {tab.status}
                 </p>
@@ -116,54 +168,76 @@ function MachineDiagrams({
       </div>
 
       {/* ACTIVE MACHINE CONTENT */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+      <section
+        className="rounded-xl border p-4 sm:p-5"
+        style={panelStyle}
+      >
         {/* DIAGRAM / TABLE VIEW SWITCH */}
         <div className="mb-5 flex items-center justify-between gap-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <p
+            className="text-xs font-semibold uppercase tracking-wider"
+            style={sectionLabelStyle}
+          >
             FSM Visualization
           </p>
 
-          <div className="flex rounded-lg bg-slate-100 p-1">
+          <div
+            className="flex rounded-lg p-1"
+            style={{
+              backgroundColor: 'var(--color-surface-elevated)',
+            }}
+          >
             <button
               type="button"
               onClick={() => setActiveView('diagram')}
-              className={`flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold transition ${
+              aria-pressed={activeView === 'diagram'}
+              className="rounded-md px-3 py-2 text-xs font-semibold transition-all"
+              style={
                 activeView === 'diagram'
-                  ? 'bg-white text-slate-800 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
+                  ? activeButtonStyle
+                  : neutralButtonStyle
+              }
             >
-              <span>Diagram</span>
+              Diagram
             </button>
 
             <button
               type="button"
               onClick={() => setActiveView('table')}
-              className={`flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold transition ${
+              aria-pressed={activeView === 'table'}
+              className="rounded-md px-3 py-2 text-xs font-semibold transition-all"
+              style={
                 activeView === 'table'
-                  ? 'bg-white text-slate-800 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
+                  ? activeButtonStyle
+                  : neutralButtonStyle
+              }
             >
-              <span>Transition Table</span>
+              Transition Table
             </button>
           </div>
         </div>
-        
+
         {/* AMBIENT LIGHT FSM */}
         {activeMachine === 'lux' && (
           <>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 className="font-bold text-slate-800">
+                <h4 className="font-bold" style={headingStyle}>
                   Ambient Light Sensor FSM
                 </h4>
-                <p className="mt-1 text-sm text-slate-500">
+
+                <p className="mt-1 text-sm" style={descriptionStyle}>
                   {machineTabs[0].description}
                 </p>
               </div>
 
-              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
+              <span
+                className="rounded-full px-3 py-1 text-xs font-semibold"
+                style={{
+                  backgroundColor: 'var(--color-primary-subtle)',
+                  color: 'var(--color-primary)',
+                }}
+              >
                 Lux Sensor
               </span>
             </div>
@@ -181,33 +255,57 @@ function MachineDiagrams({
           <>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 className="font-bold text-slate-800">
+                <h4 className="font-bold" style={headingStyle}>
                   Infrared Vehicle Detection FSM
                 </h4>
-                <p className="mt-1 text-sm text-slate-500">
+
+                <p className="mt-1 text-sm" style={descriptionStyle}>
                   Select a monitored road zone to inspect its state machine.
                 </p>
               </div>
 
-              <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
+              <span
+                className="rounded-full px-3 py-1 text-xs font-semibold"
+                style={{
+                  backgroundColor: 'var(--color-primary-subtle)',
+                  color: 'var(--color-primary)',
+                }}
+              >
                 {irGraphs.length} Sensor Machines
               </span>
             </div>
 
             {irGraphs.length === 0 ? (
-              <p className="rounded-lg bg-slate-50 p-5 text-center text-sm text-slate-500">
+              <p
+                className="rounded-lg p-5 text-center text-sm"
+                style={{
+                  backgroundColor: 'var(--color-surface-elevated)',
+                  color: 'var(--color-text-secondary)',
+                }}
+              >
                 No IR sensor machines are currently available.
               </p>
             ) : (
               <>
                 {/* ZONE SELECTOR */}
-                <div className="mb-5 rounded-lg bg-slate-50 p-3">
+                <div
+                  className="mb-5 rounded-lg p-3"
+                  style={{
+                    backgroundColor: 'var(--color-surface-elevated)',
+                  }}
+                >
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <p
+                      className="text-xs font-bold uppercase tracking-wider"
+                      style={sectionLabelStyle}
+                    >
                       Monitored Zones
                     </p>
 
-                    <p className="text-[10px] text-slate-400">
+                    <p
+                      className="text-[10px]"
+                      style={{ color: 'var(--color-text-secondary)' }}
+                    >
                       {irGraphs.filter(
                         ([, graph]) =>
                           graph.activeState === 'Zone Occupied',
@@ -227,18 +325,32 @@ function MachineDiagrams({
                           key={zoneId}
                           type="button"
                           onClick={() => setSelectedZone(zoneId)}
-                          className={`flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
-                            isSelected
-                              ? 'border-blue-500 bg-blue-50 text-blue-800'
-                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                          }`}
+                          aria-pressed={isSelected}
+                          className="flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all"
+                          style={{
+                            backgroundColor: isSelected
+                              ? 'var(--color-primary)'
+                              : 'var(--color-surface)',
+                            borderColor: isSelected
+                              ? 'var(--color-primary)'
+                              : 'var(--color-border)',
+                            color: isSelected
+                              ? 'var(--color-text-inverse)'
+                              : 'var(--color-text)',
+                            boxShadow: isSelected
+                              ? '0 0 10px rgba(248, 208, 72, 0.25)'
+                              : 'none',
+                          }}
                         >
                           <span
-                            className={`h-2 w-2 rounded-full ${
-                              isOccupied
-                                ? 'bg-blue-500'
-                                : 'bg-slate-300'
-                            }`}
+                            className="h-2 w-2 rounded-full"
+                            style={{
+                              backgroundColor: isSelected
+                                ? 'var(--color-text-inverse)'
+                                : isOccupied
+                                  ? 'var(--color-primary)'
+                                  : 'var(--color-text-muted)',
+                            }}
                           />
                           {zoneId}
                         </button>
@@ -252,20 +364,33 @@ function MachineDiagrams({
                   <div>
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-xs text-slate-400">
+                        <p
+                          className="text-xs"
+                          style={sectionLabelStyle}
+                        >
                           Selected Sensor
                         </p>
-                        <h5 className="mt-0.5 font-bold text-slate-800">
+
+                        <h5
+                          className="mt-0.5 font-bold"
+                          style={headingStyle}
+                        >
                           Zone: {activeZone[0]}
                         </h5>
                       </div>
 
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          activeZone[1].activeState === 'Zone Occupied'
-                            ? 'bg-blue-100 text-blue-700'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}
+                        className="rounded-full px-3 py-1 text-xs font-semibold"
+                        style={{
+                          backgroundColor:
+                            activeZone[1].activeState === 'Zone Occupied'
+                              ? 'var(--color-primary-subtle)'
+                              : 'var(--color-surface-elevated)',
+                          color:
+                            activeZone[1].activeState === 'Zone Occupied'
+                              ? 'var(--color-primary)'
+                              : 'var(--color-text-secondary)',
+                        }}
                       >
                         {activeZone[1].activeState}
                       </span>
@@ -290,32 +415,56 @@ function MachineDiagrams({
           <>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 className="font-bold text-slate-800">
+                <h4 className="font-bold" style={headingStyle}>
                   Main Streetlight Controller FSMs
                 </h4>
-                <p className="mt-1 text-sm text-slate-500">
+
+                <p className="mt-1 text-sm" style={descriptionStyle}>
                   Select a road zone to inspect its dedicated 6-state Main Moore Machine.
                 </p>
               </div>
 
-              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <span
+                className="rounded-full px-3 py-1 text-xs font-semibold"
+                style={{
+                  backgroundColor: 'var(--color-primary-subtle)',
+                  color: 'var(--color-primary)',
+                }}
+              >
                 {mainGraphs.length} Controllers
               </span>
             </div>
 
             {mainGraphs.length === 0 ? (
-              <p className="rounded-lg bg-slate-50 p-5 text-center text-sm text-slate-500">
+              <p
+                className="rounded-lg p-5 text-center text-sm"
+                style={{
+                  backgroundColor: 'var(--color-surface-elevated)',
+                  color: 'var(--color-text-secondary)',
+                }}
+              >
                 No Main controller machines are currently available.
               </p>
             ) : (
               <>
-                <div className="mb-5 rounded-lg bg-slate-50 p-3">
+                <div
+                  className="mb-5 rounded-lg p-3"
+                  style={{
+                    backgroundColor: 'var(--color-surface-elevated)',
+                  }}
+                >
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <p
+                      className="text-xs font-bold uppercase tracking-wider"
+                      style={sectionLabelStyle}
+                    >
                       Monitored Zones
                     </p>
 
-                    <p className="text-[10px] text-slate-400">
+                    <p
+                      className="text-[10px]"
+                      style={{ color: 'var(--color-text-secondary)' }}
+                    >
                       {mainStatusSummary}
                     </p>
                   </div>
@@ -330,20 +479,34 @@ function MachineDiagrams({
                           key={zoneId}
                           type="button"
                           onClick={() => setSelectedZone(zoneId)}
-                          className={`flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
-                            isSelected
-                              ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
-                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                          }`}
+                          aria-pressed={isSelected}
+                          className="flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all"
+                          style={{
+                            backgroundColor: isSelected
+                              ? 'var(--color-primary)'
+                              : 'var(--color-surface)',
+                            borderColor: isSelected
+                              ? 'var(--color-primary)'
+                              : 'var(--color-border)',
+                            color: isSelected
+                              ? 'var(--color-text-inverse)'
+                              : 'var(--color-text)',
+                            boxShadow: isSelected
+                              ? '0 0 10px rgba(248, 208, 72, 0.25)'
+                              : 'none',
+                          }}
                         >
                           <span
-                            className={`h-2 w-2 rounded-full ${
-                              graph.activeState === 'Object-Detected'
-                                ? 'bg-amber-500'
-                                : isFull
-                                  ? 'bg-emerald-500'
-                                  : 'bg-slate-300'
-                            }`}
+                            className="h-2 w-2 rounded-full"
+                            style={{
+                              backgroundColor: isSelected
+                                ? 'var(--color-text-inverse)'
+                                : graph.activeState === 'Object-Detected'
+                                  ? 'var(--color-primary)'
+                                  : isFull
+                                    ? 'var(--color-success)'
+                                    : 'var(--color-text-muted)',
+                            }}
                           />
                           {zoneId}
                         </button>
@@ -356,15 +519,28 @@ function MachineDiagrams({
                   <div>
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-xs text-slate-400">
+                        <p
+                          className="text-xs"
+                          style={sectionLabelStyle}
+                        >
                           Selected Main Controller
                         </p>
-                        <h5 className="mt-0.5 font-bold text-slate-800">
+
+                        <h5
+                          className="mt-0.5 font-bold"
+                          style={headingStyle}
+                        >
                           Zone: {activeMainZone[0]}
                         </h5>
                       </div>
 
-                      <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+                      <span
+                        className="rounded-full px-3 py-1 text-xs font-semibold"
+                        style={{
+                          backgroundColor: 'var(--color-primary-subtle)',
+                          color: 'var(--color-primary)',
+                        }}
+                      >
                         {activeMainZone[1].activeState}
                       </span>
                     </div>

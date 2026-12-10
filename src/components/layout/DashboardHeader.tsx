@@ -1,4 +1,5 @@
-import type { ThemeMode } from './LandingPage';
+import type { ThemeMode } from '../../App';
+import { FiMoon, FiSun } from 'react-icons/fi';
 
 interface DashboardHeaderProps {
   onReset: () => void;
@@ -13,78 +14,77 @@ function DashboardHeader({
   theme,
   onToggleTheme,
 }: DashboardHeaderProps) {
-  const isNight = theme === 'night';
+  const isLight = theme === 'light';
 
   return (
     <header
-      className={`border-b px-5 py-4 transition-colors duration-300 sm:px-8 ${
-        isNight
-          ? 'border-slate-800 bg-slate-900 text-slate-100'
-          : 'border-slate-200 bg-white text-slate-900'
-      }`}
+      className="border-b px-5 py-4 transition-colors duration-200 sm:px-8"
+      style={{
+        backgroundColor: 'var(--color-surface-panel)',
+        borderColor: 'var(--color-border)',
+      }}
     >
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
-        <div>
-          <p
-            className={`text-xs font-medium uppercase tracking-wider ${
-              isNight ? 'text-amber-400' : 'text-slate-400'
-            }`}
-          >
-            Moore Light
-          </p>
-
+        <div className="flex min-h-21 flex-col justify-center">
           <h1
-            className={`mt-1 text-xl font-bold ${
-              isNight ? 'text-white' : 'text-slate-900'
-            }`}
+            className="mt-1 text-xl font-bold tracking-wide"
+            style={{ color: 'var(--color-text)', textShadow: '0 0 1rem var(--shadow-gold)' }}
           >
-            Simulation Dashboard
+            LET THERE BE MOORE{' '}
+            <span style={{ color: 'var(--color-primary)' }}>
+              LIGHT
+            </span>
           </h1>
 
           <p
-            className={`mt-1 text-sm ${
-              isNight ? 'text-slate-400' : 'text-slate-500'
-            }`}
+            className="mt-1 text-sm"
+            style={{ color: 'var(--color-text-secondary)' }}
           >
+            <span className="font-semibold text-(--color-primary)">Simulation Dashboard - </span>
             Adaptive Streetlight Control Simulator
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={onReturnHome}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-semibold transition ${
-              isNight
-                ? 'border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-800'
-                : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
+            className="flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-all hover:brightness-110 active:scale-[0.98]"
+            style={{
+              backgroundColor: 'var(--color-surface-elevated)',
+              borderColor: 'var(--color-border-strong)',
+              color: 'var(--color-text)',
+            }}
           >
             <span aria-hidden="true">←</span>
-            Title Screen
+            <span>Title Screen</span>
           </button>
 
           <button
             type="button"
             onClick={onToggleTheme}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-semibold transition ${
-              isNight
-                ? 'border-amber-400/30 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20'
-                : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
-            }`}
+            aria-label={`Switch to ${isLight ? 'dark' : 'light'} mode`}
+            aria-pressed={isLight}
+            className="flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-all hover:brightness-110 active:scale-[0.98]"
+            style={{
+              backgroundColor: 'var(--color-surface-elevated)',
+              borderColor: 'var(--color-border-strong)',
+              color: 'var(--color-text)',
+            }}
           >
-            <span aria-hidden="true">{isNight ? '🌙' : '☀️'}</span>
-            {isNight ? 'Night' : 'Morning'}
+            <span aria-hidden="true">{isLight ? <FiSun /> : <FiMoon />}</span>
+            <span>{isLight ? 'Light Mode' : 'Dark Mode'}</span>
           </button>
 
           <button
             type="button"
             onClick={onReset}
-            className={`rounded-lg border px-4 py-2 text-sm font-semibold transition ${
-              isNight
-                ? 'border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-            }`}
+            className="rounded-lg border px-4 py-2 text-sm font-semibold transition-all hover:brightness-110 active:scale-[0.98]"
+            style={{
+              backgroundColor: 'var(--color-primary)',
+              borderColor: 'var(--color-primary)',
+              color: 'var(--color-text-inverse)',
+            }}
           >
             Reset Simulation
           </button>

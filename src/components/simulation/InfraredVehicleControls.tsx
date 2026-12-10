@@ -37,42 +37,84 @@ function InfraredVehicleControls({
     spawnVehicle(validSelectedZone || undefined);
   };
 
-  return (
-    <section className="rounded-xl border border-slate-200 p-4">
+  const occupiedZones = snapshot.zoneLights
+    .filter((zone) => zone.occupied)
+    .map((zone) => zone.zoneId);
 
+  const secondaryButtonStyle = {
+    backgroundColor: 'var(--color-surface-elevated)',
+    borderColor: 'var(--color-border)',
+    color: 'var(--color-text)',
+  };
+
+  return (
+    <section
+      className="rounded-xl border p-4"
+      style={{
+        backgroundColor: 'var(--color-surface-panel)',
+        borderColor: 'var(--color-border)',
+      }}
+    >
       <div className="mb-3">
-        <h4 className="font-semibold text-slate-800">
+        <h4
+          className="font-semibold"
+          style={{ color: 'var(--color-text)' }}
+        >
           Infrared Vehicle Detection
         </h4>
 
-        <p className="mt-1 text-xs text-slate-500">
+        <p
+          className="mt-1 text-xs"
+          style={{ color: 'var(--color-text-secondary)' }}
+        >
           Simulate vehicle detection across road zones.
         </p>
       </div>
 
       {/* IR Status */}
       <div className="mb-3 grid grid-cols-2 gap-2">
-        <div className="rounded-lg bg-blue-50 p-3">
-          <p className="text-xs text-blue-600">
+        <div
+          className="rounded-lg border p-3"
+          style={{
+            backgroundColor: 'var(--color-surface-elevated)',
+            borderColor: 'var(--color-border-subtle)',
+          }}
+        >
+          <p
+            className="text-xs"
+            style={{ color: 'var(--color-info)' }}
+          >
             Active Vehicles
           </p>
 
-          <p className="mt-1 text-xl font-bold text-blue-800">
+          <p
+            className="mt-1 text-xl font-bold"
+            style={{ color: 'var(--color-info)' }}
+          >
             {snapshot.vehicles.length}
           </p>
         </div>
 
-        <div className="rounded-lg bg-slate-100 p-3">
-          <p className="text-xs text-slate-500">
+        <div
+          className="rounded-lg border p-3"
+          style={{
+            backgroundColor: 'var(--color-surface-elevated)',
+            borderColor: 'var(--color-border-subtle)',
+          }}
+        >
+          <p
+            className="text-xs"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
             Occupied Zones (IR)
           </p>
 
-          <p className="mt-1 break-words text-sm font-bold text-slate-800">
-            {snapshot.zoneLights.some((z) => z.occupied)
-              ? snapshot.zoneLights
-                  .filter((z) => z.occupied)
-                  .map((z) => z.zoneId)
-                  .join(', ')
+          <p
+            className="mt-1 break-words text-sm font-bold"
+            style={{ color: 'var(--color-text)' }}
+          >
+            {occupiedZones.length > 0
+              ? occupiedZones.join(', ')
               : 'All Clear'}
           </p>
         </div>
@@ -83,7 +125,12 @@ function InfraredVehicleControls({
         <select
           value={validSelectedZone}
           onChange={(event) => setSelectedZone(event.target.value)}
-          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+          className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none"
+          style={{
+            backgroundColor: 'var(--color-surface-elevated)',
+            borderColor: 'var(--color-border)',
+            color: 'var(--color-text)',
+          }}
         >
           <option value="">Default entry zone</option>
 
@@ -97,7 +144,11 @@ function InfraredVehicleControls({
         <button
           type="button"
           onClick={handleSpawnVehicle}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+          className="rounded-lg px-4 py-2 text-sm font-semibold transition hover:brightness-110 active:scale-[0.98]"
+          style={{
+            backgroundColor: 'var(--color-primary)',
+            color: 'var(--color-text-inverse)',
+          }}
         >
           + Spawn Vehicle
         </button>
@@ -108,7 +159,8 @@ function InfraredVehicleControls({
         type="button"
         onClick={stepAllVehicles}
         disabled={snapshot.vehicles.length === 0}
-        className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+        className="mt-2 w-full rounded-lg border px-4 py-2 text-sm font-medium transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+        style={secondaryButtonStyle}
       >
         Move All Vehicles
       </button>
@@ -116,22 +168,37 @@ function InfraredVehicleControls({
       {/* Vehicle List */}
       <div className="mt-4">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-sm font-semibold text-slate-700">
+          <p
+            className="text-sm font-semibold"
+            style={{ color: 'var(--color-text)' }}
+          >
             Vehicle List
           </p>
 
-          <span className="text-xs text-slate-400">
+          <span
+            className="text-xs"
+            style={{ color: 'var(--color-text-muted)' }}
+          >
             {snapshot.vehicles.length} total
           </span>
         </div>
 
         {snapshot.vehicles.length === 0 ? (
-          <div className="rounded-lg border-2 border-dashed border-slate-200 p-4 text-center">
-            <p className="text-sm text-slate-500">
+          <div
+            className="rounded-lg border-2 border-dashed p-4 text-center"
+            style={{ borderColor: 'var(--color-border)' }}
+          >
+            <p
+              className="text-sm"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
               No vehicles detected.
             </p>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p
+              className="mt-1 text-xs"
+              style={{ color: 'var(--color-text-muted)' }}
+            >
               Spawn a vehicle to activate an IR sensor.
             </p>
           </div>
@@ -151,15 +218,25 @@ function InfraredVehicleControls({
               return (
                 <div
                   key={vehicle.id}
-                  className="rounded-lg border border-slate-200 p-3"
+                  className="rounded-lg border p-3"
+                  style={{
+                    backgroundColor: 'var(--color-surface-elevated)',
+                    borderColor: 'var(--color-border)',
+                  }}
                 >
-                  <div className="mb-2 flex items-center justify-between">
+                  <div className="mb-2 flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-sm font-semibold text-slate-800">
+                      <p
+                        className="text-sm font-semibold"
+                        style={{ color: 'var(--color-text)' }}
+                      >
                         🚗 {vehicle.id}
                       </p>
 
-                      <p className="text-xs text-slate-500">
+                      <p
+                        className="text-xs"
+                        style={{ color: 'var(--color-text-secondary)' }}
+                      >
                         Currently in {vehicle.zoneId}
                       </p>
                     </div>
@@ -167,7 +244,12 @@ function InfraredVehicleControls({
                     <button
                       type="button"
                       onClick={() => removeVehicle(vehicle.id)}
-                      className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                      className="rounded-md border px-3 py-1.5 text-xs font-semibold transition hover:brightness-110"
+                      style={{
+                        borderColor: 'var(--color-danger)',
+                        color: 'var(--color-danger)',
+                        backgroundColor: 'transparent',
+                      }}
                     >
                       Remove
                     </button>
@@ -182,7 +264,11 @@ function InfraredVehicleControls({
                           onClick={() =>
                             stepVehicle(vehicle.id, nextZoneId)
                           }
-                          className="rounded-md bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+                          className="rounded-md px-3 py-2 text-xs font-semibold transition hover:brightness-110"
+                          style={{
+                            backgroundColor: 'var(--color-primary)',
+                            color: 'var(--color-text-inverse)',
+                          }}
                         >
                           Exit{' '}
                           {zoneDirectionLabels[nextZoneId] ?? nextZoneId}
@@ -192,7 +278,11 @@ function InfraredVehicleControls({
                       <button
                         type="button"
                         onClick={() => stepVehicle(vehicle.id)}
-                        className="rounded-md bg-slate-800 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
+                        className="rounded-md px-3 py-2 text-xs font-semibold transition hover:brightness-110"
+                        style={{
+                          backgroundColor: 'var(--color-surface-hover)',
+                          color: 'var(--color-text)',
+                        }}
                       >
                         Move →
                       </button>
@@ -204,7 +294,6 @@ function InfraredVehicleControls({
           </div>
         )}
       </div>
-
     </section>
   );
 }

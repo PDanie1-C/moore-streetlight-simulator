@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-
-export type ThemeMode = 'night' | 'morning';
+import type { ThemeMode } from '../../App';
 
 interface LandingPageProps {
   theme: ThemeMode;
@@ -70,7 +69,7 @@ function LandingPage({ theme, onToggleTheme, onLaunch }: LandingPageProps) {
   const [curtainProgress, setCurtainProgress] = useState(0);
   const rafRef = useRef<number | null>(null);
 
-  const isNight = theme === 'night';
+  const isNight = theme === 'dark';
 
   useEffect(() => {
     return () => {
