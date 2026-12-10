@@ -1,10 +1,14 @@
-
+import type { ReactNode } from 'react';
+import {
+  FiCloud,
+  FiCloudDrizzle,
+  FiCloudRain,
+  FiMoon,
+  FiSun,
+} from 'react-icons/fi';
 
 import { WEATHER_PRESETS } from '../../backend/luxClassifier';
-import type {
-  SimulationSnapshot,
-  WeatherPreset,
-} from '../../backend/types';
+import type { SimulationSnapshot, WeatherPreset } from '../../backend/types';
 
 interface Props {
   snapshot: SimulationSnapshot;
@@ -12,213 +16,200 @@ interface Props {
   setWeatherPreset: (preset: WeatherPreset) => void;
 }
 
-const weatherPresets = [
+const weatherPresets: {
+  value: WeatherPreset;
+  label: string;
+  lux: number;
+  description: string;
+  icon: ReactNode;
+}[] = [
   {
     value: 'sunny',
     label: 'Sunny',
     lux: WEATHER_PRESETS.sunny,
     description: 'Bright daylight',
+    icon: <FiSun size={14} />,
   },
   {
     value: 'cloudy',
     label: 'Cloudy',
     lux: WEATHER_PRESETS.cloudy,
     description: 'Moderate ambient light',
+    icon: <FiCloud size={14} />,
   },
   {
     value: 'foggy',
     label: 'Foggy',
     lux: WEATHER_PRESETS.foggy,
     description: 'Reduced visibility',
+    icon: <FiCloudDrizzle size={14} />,
   },
   {
     value: 'rainy',
     label: 'Rainy',
     lux: WEATHER_PRESETS.rainy,
     description: 'Moderate ambient light (rainy)',
+    icon: <FiCloudRain size={14} />,
   },
   {
     value: 'moonlit',
     label: 'Moonlit',
     lux: WEATHER_PRESETS.moonlit,
     description: 'Very dark surroundings',
+    icon: <FiMoon size={14} />,
   },
-] satisfies {
-  value: WeatherPreset;
-  label: string;
-  lux: number;
-  description: string;
-}[];
+];
 
-function AmbientLightControls({
-  snapshot,
-  setLux,
-  setWeatherPreset,
-}: Props) {
+const LUX_BANDS = [
+  { category: 'LOW', range: '0–16' },
+  { category: 'MED', range: '17–65' },
+  { category: 'HIGH', range: '>65' },
+] as const;
+
+function AmbientLightControls({ snapshot, setLux, setWeatherPreset }: Props) {
   const currentLux = snapshot.luxValue ?? 0;
-
   const currentCategory =
     snapshot.luxCategory?.replace(' LUX', '') ?? 'UNSET';
 
   return (
-    <section
-      className="space-y-4 rounded-xl border p-4"
-      style={{
-        backgroundColor: 'var(--color-surface-panel)',
-        borderColor: 'var(--color-border)',
-      }}
-    >
-      <div>
-        <h4
-          className="font-semibold"
-          style={{ color: 'var(--color-text)' }}
-        >
-          Ambient Light Sensor
-        </h4>
-
-        <p
-          className="mt-1 text-xs"
-          style={{ color: 'var(--color-text-secondary)' }}
-        >
-          Adjust the simulated lux reading or select a weather preset.
-        </p>
-      </div>
-
-      {/* Current Reading */}
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-0.5">
+      {/* COMPACT LUX READING & SLIDER CARD */}
       <div
-        className="flex items-center justify-between gap-3 rounded-lg border p-3"
+        className="space-y-3 rounded-lg border p-3.5"
         style={{
-          backgroundColor: 'var(--color-primary-subtle)',
-          borderColor: 'var(--color-primary-muted)',
+          backgroundColor: 'var(--color-surface-elevated)',
+          borderColor: 'var(--color-border)',
         }}
       >
-        <div>
-          <p
-            className="text-xs font-medium"
-            style={{ color: 'var(--color-primary-text)' }}
-          >
-            Current Lux Reading
-          </p>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p
+              className="text-[11px] font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--color-text-muted)' }}
+            >
+              Ambient Lux Reading
+            </p>
 
-          <p
-            className="mt-1 text-2xl font-bold"
-            style={{ color: 'var(--color-text)' }}
-          >
-            {snapshot.luxValue !== null ? (
-              <>
-                {snapshot.luxValue}
+            <div className="mt-0.5 flex items-baseline gap-1.5">
+              <span
+                className="text-2xl font-bold tabular-nums"
+                style={{ color: 'var(--color-text)' }}
+              >
+                {snapshot.luxValue !== null ? snapshot.luxValue : '--'}
+              </span>
+              {snapshot.luxValue !== null && (
                 <span
-                  className="ml-1 text-sm font-medium"
+                  className="text-xs font-medium"
                   style={{ color: 'var(--color-text-secondary)' }}
                 >
                   lux
                 </span>
-              </>
-            ) : (
-              '--'
-            )}
-          </p>
-        </div>
-
-        <span
-          className="rounded-full border px-3 py-1 text-xs font-bold"
-          style={{
-            backgroundColor: 'var(--color-surface)',
-            borderColor: 'var(--color-primary-muted)',
-            color: 'var(--color-primary-text)',
-          }}
-        >
-          {currentCategory}
-        </span>
-      </div>
-
-      {/* Lux Slider */}
-      <div>
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <label
-            htmlFor="lux-slider"
-            className="text-sm font-medium"
-            style={{ color: 'var(--color-text)' }}
-          >
-            Adjust Lux Level
-          </label>
+              )}
+            </div>
+          </div>
 
           <span
-            className="text-xs"
-            style={{ color: 'var(--color-text-muted)' }}
+            className="rounded-full border px-2.5 py-1 text-[11px] font-bold tracking-wide"
+            style={
+              currentCategory === 'UNSET'
+                ? {
+                    backgroundColor: 'var(--color-surface)',
+                    borderColor: 'var(--color-border)',
+                    color: 'var(--color-text-muted)',
+                  }
+                : {
+                    backgroundColor: 'var(--color-primary-subtle)',
+                    borderColor: 'var(--color-primary-muted)',
+                    color: 'var(--color-primary-text)',
+                  }
+            }
           >
-            0–500 lux
+            {currentCategory}
           </span>
         </div>
 
-        <input
-          id="lux-slider"
-          type="range"
-          min="0"
-          max="500"
-          step="1"
-          value={currentLux}
-          onChange={(event) =>
-            setLux(Number(event.target.value))
-          }
-          className="w-full cursor-pointer"
-          style={{ accentColor: 'var(--color-primary)' }}
-        />
+        {/* SLIDER */}
+        <div>
+          <div className="mb-1.5 flex items-center justify-between text-[11px]">
+            <label
+              htmlFor="lux-slider"
+              className="font-medium"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
+              Adjust Lux Level
+            </label>
+            <span
+              className="tabular-nums"
+              style={{ color: 'var(--color-text-muted)' }}
+            >
+              0–500 lux
+            </span>
+          </div>
 
-        <div
-          className="mt-1 flex justify-between text-[10px]"
-          style={{ color: 'var(--color-text-muted)' }}
-        >
-          <span>0 lux</span>
-          <span>500 lux</span>
+          <input
+            id="lux-slider"
+            type="range"
+            min="0"
+            max="500"
+            step="1"
+            value={currentLux}
+            onChange={(event) => setLux(Number(event.target.value))}
+            className="w-full cursor-pointer"
+            style={{ accentColor: 'var(--color-primary)' }}
+          />
         </div>
 
-        {/* Lux Classification */}
-        <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-          {[
-            { range: '0–16', category: 'LOW' },
-            { range: '17–65', category: 'MED' },
-            { range: '>65', category: 'HIGH' },
-          ].map((item) => (
-            <div
-              key={item.category}
-              className="rounded-lg border p-2"
-              style={{
-                backgroundColor: 'var(--color-surface-elevated)',
-                borderColor: 'var(--color-border-subtle)',
-              }}
-            >
-              <p
-                className="font-bold"
-                style={{ color: 'var(--color-text)' }}
+        {/* COMPACT CLASSIFICATION BANDS */}
+        <div className="grid grid-cols-3 gap-1.5">
+          {LUX_BANDS.map((band) => {
+            const isBandActive = currentCategory === band.category;
+            return (
+              <div
+                key={band.category}
+                className="flex items-center justify-between rounded-md border px-2.5 py-1.5 text-[11px] transition-colors"
+                style={{
+                  backgroundColor: isBandActive
+                    ? 'var(--color-primary-subtle)'
+                    : 'var(--color-surface)',
+                  borderColor: isBandActive
+                    ? 'var(--color-primary-muted)'
+                    : 'var(--color-border-subtle)',
+                }}
               >
-                {item.range}
-              </p>
-
-              <p
-                className="mt-1"
-                style={{ color: 'var(--color-text-secondary)' }}
-              >
-                {item.category}
-              </p>
-            </div>
-          ))}
+                <span
+                  className="font-bold"
+                  style={{
+                    color: isBandActive
+                      ? 'var(--color-primary-text)'
+                      : 'var(--color-text-secondary)',
+                  }}
+                >
+                  {band.category}
+                </span>
+                <span
+                  className="tabular-nums text-[10px]"
+                  style={{ color: 'var(--color-text-muted)' }}
+                >
+                  {band.range}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Weather Presets */}
-      <div>
+      {/* COMPACT WEATHER PRESETS */}
+      <div className="space-y-1.5">
         <p
-          className="mb-2 text-sm font-medium"
-          style={{ color: 'var(--color-text)' }}
+          className="text-[11px] font-semibold uppercase tracking-wider"
+          style={{ color: 'var(--color-text-muted)' }}
         >
           Weather Presets
         </p>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
           {weatherPresets.map((preset) => {
-            const isActive =
-              snapshot.weatherPreset === preset.value;
+            const isActive = snapshot.weatherPreset === preset.value;
 
             return (
               <button
@@ -227,7 +218,7 @@ function AmbientLightControls({
                 onClick={() => setWeatherPreset(preset.value)}
                 title={preset.description}
                 aria-pressed={isActive}
-                className="rounded-lg border p-2 text-center transition-colors hover:bg-(--color-surface-hover)"
+                className="flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-center transition-colors hover:bg-(--color-surface-hover)"
                 style={{
                   backgroundColor: isActive
                     ? 'var(--color-primary-subtle)'
@@ -237,8 +228,19 @@ function AmbientLightControls({
                     : 'var(--color-border)',
                 }}
               >
-                <p
-                  className="text-xs font-semibold"
+                <span
+                  aria-hidden="true"
+                  style={{
+                    color: isActive
+                      ? 'var(--color-primary-text)'
+                      : 'var(--color-text-secondary)',
+                  }}
+                >
+                  {preset.icon}
+                </span>
+
+                <span
+                  className="text-xs font-semibold leading-tight"
                   style={{
                     color: isActive
                       ? 'var(--color-primary-text)'
@@ -246,20 +248,20 @@ function AmbientLightControls({
                   }}
                 >
                   {preset.label}
-                </p>
+                </span>
 
-                <p
-                  className="mt-1 text-[10px]"
-                  style={{ color: 'var(--color-text-secondary)' }}
+                <span
+                  className="text-[10px] tabular-nums"
+                  style={{ color: 'var(--color-text-muted)' }}
                 >
                   {preset.lux} lux
-                </p>
+                </span>
               </button>
             );
           })}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 

@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { FiArrowRight, FiRotateCw } from 'react-icons/fi';
 
 import {
   type AnyOutput,
@@ -21,81 +22,118 @@ function TransitionTableView<
   O extends AnyOutput,
 >({ table }: TransitionTableViewProps<S, I, O>) {
   return (
-    <div className="space-y-4">
-      {/* LIVE MACHINE STATUS */}
+    <div className="space-y-3">
+      {/* COMPACT LIVE STATUS BAR */}
       <div
-        className="flex flex-wrap items-center gap-3 rounded-xl border p-4 transition-colors duration-200"
+        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border px-3.5 py-2.5 text-xs transition-colors duration-200"
         style={{
           backgroundColor: 'var(--color-surface-elevated)',
           borderColor: 'var(--color-border)',
         }}
       >
-        <div>
-          <p
-            className="text-xs font-semibold uppercase tracking-wider"
-            style={{ color: 'var(--color-text-muted)' }}
-          >
-            Current State
-          </p>
-          <p
-            className="mt-1 font-bold"
-            style={{ color: 'var(--color-text)' }}
-          >
-            {table.activeState}
-          </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <div className="flex items-center gap-2">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{
+                backgroundColor: 'var(--color-primary)',
+                boxShadow: '0 0 8px var(--shadow-gold)',
+              }}
+            />
+            <span style={{ color: 'var(--color-text-muted)' }}>State</span>
+            <span
+              className="font-bold"
+              style={{ color: 'var(--color-text)' }}
+            >
+              {table.activeState}
+            </span>
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="hidden h-3.5 w-px sm:inline-block"
+            style={{ backgroundColor: 'var(--color-border)' }}
+          />
+
+          <div className="flex items-center gap-2">
+            <span style={{ color: 'var(--color-text-muted)' }}>Output</span>
+            <span style={{ color: 'var(--color-primary-text)' }}>
+              <MachineOutputDisplay output={table.activeOutput} inline />
+            </span>
+          </div>
         </div>
 
-        <div
-          className="hidden h-9 w-px sm:block"
-          style={{ backgroundColor: 'var(--color-border)' }}
-        />
-
-        <div>
-          <p
-            className="text-xs font-semibold uppercase tracking-wider"
-            style={{ color: 'var(--color-text-muted)' }}
+        {table.lastTransition && (
+          <div
+            className="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px]"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border-subtle)',
+              color: 'var(--color-text-secondary)',
+            }}
           >
-            Current Output
-          </p>
-          <p
-            className="mt-1 font-bold"
-            style={{ color: 'var(--color-warning)' }}
-          >
-            <MachineOutputDisplay output={table.activeOutput} />
-          </p>
-        </div>
+            <span className="font-medium">{table.lastTransition.from}</span>
+            <span
+              className="font-mono text-[10px] font-semibold"
+              style={{ color: 'var(--color-primary-text)' }}
+            >
+              [{table.lastTransition.input}]
+            </span>
+            <FiArrowRight
+              size={11}
+              aria-hidden="true"
+              style={{ color: 'var(--color-text-muted)' }}
+            />
+            <span
+              className="font-semibold"
+              style={{ color: 'var(--color-text)' }}
+            >
+              {table.lastTransition.to}
+            </span>
+          </div>
+        )}
       </div>
 
-      {/* TRANSITION TABLE */}
+      {/* SIMPLE CLEAN TRANSITION TABLE */}
       <div
-        className="overflow-x-auto rounded-xl border transition-colors duration-200"
+        className="overflow-x-auto rounded-lg border transition-colors duration-200"
         style={{
           backgroundColor: 'var(--color-surface)',
           borderColor: 'var(--color-border)',
         }}
       >
-        <table className="w-full min-w-max border-collapse text-left text-sm">
+        <table className="w-full min-w-max border-collapse text-left text-xs">
           <thead>
             <tr
-              className="border-b text-xs uppercase tracking-wider"
+              className="border-b text-[11px] uppercase tracking-wider"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 borderColor: 'var(--color-border)',
-                color: 'var(--color-text-secondary)',
+                color: 'var(--color-text-muted)',
               }}
             >
-              <th className="px-4 py-3 font-bold">
-                State
+              <th
+                className="sticky left-0 z-10 border-r px-3.5 py-2.5 font-semibold"
+                style={{
+                  backgroundColor: 'var(--color-surface-elevated)',
+                  borderColor: 'var(--color-border-subtle)',
+                }}
+              >
+                State (q)
               </th>
 
-              <th className="px-4 py-3 font-bold">
-                Moore Output
+              <th
+                className="border-r px-3 py-2.5 font-semibold"
+                style={{ borderColor: 'var(--color-border-subtle)' }}
+              >
+                Output (λ)
               </th>
 
               {table.columns.map((input) => (
                 <th
                   key={input}
-                  className="px-4 py-3 text-center font-bold"
+                  className="px-3 py-2.5 text-center font-mono font-semibold"
+                  style={{ color: 'var(--color-text-secondary)' }}
                 >
                   {input}
                 </th>
@@ -104,12 +142,19 @@ function TransitionTableView<
           </thead>
 
           <tbody>
-            {table.rows.map((row) => {
+            {table.rows.map((row, rowIndex) => {
+              const isLastRow = rowIndex === table.rows.length - 1;
+              const rowBg = row.isActive
+                ? 'var(--color-primary-subtle)'
+                : rowIndex % 2 === 1
+                  ? 'var(--color-surface-panel)'
+                  : 'var(--color-surface)';
+
               const rowStyle: CSSProperties = {
-                backgroundColor: row.isActive
-                  ? 'var(--color-primary-subtle)'
-                  : 'var(--color-surface)',
-                borderBottom: '1px solid var(--color-border-subtle)',
+                backgroundColor: rowBg,
+                borderBottom: isLastRow
+                  ? 'none'
+                  : '1px solid var(--color-border-subtle)',
               };
 
               return (
@@ -118,126 +163,125 @@ function TransitionTableView<
                   className="transition-colors duration-150"
                   style={rowStyle}
                 >
-                  {/* STATE */}
-                  <td className="px-4 py-3">
+                  {/* STATE COLUMN */}
+                  <td
+                    className="sticky left-0 z-10 border-r px-3.5 py-2.5 whitespace-nowrap"
+                    style={{
+                      backgroundColor: rowBg,
+                      borderColor: 'var(--color-border-subtle)',
+                      boxShadow: row.isActive
+                        ? 'inset 3px 0 0 var(--color-primary)'
+                        : undefined,
+                    }}
+                  >
                     <div className="flex items-center gap-2">
-                      {row.isActive && (
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: 'var(--color-primary)' }}
-                        />
-                      )}
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: row.isActive
+                            ? 'var(--color-primary)'
+                            : 'transparent',
+                        }}
+                      />
 
                       <span
-                        className="font-semibold"
-                        style={{
-                          color: row.isActive
-                            ? 'var(--color-text)'
-                            : 'var(--color-text)',
-                        }}
+                        className={row.isActive ? 'font-bold' : 'font-medium'}
+                        style={{ color: 'var(--color-text)' }}
                       >
                         {row.state}
                       </span>
 
                       {row.isInitial && (
                         <span
-                          className="rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                          className="rounded border px-1.5 py-px text-[9px] font-bold uppercase tracking-wider"
                           style={{
-                            backgroundColor: 'var(--color-surface-elevated)',
+                            backgroundColor: 'var(--color-success-subtle)',
                             borderColor: 'var(--color-success)',
                             color: 'var(--color-success)',
                           }}
                         >
-                          INITIAL
+                          Init
                         </span>
                       )}
                     </div>
                   </td>
 
-                  {/* MOORE OUTPUT */}
-                  <td className="px-4 py-3">
-                    <span
-                      className="rounded-md px-2 py-1 text-xs font-medium"
-                      style={{
-                        backgroundColor: '',
-                        color: 'var(--color-text)',
-                      }}
-                    >
-                      <MachineOutputDisplay
-                        output={row.output}
-                        compact
-                      />
-                    </span>
+                  {/* MOORE OUTPUT COLUMN */}
+                  <td
+                    className="border-r px-3 py-2.5 whitespace-nowrap"
+                    style={{
+                      borderColor: 'var(--color-border-subtle)',
+                      color: 'var(--color-primary-text)',
+                    }}
+                  >
+                    <MachineOutputDisplay output={row.output} inline />
                   </td>
 
                   {/* TRANSITION CELLS */}
                   {row.cells.map((cell) => {
-                    const cellBoxStyle: CSSProperties = cell.isActive
+                    const cellStyle: CSSProperties = cell.isActive
                       ? {
                           backgroundColor: 'var(--color-primary-subtle)',
-                          borderColor: 'var(--color-primary)',
-                          boxShadow: '0 0 0 2px var(--color-selection)',
+                          boxShadow: 'inset 0 0 0 1.5px var(--color-primary)',
+                          color: 'var(--color-primary-text)',
                         }
                       : cell.isUndefined
                         ? {
-                            backgroundColor: 'var(--color-surface-inset)',
-                            borderColor: 'var(--color-danger)',
-                            borderStyle: 'dashed',
+                            backgroundColor: 'var(--color-danger-subtle)',
+                            color: 'var(--color-danger)',
                           }
-                        : {
-                            backgroundColor: 'var(--color-surface-inset)',
-                            borderColor: 'var(--color-border-subtle)',
-                          };
+                        : cell.isSelfLoop
+                          ? {
+                              color: 'var(--color-text-muted)',
+                            }
+                          : {
+                              color: 'var(--color-text)',
+                            };
+
+                    const cellTitle = cell.isActive
+                      ? `Last transition: ${row.state} --(${cell.input})--> ${cell.nextState}`
+                      : cell.isUndefined
+                        ? `Undefined transition (stays in ${cell.nextState})`
+                        : cell.isSelfLoop
+                          ? `Self-loop on ${cell.input}`
+                          : `${row.state} --(${cell.input})--> ${cell.nextState}`;
 
                     return (
                       <td
                         key={cell.input}
-                        className="px-3 py-3 text-center"
+                        title={cellTitle}
+                        className="border-r px-3 py-2.5 text-center whitespace-nowrap transition-colors duration-150 last:border-r-0"
+                        style={{
+                          borderColor: 'var(--color-border-subtle)',
+                          ...cellStyle,
+                        }}
                       >
-                        <div
-                          className="mx-auto flex min-w-28 flex-col items-center gap-1 rounded-lg border px-3 py-2 transition-colors duration-150"
-                          style={cellBoxStyle}
+                        <span
+                          className={`inline-flex items-center justify-center gap-1 ${
+                            cell.isActive
+                              ? 'font-bold'
+                              : cell.isSelfLoop || cell.isUndefined
+                                ? 'font-normal'
+                                : 'font-medium'
+                          }`}
                         >
-                          <span
-                            className="font-semibold"
-                            style={{
-                              color: cell.isActive
-                                ? 'var(--color-text)'
-                                : cell.isUndefined
-                                  ? 'var(--color-text-secondary)'
-                                  : 'var(--color-text)',
-                            }}
-                          >
-                            {cell.nextState}
-                          </span>
-
-                          {cell.isActive && (
+                          {cell.isSelfLoop && !cell.isUndefined && (
+                            <FiRotateCw
+                              size={10}
+                              aria-hidden="true"
+                              className="shrink-0 opacity-70"
+                            />
+                          )}
+                          <span>{cell.nextState}</span>
+                          {cell.isUndefined && (
                             <span
-                              className="text-[10px] font-bold uppercase"
-                              style={{ color: 'var(--color-warning)' }}
+                              className="text-[10px] opacity-80"
+                              aria-label="Undefined"
                             >
-                              Last Transition
+                              *
                             </span>
                           )}
-
-                          {!cell.isActive && cell.isUndefined && (
-                            <span
-                              className="text-[10px] font-semibold"
-                              style={{ color: 'var(--color-danger)' }}
-                            >
-                              Undefined
-                            </span>
-                          )}
-
-                          {cell.isSelfLoop && !cell.isActive && !cell.isUndefined && (
-                            <span
-                              className="text-[10px]"
-                              style={{ color: 'var(--color-text-muted)' }}
-                            >
-                              Self-loop
-                            </span>
-                          )}
-                        </div>
+                        </span>
                       </td>
                     );
                   })}
@@ -248,43 +292,34 @@ function TransitionTableView<
         </table>
       </div>
 
-      {/* LEGEND */}
+      {/* MINIMAL LEGEND */}
       <div
-        className="flex flex-wrap gap-x-5 gap-y-2 text-xs"
-        style={{ color: 'var(--color-text-secondary)' }}
+        className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]"
+        style={{ color: 'var(--color-text-muted)' }}
       >
-        <div className="flex items-center gap-2">
+        <span className="inline-flex items-center gap-1.5">
           <span
-            className="h-3 w-3 rounded-sm border"
+            className="h-2.5 w-2.5 rounded-xs border"
             style={{
               backgroundColor: 'var(--color-primary-subtle)',
               borderColor: 'var(--color-primary)',
             }}
           />
-          Active transition
-        </div>
+          Last transition
+        </span>
 
-        <div className="flex items-center gap-2">
-          <span
-            className="h-3 w-3 rounded-sm border border-dashed"
-            style={{
-              backgroundColor: 'var(--color-surface-inset)',
-              borderColor: 'var(--color-danger)',
-            }}
-          />
-          Undefined transition
-        </div>
+        <span className="inline-flex items-center gap-1.5">
+          <FiRotateCw size={10} aria-hidden="true" />
+          Self-loop
+        </span>
 
-        <div className="flex items-center gap-2">
+        <span className="inline-flex items-center gap-1.5">
           <span
-            className="h-3 w-3 rounded-sm border"
-            style={{
-              backgroundColor: 'var(--color-surface-inset)',
-              borderColor: 'var(--color-border-subtle)',
-            }}
+            className="h-2.5 w-2.5 rounded-xs"
+            style={{ backgroundColor: 'var(--color-danger-subtle)' }}
           />
-          Regular transition
-        </div>
+          <span>Undefined (*)</span>
+        </span>
       </div>
     </div>
   );

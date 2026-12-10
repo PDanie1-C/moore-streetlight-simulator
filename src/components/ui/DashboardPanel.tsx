@@ -1,5 +1,4 @@
-
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 interface DashboardPanelProps {
   title: string;
@@ -8,6 +7,7 @@ interface DashboardPanelProps {
   headerAction?: ReactNode;
   children: ReactNode;
   className?: string;
+  style?: CSSProperties;
   id?: string;
   collapsible?: boolean;
   defaultOpen?: boolean;
@@ -20,14 +20,16 @@ function DashboardPanel({
   headerAction,
   children,
   className = '',
+  style,
   id,
   collapsible = false,
   defaultOpen = true,
 }: DashboardPanelProps) {
-  const panelStyle = {
+  const panelStyle: CSSProperties = {
     backgroundColor: 'var(--color-surface)',
     borderColor: 'var(--color-border)',
     boxShadow: 'var(--shadow-sm)',
+    ...style,
   };
 
   const headingStyle = {
@@ -48,7 +50,7 @@ function DashboardPanel({
         style={panelStyle}
         open={defaultOpen}
       >
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 [&::-webkit-details-marker]:hidden">
           <div>
             <div className="flex items-center gap-2">
               {icon && (
@@ -61,7 +63,7 @@ function DashboardPanel({
                 </span>
               )}
               <h3
-                className="text-base font-bold"
+                className="text-sm font-bold"
                 style={headingStyle}
               >
                 {title}
@@ -70,7 +72,7 @@ function DashboardPanel({
 
             {description && (
               <p
-                className="mt-1 text-sm"
+                className="mt-0.5 text-xs"
                 style={descriptionStyle}
               >
                 {description}
@@ -79,7 +81,7 @@ function DashboardPanel({
           </div>
 
           <span
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform group-open:rotate-180"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-transform group-open:rotate-180"
             style={{
               backgroundColor: 'var(--color-surface-elevated)',
               color: 'var(--color-text-secondary)',
@@ -91,7 +93,7 @@ function DashboardPanel({
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className="h-5 w-5"
+              className="h-4 w-4"
             >
               <path
                 strokeLinecap="round"
@@ -103,7 +105,7 @@ function DashboardPanel({
         </summary>
 
         <div
-          className="border-t p-5"
+          className="border-t p-4"
           style={{ borderColor: 'var(--color-border-subtle)' }}
         >
           {children}
@@ -115,23 +117,23 @@ function DashboardPanel({
   return (
     <section
       id={id}
-      className={`${panelClassName} p-5`}
+      className={`${panelClassName} flex flex-col p-4`}
       style={panelStyle}
     >
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-3 flex shrink-0 flex-wrap items-start justify-between gap-2.5">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             {icon && (
               <span
                 aria-hidden="true"
                 className="inline-flex shrink-0"
-                style={{ color: 'var(--color-text-muted)' }}
+                style={{ color: 'var(--color-primary-text)' }}
               >
                 {icon}
               </span>
             )}
             <h3
-              className="text-base font-bold"
+              className="text-sm font-bold"
               style={headingStyle}
             >
               {title}
@@ -140,7 +142,7 @@ function DashboardPanel({
 
           {description && (
             <p
-              className="mt-1 text-sm"
+              className="mt-0.5 text-xs"
               style={descriptionStyle}
             >
               {description}
@@ -153,7 +155,7 @@ function DashboardPanel({
         )}
       </div>
 
-      {children}
+      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
     </section>
   );
 }

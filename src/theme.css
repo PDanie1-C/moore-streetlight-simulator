@@ -1,4 +1,3 @@
-
 /* =========================================
    LET THERE BE MOORE LIGHT
    GLOBAL THEME VARIABLES
@@ -10,11 +9,12 @@
 
   /* Backgrounds */
   --color-bg: #101010;
-  --color-surface: rgba(28, 26, 22);
-  --color-surface-elevated: rgba(37, 33, 25); 
-  --color-surface-panel: rgba(29, 22, 7);
+  --color-surface: #1c1a16;
+  --color-surface-elevated: #252119;
+  --color-surface-panel: #1d1607;
   --color-surface-hover: #282820;
-  --color-surface-inset: #080808;
+  --color-surface-inset: #0c0b09;
+  --color-backdrop: rgba(8, 8, 6, 0.72);
 
   /* Borders */
   --color-border: #403818;
@@ -32,14 +32,18 @@
   --color-primary-text: #F8D048;
   --color-primary-hover: #FFE078;
   --color-primary-active: #E5B928;
-  --color-primary-subtle: rgba(67, 53, 19);
+  --color-primary-subtle: rgba(67, 53, 19, 0.75);
   --color-primary-muted: #66521C;
 
   /* Status colors */
   --color-success: #A8C78A;
+  --color-success-subtle: rgba(168, 199, 138, 0.14);
   --color-warning: #F8D048;
+  --color-warning-subtle: rgba(248, 208, 72, 0.14);
   --color-danger: #D97868;
+  --color-danger-subtle: rgba(217, 120, 104, 0.14);
   --color-info: #8BAFC8;
+  --color-info-subtle: rgba(139, 175, 200, 0.14);
 
   /* Interactive */
   --color-focus: #F8D048;
@@ -49,8 +53,40 @@
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
-
   --shadow-gold: rgba(255, 213, 74, 0.5);
+
+  /* Subtle Ambient Flashlight Background */
+  --bg-spotlight-size: 560px;
+  --bg-spotlight-core: rgba(248, 208, 72, 0.085);
+  --bg-spotlight-mid: rgba(248, 208, 72, 0.028);
+  --bg-ambient-lamp: rgba(248, 208, 72, 0.055);
+  --bg-ambient-vignette: rgba(0, 0, 0, 0.32);
+
+  /* Layout Sizing */
+  --workspace-panel-height: 510px;
+  --fsm-diagram-height: 360px;
+
+  /* Road Scene Lux-Reactive Environment */
+  --road-ambient-wait: #171613;
+  --road-ambient-low: #090b10;
+  --road-ambient-med: #1b2029;
+  --road-ambient-high: #323a44;
+
+  --road-verge-wait: #201e19;
+  --road-verge-low: #101319;
+  --road-verge-med: #242930;
+  --road-verge-high: #3f484f;
+
+  --road-asphalt: #26272b;
+  --road-asphalt-inner: #2c2d32;
+  --road-curb: #4e493d;
+  --road-shoulder: #353229;
+  --road-marking: #dfd8c0;
+  --road-marking-center: #f0c446;
+  --road-crosswalk: #dcd5be;
+  --road-pole: #8e8979;
+  --road-lamp-housing: #302d24;
+  --road-hud-bg: rgba(20, 19, 15, 0.84);
 }
 
 
@@ -64,10 +100,11 @@
   /* Backgrounds */
   --color-bg: #F8F8F0;
   --color-surface: #FFFFFF;
-  --color-surface-elevated: #F0F0E8;
-  --color-surface-panel: rgba(252, 250, 246);
+  --color-surface-elevated: #F2F1E9;
+  --color-surface-panel: #FCFAF6;
   --color-surface-hover: #E8E4D8;
-  --color-surface-inset: #F0F0E8;
+  --color-surface-inset: #F0EFE7;
+  --color-backdrop: rgba(28, 25, 18, 0.45);
 
   /* Borders */
   --color-border: #E0DED0;
@@ -89,10 +126,14 @@
   --color-primary-muted: #E9D58B;
 
   /* Status colors */
-  --color-success: #547A3C;
+  --color-success: #466B2F;
+  --color-success-subtle: rgba(70, 107, 47, 0.12);
   --color-warning: #A77A12;
+  --color-warning-subtle: rgba(167, 122, 18, 0.13);
   --color-danger: #B94F43;
-  --color-info: #477B9C;
+  --color-danger-subtle: rgba(185, 79, 67, 0.12);
+  --color-info: #3D6F8E;
+  --color-info-subtle: rgba(61, 111, 142, 0.12);
 
   /* Interactive */
   --color-focus: #B58B19;
@@ -102,6 +143,40 @@
   --shadow-sm: 0 2px 6px rgba(50, 40, 10, 0.05);
   --shadow-md: 0 6px 18px rgba(50, 40, 10, 0.08);
   --shadow-lg: 0 12px 32px rgba(50, 40, 10, 0.12);
+  --shadow-gold: rgba(181, 139, 25, 0.32);
+
+  /* Subtle Ambient Flashlight Background */
+  --bg-spotlight-size: 580px;
+  --bg-spotlight-core: rgba(248, 208, 72, 0.16);
+  --bg-spotlight-mid: rgba(248, 208, 72, 0.055);
+  --bg-ambient-lamp: rgba(248, 208, 72, 0.11);
+  --bg-ambient-vignette: rgba(80, 68, 36, 0.05);
+
+  /* Layout Sizing */
+  --workspace-panel-height: 510px;
+  --fsm-diagram-height: 360px;
+
+  /* Road Scene Lux-Reactive Environment */
+  --road-ambient-wait: #eae7dc;
+  --road-ambient-low: #1e2330;
+  --road-ambient-med: #9aa4b0;
+  --road-ambient-high: #dde6d8;
+
+  --road-verge-wait: #dfdcd0;
+  --road-verge-low: #272d3c;
+  --road-verge-med: #aeb7c0;
+  --road-verge-high: #cfe0c8;
+
+  --road-asphalt: #45474e;
+  --road-asphalt-inner: #4d5058;
+  --road-curb: #c7c1af;
+  --road-shoulder: #b6b19f;
+  --road-marking: #f6f4ec;
+  --road-marking-center: #f5c842;
+  --road-crosswalk: #f2efe5;
+  --road-pole: #6e695c;
+  --road-lamp-housing: #3e3a31;
+  --road-hud-bg: rgba(255, 255, 255, 0.88);
 }
 
 

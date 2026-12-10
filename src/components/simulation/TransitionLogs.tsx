@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
-import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { FiArrowRight, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
 import {
   formatOutput,
@@ -17,24 +17,24 @@ type MachineFilter = 'all' | MachineKind;
 const PAGE_SIZE = 10;
 
 const machineLabels: Record<MachineKind, string> = {
-  lux: 'Lux Sensor',
+  lux: 'Lux',
   ir: 'IR Sensor',
-  main: 'Main Machine',
+  main: 'Main',
 };
 
 const machineBadgeStyles: Record<MachineKind, CSSProperties> = {
   lux: {
     backgroundColor: 'var(--color-primary-subtle)',
     borderColor: 'var(--color-primary-muted)',
-    color: 'var(--color-text)',
+    color: 'var(--color-primary-text)',
   },
   ir: {
-    backgroundColor: 'var(--color-surface-elevated)',
+    backgroundColor: 'var(--color-info-subtle)',
     borderColor: 'var(--color-info)',
     color: 'var(--color-info)',
   },
   main: {
-    backgroundColor: 'var(--color-surface-elevated)',
+    backgroundColor: 'var(--color-success-subtle)',
     borderColor: 'var(--color-success)',
     color: 'var(--color-success)',
   },
@@ -76,15 +76,12 @@ function getPageItems(
 }
 
 function TransitionLogs({ logs }: TransitionLogsProps) {
-  const [machineFilter, setMachineFilter] =
-    useState<MachineFilter>('all');
+  const [machineFilter, setMachineFilter] = useState<MachineFilter>('all');
   const [currentPage, setCurrentPage] = useState(1);
 
   // Detect simulation resets (cleared or newly started log stream) to reset back to page 1.
   const logSessionKey =
-    logs.length === 0
-      ? 'empty'
-      : `${logs[0].id}-${logs[0].timestamp}`;
+    logs.length === 0 ? 'empty' : `${logs[0].id}-${logs[0].timestamp}`;
   const [prevSessionKey, setPrevSessionKey] = useState(logSessionKey);
   if (prevSessionKey !== logSessionKey) {
     setPrevSessionKey(logSessionKey);
@@ -107,10 +104,10 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
   const pageItems = getPageItems(safePage, totalPages);
 
   const filterOptions: { value: MachineFilter; label: string }[] = [
-    { value: 'all', label: 'All Machines' },
-    { value: 'lux', label: 'Lux Sensor' },
-    { value: 'ir', label: 'IR Sensors' },
-    { value: 'main', label: 'Main Machine' },
+    { value: 'all', label: 'All' },
+    { value: 'lux', label: 'Lux' },
+    { value: 'ir', label: 'IR' },
+    { value: 'main', label: 'Main' },
   ];
 
   const handleFilterChange = (nextFilter: MachineFilter) => {
@@ -119,38 +116,32 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
   };
 
   return (
-    <div className="space-y-4">
-      {/* HEADER AND FILTERS */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h4
-            className="font-semibold"
+    <div className="space-y-3">
+      {/* COMPACT FILTER TOOLBAR */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p
+          className="text-xs"
+          style={{ color: 'var(--color-text-secondary)' }}
+        >
+          Newest transitions first &middot;{' '}
+          <span
+            className="font-semibold tabular-nums"
             style={{ color: 'var(--color-text)' }}
           >
-            Transition History
-          </h4>
-          <p
-            className="mt-1 text-xs"
-            style={{ color: 'var(--color-text-secondary)' }}
-          >
-            Showing newest transitions first.
-          </p>
-        </div>
+            {displayedLogs.length}
+          </span>{' '}
+          {displayedLogs.length === 1 ? 'entry' : 'entries'}
+        </p>
 
-        <div className="flex flex-wrap gap-2">
+        <div
+          className="inline-flex items-center gap-1 rounded-lg border p-1"
+          style={{
+            backgroundColor: 'var(--color-surface-elevated)',
+            borderColor: 'var(--color-border)',
+          }}
+        >
           {filterOptions.map((option) => {
             const isSelected = machineFilter === option.value;
-            const buttonStyle: CSSProperties = isSelected
-              ? {
-                  backgroundColor: 'var(--color-primary)',
-                  borderColor: 'var(--color-primary)',
-                  color: 'var(--color-text-inverse)',
-                }
-              : {
-                  backgroundColor: 'var(--color-surface-elevated)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text-secondary)',
-                };
 
             return (
               <button
@@ -158,8 +149,20 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                 type="button"
                 onClick={() => handleFilterChange(option.value)}
                 aria-pressed={isSelected}
-                className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
-                style={buttonStyle}
+                className="rounded-md border px-2.5 py-1 text-xs font-semibold transition-all duration-150"
+                style={
+                  isSelected
+                    ? {
+                        backgroundColor: 'var(--color-primary)',
+                        borderColor: 'var(--color-primary)',
+                        color: 'var(--color-text-inverse)',
+                      }
+                    : {
+                        backgroundColor: 'transparent',
+                        borderColor: 'transparent',
+                        color: 'var(--color-text-secondary)',
+                      }
+                }
               >
                 {option.label}
               </button>
@@ -168,17 +171,17 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
         </div>
       </div>
 
-      {/* TRANSITION TABLE */}
+      {/* LOG TABLE */}
       {displayedLogs.length === 0 ? (
         <div
-          className="rounded-xl border border-dashed p-10 text-center transition-colors duration-200"
+          className="rounded-lg border border-dashed px-4 py-8 text-center transition-colors duration-200"
           style={{
             backgroundColor: 'var(--color-surface-elevated)',
-            borderColor: 'var(--color-border-strong)',
+            borderColor: 'var(--color-border)',
           }}
         >
           <p
-            className="text-sm font-medium"
+            className="text-xs font-semibold"
             style={{ color: 'var(--color-text-secondary)' }}
           >
             {logs.length === 0
@@ -187,140 +190,150 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
           </p>
 
           <p
-            className="mt-1 text-xs"
+            className="mt-1 text-[11px]"
             style={{ color: 'var(--color-text-muted)' }}
           >
             {logs.length === 0
-              ? 'Change the ambient light or spawn a vehicle to generate transitions.'
+              ? 'Adjust ambient light or spawn a vehicle to generate transitions.'
               : 'Try selecting another machine filter.'}
           </p>
         </div>
       ) : (
         <div
-          className="overflow-x-auto rounded-xl border transition-colors duration-200"
+          className="overflow-x-auto rounded-lg border transition-colors duration-200"
           style={{
             backgroundColor: 'var(--color-surface)',
             borderColor: 'var(--color-border)',
           }}
         >
-          <table className="w-full min-w-[950px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[780px] border-collapse text-left text-xs">
             <thead>
               <tr
-                className="border-b text-xs uppercase tracking-wider"
+                className="border-b text-[11px] uppercase tracking-wider"
                 style={{
                   backgroundColor: 'var(--color-surface-elevated)',
                   borderColor: 'var(--color-border)',
-                  color: 'var(--color-text-secondary)',
+                  color: 'var(--color-text-muted)',
                 }}
               >
-                <th className="px-4 py-3 font-bold">Timestamp</th>
-                <th className="px-4 py-3 font-bold">Machine</th>
-                <th className="px-4 py-3 font-bold">Zone</th>
-                <th className="px-4 py-3 font-bold">Previous State</th>
-                <th className="px-4 py-3 font-bold">Input</th>
-                <th className="px-4 py-3 font-bold">Next State</th>
-                <th className="px-4 py-3 font-bold">Output</th>
+                <th className="px-3 py-2 font-semibold">Time</th>
+                <th className="px-3 py-2 font-semibold">Machine</th>
+                <th className="px-3 py-2 font-semibold">Zone</th>
+                <th className="px-3 py-2 font-semibold">Transition</th>
+                <th className="px-3 py-2 font-semibold">Input</th>
+                <th className="px-3 py-2 font-semibold">Output</th>
               </tr>
             </thead>
 
             <tbody>
-              {paginatedLogs.map((log) => (
-                <tr
-                  key={log.id}
-                  className="transition-colors duration-150"
-                  style={{
-                    backgroundColor: 'var(--color-surface)',
-                    borderBottom: '1px solid var(--color-border-subtle)',
-                  }}
-                >
-                  {/* TIMESTAMP */}
-                  <td
-                    className="whitespace-nowrap px-4 py-3 text-xs tabular-nums"
-                    style={{ color: 'var(--color-text-secondary)' }}
-                  >
-                    {new Date(log.timestamp).toLocaleTimeString()}
-                  </td>
+              {paginatedLogs.map((log, rowIndex) => {
+                const isLastRow = rowIndex === paginatedLogs.length - 1;
+                const rowBg =
+                  rowIndex % 2 === 1
+                    ? 'var(--color-surface-panel)'
+                    : 'var(--color-surface)';
 
-                  {/* MACHINE */}
-                  <td className="px-4 py-3">
-                    <span
-                      className="whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold"
-                      style={machineBadgeStyles[log.machine]}
+                return (
+                  <tr
+                    key={log.id}
+                    className="transition-colors duration-150"
+                    style={{
+                      backgroundColor: rowBg,
+                      borderBottom: isLastRow
+                        ? 'none'
+                        : '1px solid var(--color-border-subtle)',
+                    }}
+                  >
+                    {/* TIMESTAMP */}
+                    <td
+                      className="whitespace-nowrap px-3 py-2 tabular-nums"
+                      style={{ color: 'var(--color-text-muted)' }}
                     >
-                      {machineLabels[log.machine]}
-                    </span>
-                  </td>
+                      {new Date(log.timestamp).toLocaleTimeString()}
+                    </td>
 
-                  {/* ZONE */}
-                  <td
-                    className="px-4 py-3 text-xs"
-                    style={{ color: 'var(--color-text-secondary)' }}
-                  >
-                    {log.zoneId ?? '—'}
-                  </td>
+                    {/* MACHINE */}
+                    <td className="px-3 py-2">
+                      <span
+                        className="inline-flex whitespace-nowrap rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                        style={machineBadgeStyles[log.machine]}
+                      >
+                        {machineLabels[log.machine]}
+                      </span>
+                    </td>
 
-                  {/* PREVIOUS STATE */}
-                  <td
-                    className="px-4 py-3 font-medium"
-                    style={{ color: 'var(--color-text)' }}
-                  >
-                    {log.fromState}
-                  </td>
-
-                  {/* INPUT */}
-                  <td className="px-4 py-3">
-                    <span
-                      className="whitespace-nowrap rounded-md border px-2 py-1 font-mono text-xs font-semibold"
-                      style={{
-                        backgroundColor: 'var(--color-surface-elevated)',
-                        borderColor: 'var(--color-border)',
-                        color: 'var(--color-text)',
-                      }}
+                    {/* ZONE */}
+                    <td
+                      className="px-3 py-2 font-mono text-[11px]"
+                      style={{ color: 'var(--color-text-secondary)' }}
                     >
-                      {log.input}
-                    </span>
-                  </td>
+                      {log.zoneId ?? '—'}
+                    </td>
 
-                  {/* NEXT STATE */}
-                  <td
-                    className="px-4 py-3 font-semibold"
-                    style={{ color: 'var(--color-text)' }}
-                  >
-                    {log.toState}
-                  </td>
+                    {/* STATE TRANSITION */}
+                    <td className="whitespace-nowrap px-3 py-2">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span style={{ color: 'var(--color-text-secondary)' }}>
+                          {log.fromState}
+                        </span>
+                        <FiArrowRight
+                          size={11}
+                          aria-hidden="true"
+                          style={{ color: 'var(--color-text-muted)' }}
+                        />
+                        <span
+                          className="font-semibold"
+                          style={{ color: 'var(--color-text)' }}
+                        >
+                          {log.toState}
+                        </span>
+                      </span>
+                    </td>
 
-                  {/* OUTPUT */}
-                  <td className="px-4 py-3">
-                    <span
-                      className="whitespace-nowrap rounded-md border px-2 py-1 font-mono text-xs font-semibold"
-                      style={{
-                        backgroundColor: 'var(--color-primary-subtle)',
-                        borderColor: 'var(--color-primary-muted)',
-                        color: 'var(--color-text)',
-                      }}
-                    >
-                      {formatOutput(log.output)}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+                    {/* INPUT */}
+                    <td className="px-3 py-2">
+                      <span
+                        className="inline-flex whitespace-nowrap rounded border px-1.5 py-0.5 font-mono text-[11px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--color-surface-elevated)',
+                          borderColor: 'var(--color-border-subtle)',
+                          color: 'var(--color-text)',
+                        }}
+                      >
+                        {log.input}
+                      </span>
+                    </td>
+
+                    {/* OUTPUT */}
+                    <td className="px-3 py-2">
+                      <span
+                        className="inline-flex whitespace-nowrap rounded border px-1.5 py-0.5 font-mono text-[11px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--color-primary-subtle)',
+                          borderColor: 'var(--color-primary-muted)',
+                          color: 'var(--color-primary-text)',
+                        }}
+                      >
+                        {formatOutput(log.output)}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
 
-      {/* PAGINATION & FOOTER */}
+      {/* COMPACT PAGINATION FOOTER */}
       <div
-        className="flex flex-col gap-3 border-t pt-3 sm:flex-row sm:items-center sm:justify-between"
-        style={{
-          borderColor: 'var(--color-border)',
-          color: 'var(--color-text-muted)',
-        }}
+        className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]"
+        style={{ color: 'var(--color-text-muted)' }}
       >
-        <p className="text-xs tabular-nums">
+        <p className="tabular-nums">
           {displayedLogs.length === 0
             ? 'Showing 0 transitions'
-            : `Showing ${startIndex + 1}–${endIndex} of ${displayedLogs.length} transitions`}
+            : `Showing ${startIndex + 1}–${endIndex} of ${displayedLogs.length}`}
         </p>
 
         {displayedLogs.length > 0 && (
@@ -332,15 +345,15 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
               type="button"
               onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
               disabled={safePage <= 1}
-              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 borderColor: 'var(--color-border)',
                 color: 'var(--color-text)',
               }}
             >
-              <FiChevronLeft size={14} aria-hidden="true" />
-              <span>Previous</span>
+              <FiChevronLeft size={13} aria-hidden="true" />
+              <span>Prev</span>
             </button>
 
             <div className="flex items-center gap-1">
@@ -350,7 +363,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                     <span
                       key={`ellipsis-${index}`}
                       aria-hidden="true"
-                      className="px-2 py-1 text-xs select-none"
+                      className="px-1.5 text-[11px] select-none"
                       style={{ color: 'var(--color-text-muted)' }}
                     >
                       …
@@ -366,7 +379,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                     type="button"
                     onClick={() => setCurrentPage(item)}
                     aria-current={isCurrent ? 'page' : undefined}
-                    className="min-w-8 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tabular-nums transition-colors"
+                    className="min-w-7 rounded-md border px-2 py-1 text-[11px] font-semibold tabular-nums transition-colors"
                     style={
                       isCurrent
                         ? {
@@ -393,7 +406,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                 setCurrentPage((page) => Math.min(totalPages, page + 1))
               }
               disabled={safePage >= totalPages}
-              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 borderColor: 'var(--color-border)',
@@ -401,7 +414,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
               }}
             >
               <span>Next</span>
-              <FiChevronRight size={14} aria-hidden="true" />
+              <FiChevronRight size={13} aria-hidden="true" />
             </button>
           </nav>
         )}

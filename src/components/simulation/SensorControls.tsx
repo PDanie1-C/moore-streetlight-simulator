@@ -1,4 +1,3 @@
-
 import { useState, type ReactNode } from 'react';
 import { FiPlayCircle, FiRadio, FiSun } from 'react-icons/fi';
 
@@ -55,39 +54,51 @@ function SensorControls({
   runRemainingScenarioSteps,
   resetScenario,
 }: SensorControlsProps) {
-  const [activeTab, setActiveTab] =
-    useState<ControlTab>('ambient');
+  const [activeTab, setActiveTab] = useState<ControlTab>('ambient');
+
+  const luxBadge =
+    snapshot.luxValue !== null ? `${snapshot.luxValue}` : '--';
+
+  const scenarioBadge = scenarioProgress
+    ? `${scenarioProgress.current}/${scenarioProgress.total}`
+    : null;
 
   const tabs: {
     id: ControlTab;
     label: string;
+    badge?: string | null;
     icon: ReactNode;
   }[] = [
     {
       id: 'ambient',
-      label: 'Ambient Light',
-      icon: <FiSun size={15} />,
+      label: 'Ambient',
+      badge: luxBadge,
+      icon: <FiSun size={14} />,
     },
     {
       id: 'infrared',
-      label: 'IR Detection',
-      icon: <FiRadio size={15} />,
+      label: 'IR Vehicles',
+      badge: String(snapshot.vehicles.length),
+      icon: <FiRadio size={14} />,
     },
     {
       id: 'scenarios',
       label: 'Scenarios',
-      icon: <FiPlayCircle size={15} />,
+      badge: scenarioBadge,
+      icon: <FiPlayCircle size={14} />,
     },
   ];
 
   return (
-    <div className="space-y-4">
-      {/* CONTROL CENTER NAVIGATION */}
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      {/* UNIFIED SEGMENTED TAB BAR */}
       <div
-        className="grid grid-cols-3 gap-1 rounded-xl border p-1"
+        role="tablist"
+        aria-label="Control center tabs"
+        className="grid shrink-0 grid-cols-3 gap-1 rounded-lg border p-1"
         style={{
           backgroundColor: 'var(--color-surface-elevated)',
-          borderColor: 'var(--color-border-subtle)',
+          borderColor: 'var(--color-border)',
         }}
       >
         {tabs.map((tab) => {
@@ -97,9 +108,10 @@ function SensorControls({
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              aria-pressed={isActive}
-              className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 py-2.5 text-xs font-semibold transition-colors duration-150 sm:text-sm"
+              className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-xs font-semibold transition-all duration-150"
               style={{
                 backgroundColor: isActive
                   ? 'var(--color-primary)'
@@ -124,44 +136,58 @@ function SensorControls({
                 {tab.icon}
               </span>
               <span className="truncate">{tab.label}</span>
+              {tab.badge && (
+                <span
+                  className="hidden rounded-full px-1.5 py-px text-[10px] font-bold tabular-nums sm:inline-flex"
+                  style={{
+                    backgroundColor: isActive
+                      ? 'rgba(0, 0, 0, 0.16)'
+                      : 'var(--color-surface)',
+                    color: isActive
+                      ? 'var(--color-text-inverse)'
+                      : 'var(--color-text-muted)',
+                  }}
+                >
+                  {tab.badge}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
 
-      {/* AMBIENT LIGHT */}
-      {activeTab === 'ambient' && (
-        <AmbientLightControls
-          snapshot={snapshot}
-          setLux={setLux}
-          setWeatherPreset={setWeatherPreset}
-        />
-      )}
+      {/* TAB CONTENT */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        {activeTab === 'ambient' && (
+          <AmbientLightControls
+            snapshot={snapshot}
+            setLux={setLux}
+            setWeatherPreset={setWeatherPreset}
+          />
+        )}
 
-      {/* INFRARED DETECTION */}
-      {activeTab === 'infrared' && (
-        <InfraredVehicleControls
-          snapshot={snapshot}
-          spawnVehicle={spawnVehicle}
-          stepVehicle={stepVehicle}
-          stepAllVehicles={stepAllVehicles}
-          removeVehicle={removeVehicle}
-        />
-      )}
+        {activeTab === 'infrared' && (
+          <InfraredVehicleControls
+            snapshot={snapshot}
+            spawnVehicle={spawnVehicle}
+            stepVehicle={stepVehicle}
+            stepAllVehicles={stepAllVehicles}
+            removeVehicle={removeVehicle}
+          />
+        )}
 
-      {/* DEFENSE SCENARIOS */}
-      {activeTab === 'scenarios' && (
-        <DefenseScenarioControls
-          scenarios={defenseScenarios}
-          progress={scenarioProgress}
-          result={scenarioResult}
-          startScenario={startScenario}
-          nextScenarioStep={nextScenarioStep}
-          runRemainingScenarioSteps={runRemainingScenarioSteps}
-          resetScenario={resetScenario}
-        />
-      )}
-
+        {activeTab === 'scenarios' && (
+          <DefenseScenarioControls
+            scenarios={defenseScenarios}
+            progress={scenarioProgress}
+            result={scenarioResult}
+            startScenario={startScenario}
+            nextScenarioStep={nextScenarioStep}
+            runRemainingScenarioSteps={runRemainingScenarioSteps}
+            resetScenario={resetScenario}
+          />
+        )}
+      </div>
     </div>
   );
 }

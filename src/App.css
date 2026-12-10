@@ -1,4 +1,3 @@
-
 #root {
   min-height: 100vh;
 }
@@ -24,11 +23,29 @@ body {
 @keyframes simReveal {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+  }
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -38,4 +55,33 @@ body {
 
 .sim-reveal {
   animation: simReveal 0.35s ease-out both;
+}
+
+.modal-backdrop-enter {
+  animation: modalFadeIn 0.16s ease-out both;
+}
+
+.modal-content-enter {
+  animation: modalScaleIn 0.2s ease-out both;
+}
+
+.ambient-spotlight-layer {
+  background:
+    radial-gradient(
+      var(--bg-spotlight-size) circle at var(--spotlight-x, 50%) var(--spotlight-y, 28%),
+      var(--bg-spotlight-core) 0%,
+      var(--bg-spotlight-mid) 38%,
+      transparent 72%
+    ),
+    radial-gradient(
+      760px 420px at 50% -60px,
+      var(--bg-ambient-lamp) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      120% 90% at 50% 100%,
+      var(--bg-ambient-vignette) 0%,
+      transparent 65%
+    );
+  transition: opacity 300ms ease;
 }
