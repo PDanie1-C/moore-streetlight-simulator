@@ -87,6 +87,28 @@
   --road-pole: #8e8979;
   --road-lamp-housing: #302d24;
   --road-hud-bg: rgba(20, 19, 15, 0.84);
+
+  /* Landing Page (Gold, Yellow, Black & Dark) */
+  --landing-sky-top: #070706;
+  --landing-sky-mid: #12100a;
+  --landing-sky-bottom: #211a0c;
+  --landing-sky-cursor-core: rgba(248, 208, 72, 0.22);
+  --landing-sky-cursor-mid: rgba(248, 208, 72, 0.075);
+  --landing-sky-cursor-ring: rgba(248, 208, 72, 0.26);
+  --landing-star-color: #fde9a2;
+  --landing-cloud-color: rgba(255, 245, 201, 0.12);
+  --landing-horizon: #15120c;
+  --landing-road: #1c1914;
+  --landing-road-border: #4a3d1c;
+  --landing-road-stripe: rgba(248, 208, 72, 0.6);
+  --landing-pole: #665d48;
+  --landing-lamp-head: #2e291d;
+  --landing-car-body: #e5b928;
+  --landing-car-cabin: #f8d048;
+  --landing-car-window: #292316;
+  --landing-car-wheel: #0c0b08;
+  --landing-car-rim: #c4bba0;
+  --landing-footer-bg: rgba(14, 13, 9, 0.92);
 }
 
 
@@ -177,6 +199,28 @@
   --road-pole: #6e695c;
   --road-lamp-housing: #3e3a31;
   --road-hud-bg: rgba(255, 255, 255, 0.88);
+
+  /* Landing Page (Warm Ivory, Gold & Obsidian) */
+  --landing-sky-top: #f3e6be;
+  --landing-sky-mid: #faf3dc;
+  --landing-sky-bottom: #fdfbf2;
+  --landing-sky-cursor-core: rgba(248, 208, 72, 0.36);
+  --landing-sky-cursor-mid: rgba(213, 169, 32, 0.13);
+  --landing-sky-cursor-ring: rgba(181, 139, 25, 0.28);
+  --landing-star-color: #d5a920;
+  --landing-cloud-color: rgba(255, 252, 240, 0.82);
+  --landing-horizon: #e8e1cc;
+  --landing-road: #343028;
+  --landing-road-border: #8a784c;
+  --landing-road-stripe: rgba(248, 208, 72, 0.78);
+  --landing-pole: #6c634f;
+  --landing-lamp-head: #3b3528;
+  --landing-car-body: #242018;
+  --landing-car-cabin: #3c3629;
+  --landing-car-window: #f5e6b8;
+  --landing-car-wheel: #12100c;
+  --landing-car-rim: #d4cbaa;
+  --landing-footer-bg: rgba(240, 236, 222, 0.94);
 }
 
 

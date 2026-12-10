@@ -85,3 +85,27 @@ body {
     );
   transition: opacity 300ms ease;
 }
+
+.landing-sky-glow {
+  background:
+    radial-gradient(
+      420px circle at var(--sky-cursor-x, 50%) var(--sky-cursor-y, 30%),
+      var(--landing-sky-cursor-core) 0%,
+      var(--landing-sky-cursor-mid) 40%,
+      transparent 72%
+    );
+  transition: opacity 280ms ease;
+}
+
+.landing-sky-ring {
+  position: absolute;
+  left: var(--sky-cursor-x, 50%);
+  top: var(--sky-cursor-y, 30%);
+  width: 68px;
+  height: 68px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  border: 1px solid var(--landing-sky-cursor-ring);
+  box-shadow: 0 0 28px var(--landing-sky-cursor-core);
+  transition: opacity 260ms ease;
+}
