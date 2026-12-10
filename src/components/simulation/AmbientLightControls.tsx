@@ -95,7 +95,7 @@ function AmbientLightControls({
         <div>
           <p
             className="text-xs font-medium"
-            style={{ color: 'var(--color-primary)' }}
+            style={{ color: 'var(--color-primary-text)' }}
           >
             Current Lux Reading
           </p>
@@ -125,7 +125,7 @@ function AmbientLightControls({
           style={{
             backgroundColor: 'var(--color-surface)',
             borderColor: 'var(--color-primary-muted)',
-            color: 'var(--color-primary)',
+            color: 'var(--color-primary-text)',
           }}
         >
           {currentCategory}
@@ -227,7 +227,7 @@ function AmbientLightControls({
                 onClick={() => setWeatherPreset(preset.value)}
                 title={preset.description}
                 aria-pressed={isActive}
-                className="rounded-lg border p-2 text-center transition-colors hover:brightness-110"
+                className="rounded-lg border p-2 text-center transition-colors hover:bg-(--color-surface-hover)"
                 style={{
                   backgroundColor: isActive
                     ? 'var(--color-primary-subtle)'
@@ -235,16 +235,13 @@ function AmbientLightControls({
                   borderColor: isActive
                     ? 'var(--color-primary)'
                     : 'var(--color-border)',
-                  boxShadow: isActive
-                    ? '0 0 1rem var(--shadow-gold)'
-                    : 'none',
                 }}
               >
                 <p
                   className="text-xs font-semibold"
                   style={{
                     color: isActive
-                      ? 'var(--color-primary)'
+                      ? 'var(--color-primary-text)'
                       : 'var(--color-text)',
                   }}
                 >

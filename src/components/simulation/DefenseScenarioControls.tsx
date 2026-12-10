@@ -55,7 +55,6 @@ function DefenseScenarioControls({
     backgroundColor: 'var(--color-primary)',
     borderColor: 'var(--color-primary)',
     color: 'var(--color-text-inverse)',
-    boxShadow: '0 0 12px rgba(248, 208, 72, 0.25)',
   };
 
   return (
@@ -229,7 +228,6 @@ function DefenseScenarioControls({
                       : 0
                   }%`,
                   backgroundColor: 'var(--color-primary)',
-                  boxShadow: '0 0 8px rgba(248, 208, 72, 0.4)',
                 }}
               />
             </div>
