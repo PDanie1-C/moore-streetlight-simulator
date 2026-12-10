@@ -1,7 +1,7 @@
-
 import './App.css';
+import './theme.css';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import SystemOverview from './components/layout/SystemOverview';
 import DashboardHeader from './components/layout/DashboardHeader';
@@ -15,9 +15,32 @@ import TransitionLogs from './components/simulation/TransitionLogs';
 
 import { useStreetlightSimulation } from './hooks/useStreetlightSimulation';
 
+export type ThemeMode = 'dark' | 'light';
+
 function App() {
   type DashboardTab = 'machines' | 'logs';
   const [activeTab, setActiveTab] = useState<DashboardTab>('machines');
+
+  // Dark mode is the default in your CSS variables; light mode uses [data-theme="light"].
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    if (typeof document === 'undefined') return 'dark';
+    return document.documentElement.getAttribute('data-theme') === 'light'
+      ? 'light'
+      : 'dark';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'light') {
+      root.setAttribute('data-theme', 'light');
+    } else {
+      root.removeAttribute('data-theme');
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const {
     snapshot,
@@ -32,7 +55,6 @@ function App() {
     reset,
     setRoadConfig,
 
-    // Defense Scenario Runner
     defenseScenarios,
     scenarioProgress,
     scenarioResult,
@@ -42,11 +64,30 @@ function App() {
     resetScenario,
   } = useStreetlightSimulation();
 
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+  const activeTabStyle = {
+    borderBottomColor: 'var(--color-primary)',
+    color: 'var(--color-text)',
+  };
 
+  const inactiveTabStyle = {
+    borderBottomColor: 'transparent',
+    color: 'var(--color-text-muted)',
+  };
+
+  return (
+    <div
+      className="min-h-screen transition-colors duration-200"
+      style={{
+        backgroundColor: 'var(--color-bg)',
+        color: 'var(--color-text)',
+      }}
+    >
       {/* Header */}
-      <DashboardHeader onReset={reset} />
+      <DashboardHeader
+        onReset={reset}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
 
       {/* Dashboard Content */}
       <div className="mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6">
@@ -58,7 +99,9 @@ function App() {
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
 
           {/* Left Column: Road Simulation */}
-          <div className="min-w-0 lg:sticky lg:top-4">
+          <div className="min-w-0 border-transparent rounded-xl lg:sticky lg:top-4" 
+            style={{ boxShadow: '0 0 1rem var(--shadow-gold)' }}
+          >
             <DashboardPanel
               id="road"
               title="Road Simulation"
@@ -84,19 +127,15 @@ function App() {
             >
               <SensorControls
                 snapshot={snapshot}
-
                 setLux={setLux}
                 setWeatherPreset={setWeatherPreset}
-
                 spawnVehicle={spawnVehicle}
                 stepVehicle={stepVehicle}
                 stepAllVehicles={stepAllVehicles}
                 removeVehicle={removeVehicle}
-
                 defenseScenarios={defenseScenarios}
                 scenarioProgress={scenarioProgress}
                 scenarioResult={scenarioResult}
-
                 startScenario={startScenario}
                 nextScenarioStep={nextScenarioStep}
                 runRemainingScenarioSteps={runRemainingScenarioSteps}
@@ -104,23 +143,27 @@ function App() {
               />
             </DashboardPanel>
           </div>
-
         </div>
 
         {/* Additional Information Tabs */}
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-
+        <section
+          className="overflow-hidden rounded-xl border shadow-sm"
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            borderColor: 'var(--color-border)',
+            boxShadow: 'var(--shadow-sm)',
+          }}
+        >
           {/* Tab Navigation */}
-          <div className="flex overflow-x-auto border-b border-slate-200 px-3 sm:px-5">
-
+          <div
+            className="flex overflow-x-auto border-b px-3 sm:px-5"
+            style={{ borderColor: 'var(--color-border)' }}
+          >
             <button
               type="button"
               onClick={() => setActiveTab('machines')}
-              className={`shrink-0 border-b-2 px-4 py-4 text-sm font-semibold transition ${
-                activeTab === 'machines'
-                  ? 'border-amber-500 text-slate-900'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
+              className="shrink-0 border-b-2 px-4 py-4 text-sm font-semibold transition-colors"
+              style={activeTab === 'machines' ? activeTabStyle : inactiveTabStyle}
             >
               FSM Diagrams
             </button>
@@ -128,15 +171,11 @@ function App() {
             <button
               type="button"
               onClick={() => setActiveTab('logs')}
-              className={`shrink-0 border-b-2 px-4 py-4 text-sm font-semibold transition ${
-                activeTab === 'logs'
-                  ? 'border-amber-500 text-slate-900'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
+              className="shrink-0 border-b-2 px-4 py-4 text-sm font-semibold transition-colors"
+              style={activeTab === 'logs' ? activeTabStyle : inactiveTabStyle}
             >
               Transition Logs
             </button>
-
           </div>
 
           {/* Tab Content */}
@@ -145,10 +184,17 @@ function App() {
             {/* FSM Diagrams */}
             <section hidden={activeTab !== 'machines'}>
               <div className="mb-5">
-                <h3 className="text-base font-bold text-slate-900">
+                <h3
+                  className="text-base font-bold"
+                  style={{ color: 'var(--color-text)' }}
+                >
                   Finite State Machines
                 </h3>
-                <p className="mt-1 text-sm text-slate-500">
+
+                <p
+                  className="mt-1 text-sm"
+                  style={{ color: 'var(--color-text-secondary)' }}
+                >
                   Monitor the states and transitions of the three coordinated machines.
                 </p>
               </div>
@@ -162,25 +208,36 @@ function App() {
             {/* Transition Logs */}
             <section hidden={activeTab !== 'logs'}>
               <div className="mb-5">
-                <h3 className="text-base font-bold text-slate-900">
+                <h3
+                  className="text-base font-bold"
+                  style={{ color: 'var(--color-text)' }}
+                >
                   Transition Logs
                 </h3>
-                <p className="mt-1 text-sm text-slate-500">
+
+                <p
+                  className="mt-1 text-sm"
+                  style={{ color: 'var(--color-text-secondary)' }}
+                >
                   A chronological record of machine transitions and simulation events.
                 </p>
               </div>
 
               <TransitionLogs logs={snapshot.logs} />
             </section>
-
           </div>
         </section>
 
         {/* Footer */}
-        <footer className="border-t border-slate-200 pt-5 text-center text-xs text-slate-400">
-          Moore Light · Adaptive Streetlight Control Simulator
+        <footer
+          className="border-t pt-5 text-center text-xs"
+          style={{
+            borderColor: 'var(--color-border)',
+            color: 'var(--color-text-muted)',
+          }}
+        >
+          Let there be Moore Light &middot; All rights reserved 2026
         </footer>
-
       </div>
     </div>
   );

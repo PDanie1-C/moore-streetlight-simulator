@@ -1,116 +1,284 @@
+import { useEffect, useMemo, useState } from 'react';
 
-import { useMemo } from 'react';
 import {
   Background,
   BackgroundVariant,
+  BaseEdge,
   Controls,
+  EdgeLabelRenderer,
+  getSmoothStepPath,
   Handle,
   MarkerType,
   Position,
   ReactFlow,
   type Edge,
+  type EdgeProps,
   type Node,
   type NodeProps,
 } from '@xyflow/react';
 
 import {
-  formatOutput,
   type AnyOutput,
   type MachineGraph,
 } from '../../backend/types';
 
+import MachineOutputDisplay from './MachineOutputDisplay';
+
 interface MachineStateData extends Record<string, unknown> {
   label: string;
-  output: string;
+  output: AnyOutput;
   isInitial: boolean;
   isActive: boolean;
 }
 
+interface MachineEdgeData extends Record<string, unknown> {
+  label: string;
+  active: boolean;
+  offsetX: number;
+  offsetY: number;
+}
+
 type MachineFlowNode = Node<MachineStateData, 'machineState'>;
+type MachineFlowEdge = Edge<MachineEdgeData, 'machineTransition'>;
+
+function useIsLightTheme(): boolean {
+  const [isLight, setIsLight] = useState<boolean>(() => {
+    if (typeof document === 'undefined') return false;
+    return document.documentElement.getAttribute('data-theme') === 'light';
+  });
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const syncTheme = () => {
+      setIsLight(root.getAttribute('data-theme') === 'light');
+    };
+
+    syncTheme();
+
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  return isLight;
+}
 
 function MachineStateNode({ data }: NodeProps<MachineFlowNode>) {
   const nodeStyle = data.isActive
-    ? 'border-amber-400 bg-amber-50 shadow-lg shadow-amber-100'
-    : 'border-slate-300 bg-white';
+    ? {
+        backgroundColor: 'var(--color-primary)',
+        borderColor: 'var(--color-primary)',
+        color: 'var(--color-text-inverse)',
+        boxShadow:
+          '0 0 12px rgba(248, 208, 72, 0.55), 0 0 35px rgba(248, 208, 72, 0.25)',
+      }
+    : {
+        backgroundColor: 'var(--color-surface-elevated)',
+        borderColor: 'var(--color-border)',
+        color: 'var(--color-text)',
+        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.25)',
+      };
 
   return (
     <div
-      className={`relative min-w-[170px] rounded-full border-[3px] px-5 py-4 text-center transition-all duration-300 ${nodeStyle}`}
+      className="relative min-w-[170px] rounded-full border-[3px] px-5 py-4 text-center transition-all duration-300"
+      style={nodeStyle}
     >
-      {/* Connection handles */}
+      {/* CONNECTION HANDLES */}
       <Handle
         id="target-top"
         type="target"
         position={Position.Top}
-        className="!h-2 !w-2 !border-0 !bg-slate-400 !opacity-0"
+        className="!h-2 !w-2 !border-0 !opacity-0"
       />
+
       <Handle
         id="source-top"
         type="source"
         position={Position.Top}
-        className="!h-2 !w-2 !border-0 !bg-slate-400 !opacity-0"
+        className="!h-2 !w-2 !border-0 !opacity-0"
       />
+
       <Handle
         id="target-right"
         type="target"
         position={Position.Right}
-        className="!h-2 !w-2 !border-0 !bg-slate-400 !opacity-0"
+        className="!h-2 !w-2 !border-0 !opacity-0"
       />
+
       <Handle
         id="source-right"
         type="source"
         position={Position.Right}
-        className="!h-2 !w-2 !border-0 !bg-slate-400 !opacity-0"
+        className="!h-2 !w-2 !border-0 !opacity-0"
       />
+
       <Handle
         id="target-bottom"
         type="target"
         position={Position.Bottom}
-        className="!h-2 !w-2 !border-0 !bg-slate-400 !opacity-0"
+        className="!h-2 !w-2 !border-0 !opacity-0"
       />
+
       <Handle
         id="source-bottom"
         type="source"
         position={Position.Bottom}
-        className="!h-2 !w-2 !border-0 !bg-slate-400 !opacity-0"
+        className="!h-2 !w-2 !border-0 !opacity-0"
       />
+
       <Handle
         id="target-left"
         type="target"
         position={Position.Left}
-        className="!h-2 !w-2 !border-0 !bg-slate-400 !opacity-0"
+        className="!h-2 !w-2 !border-0 !opacity-0"
       />
+
       <Handle
         id="source-left"
         type="source"
         position={Position.Left}
-        className="!h-2 !w-2 !border-0 !bg-slate-400 !opacity-0"
+        className="!h-2 !w-2 !border-0 !opacity-0"
       />
 
+      {/* INITIAL STATE */}
       {data.isInitial && (
-        <span className="mb-1 block text-[9px] font-bold tracking-widest text-blue-600">
+        <span
+          className="mb-1 block text-[9px] font-bold tracking-widest"
+          style={{
+            color: data.isActive
+              ? 'var(--color-text-inverse)'
+              : 'var(--color-primary)',
+          }}
+        >
           INITIAL STATE
         </span>
       )}
 
-      <p className="text-sm font-bold text-slate-800">
+      {/* STATE NAME */}
+      <p
+        className="text-sm font-bold"
+        style={{
+          color: data.isActive
+            ? 'var(--color-text-inverse)'
+            : 'var(--color-text)',
+        }}
+      >
         {data.label}
       </p>
 
-      <div className="mt-2 border-t border-slate-200 pt-2">
-        <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+      {/* MOORE OUTPUT */}
+      <div
+        className="mt-2 border-t pt-2"
+        style={{
+          borderColor: data.isActive
+            ? 'rgba(0, 0, 0, 0.2)'
+            : 'var(--color-border)',
+        }}
+      >
+        <p
+          className="text-[9px] font-semibold uppercase tracking-wider"
+          style={{
+            color: data.isActive
+              ? 'rgba(0, 0, 0, 0.55)'
+              : 'var(--color-text-muted)',
+          }}
+        >
           Moore Output
         </p>
-        <p className="mt-0.5 text-xs font-bold text-emerald-700">
-          {data.output}
+
+        <p
+          className="mt-0.5 text-xs font-bold"
+          style={{
+            color: data.isActive
+              ? 'var(--color-text-inverse)'
+              : 'var(--color-primary)',
+          }}
+        >
+          <MachineOutputDisplay
+            output={data.output}
+            compact
+          />
         </p>
       </div>
     </div>
   );
 }
 
+function MachineTransitionEdge({
+  id,
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  style,
+  markerEnd,
+  data,
+}: EdgeProps<MachineFlowEdge>) {
+  const [edgePath, labelX, labelY] = getSmoothStepPath({
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition,
+    borderRadius: 12,
+  });
+
+  const active = Boolean(data?.active);
+  const offsetX = data?.offsetX ?? 0;
+  const offsetY = data?.offsetY ?? 0;
+
+  return (
+    <>
+      <BaseEdge
+        id={id}
+        path={edgePath}
+        style={style}
+        markerEnd={markerEnd}
+      />
+
+      {data?.label && (
+        <EdgeLabelRenderer>
+          <div
+            style={{
+              position: 'absolute',
+              transform: `translate(-50%, -50%) translate(${labelX + offsetX}px, ${labelY + offsetY}px)`,
+              backgroundColor: active
+                ? 'var(--color-primary)'
+                : 'var(--color-surface-elevated)',
+              color: active
+                ? 'var(--color-text-inverse)'
+                : 'var(--color-text-secondary)',
+              borderColor: active
+                ? 'var(--color-primary)'
+                : 'var(--color-border)',
+              fontWeight: active ? 700 : 500,
+              zIndex: active ? 20 : 10,
+            }}
+            className="pointer-events-none max-w-[220px] rounded border px-1.5 py-0.5 text-center text-[10px] leading-tight shadow-xs"
+          >
+            {data.label}
+          </div>
+        </EdgeLabelRenderer>
+      )}
+    </>
+  );
+}
+
 const nodeTypes = {
   machineState: MachineStateNode,
+};
+
+const edgeTypes = {
+  machineTransition: MachineTransitionEdge,
 };
 
 interface MachineDiagramProps<
@@ -126,10 +294,15 @@ function MachineDiagram<
   I extends string,
   O extends AnyOutput,
 >({ graph }: MachineDiagramProps<S, I, O>) {
+  const isLight = useIsLightTheme();
+  const dotColor = isLight ? '#D4CBAA' : '#403818';
+
   const { nodes, edges } = useMemo(() => {
     const count = graph.nodes.length;
+
     const centerX = 350;
     const centerY = 220;
+
     const radiusX = count === 2 ? 210 : count === 3 ? 230 : 270;
     const radiusY = count === 2 ? 0 : count === 3 ? 150 : 175;
 
@@ -147,6 +320,7 @@ function MachineDiagram<
         y = centerY;
       } else {
         const angle = -Math.PI / 2 + (2 * Math.PI * index) / count;
+
         x = centerX + radiusX * Math.cos(angle) - 85;
         y = centerY + radiusY * Math.sin(angle) - 45;
       }
@@ -160,7 +334,7 @@ function MachineDiagram<
       position: positions.get(node.id)!,
       data: {
         label: node.label,
-        output: formatOutput(node.output),
+        output: node.output,
         isInitial: node.isInitial,
         isActive: node.isActive,
       },
@@ -168,7 +342,17 @@ function MachineDiagram<
       selectable: false,
     }));
 
-    const flowEdges: Edge[] = graph.edges.map((edge) => {
+    // Track edges sharing the same undirected node pair so opposing/parallel
+    // transitions get distinct vertical/horizontal offsets instead of stacking.
+    const pairCounts = new Map<string, number>();
+    const pairSeen = new Map<string, number>();
+
+    graph.edges.forEach((edge) => {
+      const pairKey = [edge.from, edge.to].sort().join('::');
+      pairCounts.set(pairKey, (pairCounts.get(pairKey) ?? 0) + 1);
+    });
+
+    const flowEdges: MachineFlowEdge[] = graph.edges.map((edge, index) => {
       const source = positions.get(edge.from)!;
       const target = positions.get(edge.to)!;
 
@@ -192,93 +376,185 @@ function MachineDiagram<
       }
 
       const active = edge.isActive;
+      const edgeColor = active
+        ? 'var(--color-primary)'
+        : 'var(--color-text-muted)';
+
+      const pairKey = [edge.from, edge.to].sort().join('::');
+      const totalInPair = pairCounts.get(pairKey) ?? 1;
+      const seenIndex = pairSeen.get(pairKey) ?? 0;
+      pairSeen.set(pairKey, seenIndex + 1);
+
+      // Spread multiple edges between the same pair of states, and gently nudge
+      // center-crossing edges outward so labels don't pile up in the middle.
+      const pairSpread = totalInPair > 1
+        ? (seenIndex - (totalInPair - 1) / 2) * 26
+        : 0;
+
+      const midX = (source.x + target.x) / 2;
+      const midY = (source.y + target.y) / 2;
+      const nearCenter =
+        edge.from !== edge.to &&
+        Math.hypot(midX - (centerX - 85), midY - (centerY - 45)) < 120;
+
+      const centerNudgeY = nearCenter
+        ? ((index % 3) - 1) * 28
+        : 0;
+      const centerNudgeX = nearCenter
+        ? (((index >> 1) % 3) - 1) * 24
+        : 0;
 
       return {
         id: edge.id,
+        type: 'machineTransition',
         source: edge.from,
         target: edge.to,
         sourceHandle: sourceSide,
         targetHandle: targetSide,
-        type: 'smoothstep',
-        label: edge.label,
         animated: active,
         style: {
-          stroke: active ? '#f59e0b' : '#94a3b8',
+          stroke: edgeColor,
           strokeWidth: active ? 3 : 1.8,
         },
-        labelStyle: {
-          fill: active ? '#92400e' : '#475569',
-          fontSize: 10,
-          fontWeight: active ? 700 : 500,
-        },
-        labelBgStyle: {
-          fill: active ? '#fef3c7' : '#ffffff',
-          fillOpacity: 0.95,
-        },
-        labelBgPadding: [5, 3] as [number, number],
-        labelBgBorderRadius: 4,
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: active ? '#f59e0b' : '#94a3b8',
+          color: edgeColor,
+        },
+        data: {
+          label: edge.label,
+          active,
+          offsetX: centerNudgeX,
+          offsetY: pairSpread + centerNudgeY,
         },
       };
     });
 
-    return { nodes: flowNodes, edges: flowEdges };
+    return {
+      nodes: flowNodes,
+      edges: flowEdges,
+    };
   }, [graph]);
 
   return (
     <div className="space-y-4">
+
       {/* MACHINE STATUS */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm text-slate-500">Current State</p>
-          <p className="mt-1 text-lg font-bold text-slate-900">
+          <p
+            className="text-sm"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
+            Current State
+          </p>
+
+          <p
+            className="mt-1 text-lg font-bold"
+            style={{ color: 'var(--color-text)' }}
+          >
             {graph.activeState}
           </p>
         </div>
 
-        <div className="rounded-lg bg-emerald-50 px-4 py-2">
-          <p className="text-xs text-emerald-600">Current Output</p>
-          <p className="mt-1 text-sm font-bold text-emerald-700">
-            {formatOutput(graph.activeOutput)}
+        <div
+          className="rounded-lg border px-4 py-2"
+          style={{
+            backgroundColor: 'var(--color-primary-subtle)',
+            borderColor: 'var(--color-primary-muted)',
+          }}
+        >
+          <p
+            className="text-xs"
+            style={{ color: 'var(--color-primary)' }}
+          >
+            Current Output
+          </p>
+
+          <p
+            className="mt-1 text-sm font-bold"
+            style={{ color: 'var(--color-text)' }}
+          >
+            <MachineOutputDisplay output={graph.activeOutput} />
           </p>
         </div>
       </div>
 
       {/* FSM DIAGRAM */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3">
+      <div
+        className="overflow-hidden rounded-xl border transition-colors duration-200"
+        style={{
+          backgroundColor: 'var(--color-surface-inset)',
+          borderColor: 'var(--color-border)',
+        }}
+      >
+        {/* DIAGRAM HEADER */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"
+          style={{
+            backgroundColor: 'var(--color-surface-elevated)',
+            borderColor: 'var(--color-border)',
+          }}
+        >
           <div>
-            <p className="text-sm font-bold text-slate-700">
+            <p
+              className="text-sm font-bold"
+              style={{ color: 'var(--color-text)' }}
+            >
               State Transition Diagram
             </p>
-            <p className="text-xs text-slate-400">
+
+            <p
+              className="text-xs"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
               Moore Machine · {graph.nodes.length} states · {graph.edges.length} transitions
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3 text-[10px] font-medium text-slate-500">
+          {/* LEGEND */}
+          <div
+            className="flex flex-wrap gap-3 text-[10px] font-medium"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full border-2 border-slate-400" />
+              <span
+                className="h-2.5 w-2.5 rounded-full border-2"
+                style={{ borderColor: 'var(--color-text-muted)' }}
+              />
               Inactive
             </span>
+
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full border-2 border-amber-400 bg-amber-100" />
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{
+                  backgroundColor: 'var(--color-primary)',
+                  boxShadow: '0 0 6px var(--color-primary-muted)',
+                }}
+              />
               Active
             </span>
+
             <span className="flex items-center gap-1.5">
-              <span className="h-0.5 w-4 bg-slate-400" />
+              <span
+                className="h-0.5 w-4"
+                style={{ backgroundColor: 'var(--color-text-muted)' }}
+              />
               Transition
             </span>
           </div>
         </div>
 
-        <div className="h-[440px] w-full">
+        {/* REACT FLOW */}
+        <div
+          className="h-[440px] w-full transition-colors duration-200"
+          style={{ backgroundColor: 'var(--color-surface-inset)' }}
+        >
           <ReactFlow
             nodes={nodes}
             edges={edges}
             nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
             fitView
             fitViewOptions={{ padding: 0.2 }}
             minZoom={0.25}
@@ -293,11 +569,12 @@ function MachineDiagram<
               variant={BackgroundVariant.Dots}
               gap={18}
               size={1}
-              color="#cbd5e1"
+              color={dotColor}
             />
+
             <Controls
               showInteractive={false}
-              className="!overflow-hidden !rounded-lg !border-slate-200 !bg-white !shadow-sm"
+              className="!overflow-hidden !rounded-lg !border [&>button]:!border-b [&>button]:!border-[var(--color-border)] [&>button]:!bg-[var(--color-surface-elevated)] [&>button]:!text-[var(--color-text)] [&>button:hover]:!bg-[var(--color-surface-hover)]"
             />
           </ReactFlow>
         </div>
@@ -305,14 +582,30 @@ function MachineDiagram<
 
       {/* MOST RECENT TRANSITION */}
       {graph.lastTransition && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">
+        <div
+          className="rounded-lg border p-3"
+          style={{
+            backgroundColor: 'var(--color-primary-subtle)',
+            borderColor: 'var(--color-primary-muted)',
+          }}
+        >
+          <p
+            className="text-xs font-semibold uppercase tracking-wide"
+            style={{ color: 'var(--color-primary)' }}
+          >
             Most Recent Transition
           </p>
-          <p className="mt-1 text-sm text-amber-900">
+
+          <p
+            className="mt-1 text-sm"
+            style={{ color: 'var(--color-text)' }}
+          >
             {graph.lastTransition.from}
             {' — '}
-            <span className="font-semibold">
+            <span
+              className="font-bold"
+              style={{ color: 'var(--color-primary)' }}
+            >
               {graph.lastTransition.input}
             </span>
             {' → '}

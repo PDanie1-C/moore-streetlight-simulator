@@ -1,0 +1,124 @@
+
+/* =========================================
+   LET THERE BE MOORE LIGHT
+   GLOBAL THEME VARIABLES
+   Dark mode is the default
+========================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* Backgrounds */
+  --color-bg: #101010;
+  --color-surface: rgba(28, 26, 22);
+  --color-surface-elevated: rgba(37, 33, 25); 
+  --color-surface-panel: rgba(29, 22, 7);
+  --color-surface-hover: #282820;
+  --color-surface-inset: #080808;
+
+  /* Borders */
+  --color-border: #403818;
+  --color-border-subtle: #302818;
+  --color-border-strong: #66521C;
+
+  /* Typography */
+  --color-text: #F5F0DC;
+  --color-text-secondary: #B8B19A;
+  --color-text-muted: #827C69;
+  --color-text-inverse: #181810;
+
+  /* Primary accent */
+  --color-primary: #F8D048;
+  --color-primary-hover: #FFE078;
+  --color-primary-active: #E5B928;
+  --color-primary-subtle: rgba(67, 53, 19);
+  --color-primary-muted: #66521C;
+
+  /* Status colors */
+  --color-success: #A8C78A;
+  --color-warning: #F8D048;
+  --color-danger: #D97868;
+  --color-info: #8BAFC8;
+
+  /* Interactive */
+  --color-focus: #F8D048;
+  --color-selection: rgba(248, 208, 72, 0.25);
+
+  /* Shadows */
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  --shadow-gold: rgba(255, 213, 74, 0.5);
+}
+
+
+/* =========================================
+   LIGHT THEME
+========================================= */
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Backgrounds */
+  --color-bg: #F8F8F0;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #F0F0E8;
+  --color-surface-panel: rgba(252, 250, 246);
+  --color-surface-hover: #E8E4D8;
+  --color-surface-inset: #F0F0E8;
+
+  /* Borders */
+  --color-border: #E0DED0;
+  --color-border-subtle: #ECEAE0;
+  --color-border-strong: #D4CBAA;
+
+  /* Typography */
+  --color-text: #242018;
+  --color-text-secondary: #777263;
+  --color-text-muted: #999486;
+  --color-text-inverse: #FFFFFF;
+
+  /* Primary accent */
+  --color-primary: #F8D048;
+  --color-primary-hover: #EAC13A;
+  --color-primary-active: #D5A920;
+  --color-primary-subtle: #FFF5C9;
+  --color-primary-muted: #E9D58B;
+
+  /* Status colors */
+  --color-success: #547A3C;
+  --color-warning: #A77A12;
+  --color-danger: #B94F43;
+  --color-info: #477B9C;
+
+  /* Interactive */
+  --color-focus: #B58B19;
+  --color-selection: rgba(248, 208, 72, 0.30);
+
+  /* Shadows */
+  --shadow-sm: 0 2px 6px rgba(50, 40, 10, 0.05);
+  --shadow-md: 0 6px 18px rgba(50, 40, 10, 0.08);
+  --shadow-lg: 0 12px 32px rgba(50, 40, 10, 0.12);
+}
+
+
+/* =========================================
+   GLOBAL BASE STYLES
+========================================= */
+
+html {
+  background: var(--color-bg);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+::selection {
+  background: var(--color-selection);
+}
