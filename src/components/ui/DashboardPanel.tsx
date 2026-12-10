@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 interface DashboardPanelProps {
   title: string;
   description?: string;
+  icon?: ReactNode;
+  headerAction?: ReactNode;
   children: ReactNode;
   className?: string;
   id?: string;
@@ -14,6 +16,8 @@ interface DashboardPanelProps {
 function DashboardPanel({
   title,
   description,
+  icon,
+  headerAction,
   children,
   className = '',
   id,
@@ -46,12 +50,23 @@ function DashboardPanel({
       >
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 [&::-webkit-details-marker]:hidden">
           <div>
-            <h3
-              className="text-base font-bold"
-              style={headingStyle}
-            >
-              {title}
-            </h3>
+            <div className="flex items-center gap-2">
+              {icon && (
+                <span
+                  aria-hidden="true"
+                  className="inline-flex shrink-0"
+                  style={{ color: 'var(--color-text-muted)' }}
+                >
+                  {icon}
+                </span>
+              )}
+              <h3
+                className="text-base font-bold"
+                style={headingStyle}
+              >
+                {title}
+              </h3>
+            </div>
 
             {description && (
               <p
@@ -103,21 +118,38 @@ function DashboardPanel({
       className={`${panelClassName} p-5`}
       style={panelStyle}
     >
-      <div className="mb-5">
-        <h3
-          className="text-base font-bold"
-          style={headingStyle}
-        >
-          {title}
-        </h3>
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            {icon && (
+              <span
+                aria-hidden="true"
+                className="inline-flex shrink-0"
+                style={{ color: 'var(--color-text-muted)' }}
+              >
+                {icon}
+              </span>
+            )}
+            <h3
+              className="text-base font-bold"
+              style={headingStyle}
+            >
+              {title}
+            </h3>
+          </div>
 
-        {description && (
-          <p
-            className="mt-1 text-sm"
-            style={descriptionStyle}
-          >
-            {description}
-          </p>
+          {description && (
+            <p
+              className="mt-1 text-sm"
+              style={descriptionStyle}
+            >
+              {description}
+            </p>
+          )}
+        </div>
+
+        {headerAction && (
+          <div className="shrink-0">{headerAction}</div>
         )}
       </div>
 

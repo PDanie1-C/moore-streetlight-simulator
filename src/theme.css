@@ -29,6 +29,7 @@
 
   /* Primary accent */
   --color-primary: #F8D048;
+  --color-primary-text: #F8D048;
   --color-primary-hover: #FFE078;
   --color-primary-active: #E5B928;
   --color-primary-subtle: rgba(67, 53, 19);
@@ -75,12 +76,13 @@
 
   /* Typography */
   --color-text: #242018;
-  --color-text-secondary: #777263;
-  --color-text-muted: #999486;
-  --color-text-inverse: #FFFFFF;
+  --color-text-secondary: #686354;
+  --color-text-muted: #8C8778;
+  --color-text-inverse: #1C1912;
 
   /* Primary accent */
   --color-primary: #F8D048;
+  --color-primary-text: #9A7209;
   --color-primary-hover: #EAC13A;
   --color-primary-active: #D5A920;
   --color-primary-subtle: #FFF5C9;

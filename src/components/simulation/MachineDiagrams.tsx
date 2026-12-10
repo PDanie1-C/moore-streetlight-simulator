@@ -100,7 +100,6 @@ function MachineDiagrams({
     backgroundColor: 'var(--color-primary)',
     borderColor: 'var(--color-primary)',
     color: 'var(--color-text-inverse)',
-    boxShadow: '0 0 1rem var(--shadow-gold)',
   };
 
   const sectionLabelStyle = {
@@ -232,10 +231,11 @@ function MachineDiagrams({
               </div>
 
               <span
-                className="rounded-full px-3 py-1 text-xs font-semibold"
+                className="rounded-full border px-3 py-1 text-xs font-semibold"
                 style={{
                   backgroundColor: 'var(--color-primary-subtle)',
-                  color: 'var(--color-primary)',
+                  borderColor: 'var(--color-primary-muted)',
+                  color: 'var(--color-primary-text)',
                 }}
               >
                 Lux Sensor
@@ -265,10 +265,11 @@ function MachineDiagrams({
               </div>
 
               <span
-                className="rounded-full px-3 py-1 text-xs font-semibold"
+                className="rounded-full border px-3 py-1 text-xs font-semibold"
                 style={{
                   backgroundColor: 'var(--color-primary-subtle)',
-                  color: 'var(--color-primary)',
+                  borderColor: 'var(--color-primary-muted)',
+                  color: 'var(--color-primary-text)',
                 }}
               >
                 {irGraphs.length} Sensor Machines
@@ -337,9 +338,6 @@ function MachineDiagrams({
                             color: isSelected
                               ? 'var(--color-text-inverse)'
                               : 'var(--color-text)',
-                            boxShadow: isSelected
-                              ? '0 0 10px rgba(248, 208, 72, 0.25)'
-                              : 'none',
                           }}
                         >
                           <span
@@ -380,15 +378,19 @@ function MachineDiagrams({
                       </div>
 
                       <span
-                        className="rounded-full px-3 py-1 text-xs font-semibold"
+                        className="rounded-full border px-3 py-1 text-xs font-semibold"
                         style={{
                           backgroundColor:
                             activeZone[1].activeState === 'Zone Occupied'
                               ? 'var(--color-primary-subtle)'
                               : 'var(--color-surface-elevated)',
+                          borderColor:
+                            activeZone[1].activeState === 'Zone Occupied'
+                              ? 'var(--color-primary-muted)'
+                              : 'var(--color-border)',
                           color:
                             activeZone[1].activeState === 'Zone Occupied'
-                              ? 'var(--color-primary)'
+                              ? 'var(--color-primary-text)'
                               : 'var(--color-text-secondary)',
                         }}
                       >
@@ -425,10 +427,11 @@ function MachineDiagrams({
               </div>
 
               <span
-                className="rounded-full px-3 py-1 text-xs font-semibold"
+                className="rounded-full border px-3 py-1 text-xs font-semibold"
                 style={{
                   backgroundColor: 'var(--color-primary-subtle)',
-                  color: 'var(--color-primary)',
+                  borderColor: 'var(--color-primary-muted)',
+                  color: 'var(--color-primary-text)',
                 }}
               >
                 {mainGraphs.length} Controllers
@@ -491,9 +494,6 @@ function MachineDiagrams({
                             color: isSelected
                               ? 'var(--color-text-inverse)'
                               : 'var(--color-text)',
-                            boxShadow: isSelected
-                              ? '0 0 10px rgba(248, 208, 72, 0.25)'
-                              : 'none',
                           }}
                         >
                           <span
@@ -535,10 +535,11 @@ function MachineDiagrams({
                       </div>
 
                       <span
-                        className="rounded-full px-3 py-1 text-xs font-semibold"
+                        className="rounded-full border px-3 py-1 text-xs font-semibold"
                         style={{
                           backgroundColor: 'var(--color-primary-subtle)',
-                          color: 'var(--color-primary)',
+                          borderColor: 'var(--color-primary-muted)',
+                          color: 'var(--color-primary-text)',
                         }}
                       >
                         {activeMainZone[1].activeState}

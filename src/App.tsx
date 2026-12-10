@@ -2,6 +2,13 @@ import './App.css';
 import './theme.css';
 
 import { useEffect, useState } from 'react';
+import {
+  FiFileText,
+  FiGitBranch,
+  FiMap,
+  FiRotateCcw,
+  FiSliders,
+} from 'react-icons/fi';
 
 import SystemOverview from './components/layout/SystemOverview';
 import DashboardHeader from './components/layout/DashboardHeader';
@@ -109,7 +116,6 @@ function App() {
     >
       {/* Header */}
       <DashboardHeader
-        onReset={reset}
         onReturnHome={() => setShowLanding(true)}
         theme={theme}
         onToggleTheme={toggleTheme}
@@ -125,14 +131,12 @@ function App() {
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
 
           {/* Left Column: Road Simulation */}
-          <div
-            className="min-w-0 border-transparent rounded-xl lg:sticky lg:top-4"
-            style={{ boxShadow: '0 0 1rem var(--shadow-gold)' }}
-          >
+          <div className="min-w-0 lg:sticky lg:top-4">
             <DashboardPanel
               id="road"
               title="Road Simulation"
               description="Visual representation of road zones, vehicles, and streetlight conditions."
+              icon={<FiMap size={16} />}
             >
               <div className="space-y-5">
                 <RoadVisualization snapshot={snapshot} />
@@ -151,6 +155,27 @@ function App() {
               id="control-center"
               title="Control Center"
               description="Manage ambient lighting, vehicle detection, and defense scenarios."
+              icon={<FiSliders size={16} />}
+              headerAction={
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover)"
+                  style={{
+                    backgroundColor: 'var(--color-surface-elevated)',
+                    borderColor: 'var(--color-border-strong)',
+                    color: 'var(--color-text)',
+                  }}
+                >
+                  <FiRotateCcw
+                    size={13}
+                    aria-hidden="true"
+                    className="shrink-0"
+                    style={{ color: 'var(--color-text-secondary)' }}
+                  />
+                  <span>Reset Simulation</span>
+                </button>
+              }
             >
               <SensorControls
                 snapshot={snapshot}
@@ -174,7 +199,7 @@ function App() {
 
         {/* Additional Information Tabs */}
         <section
-          className="overflow-hidden rounded-xl border shadow-sm"
+          className="overflow-hidden rounded-xl border"
           style={{
             backgroundColor: 'var(--color-surface)',
             borderColor: 'var(--color-border)',
@@ -189,19 +214,41 @@ function App() {
             <button
               type="button"
               onClick={() => setActiveTab('machines')}
-              className="shrink-0 border-b-2 px-4 py-4 text-sm font-semibold transition-colors"
+              className="inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3.5 text-sm font-semibold transition-colors"
               style={activeTab === 'machines' ? activeTabStyle : inactiveTabStyle}
             >
-              FSM Diagrams
+              <FiGitBranch
+                size={15}
+                aria-hidden="true"
+                className="shrink-0"
+                style={{
+                  color:
+                    activeTab === 'machines'
+                      ? 'var(--color-primary-text)'
+                      : 'var(--color-text-muted)',
+                }}
+              />
+              <span>FSM Diagrams</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('logs')}
-              className="shrink-0 border-b-2 px-4 py-4 text-sm font-semibold transition-colors"
+              className="inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3.5 text-sm font-semibold transition-colors"
               style={activeTab === 'logs' ? activeTabStyle : inactiveTabStyle}
             >
-              Transition Logs
+              <FiFileText
+                size={15}
+                aria-hidden="true"
+                className="shrink-0"
+                style={{
+                  color:
+                    activeTab === 'logs'
+                      ? 'var(--color-primary-text)'
+                      : 'var(--color-text-muted)',
+                }}
+              />
+              <span>Transition Logs</span>
             </button>
           </div>
 
@@ -211,12 +258,20 @@ function App() {
             {/* FSM Diagrams */}
             <section hidden={activeTab !== 'machines'}>
               <div className="mb-5">
-                <h3
-                  className="text-base font-bold"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  Finite State Machines
-                </h3>
+                <div className="flex items-center gap-2">
+                  <FiGitBranch
+                    size={16}
+                    aria-hidden="true"
+                    className="shrink-0"
+                    style={{ color: 'var(--color-text-muted)' }}
+                  />
+                  <h3
+                    className="text-base font-bold"
+                    style={{ color: 'var(--color-text)' }}
+                  >
+                    Finite State Machines
+                  </h3>
+                </div>
 
                 <p
                   className="mt-1 text-sm"
@@ -235,12 +290,20 @@ function App() {
             {/* Transition Logs */}
             <section hidden={activeTab !== 'logs'}>
               <div className="mb-5">
-                <h3
-                  className="text-base font-bold"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  Transition Logs
-                </h3>
+                <div className="flex items-center gap-2">
+                  <FiFileText
+                    size={16}
+                    aria-hidden="true"
+                    className="shrink-0"
+                    style={{ color: 'var(--color-text-muted)' }}
+                  />
+                  <h3
+                    className="text-base font-bold"
+                    style={{ color: 'var(--color-text)' }}
+                  >
+                    Transition Logs
+                  </h3>
+                </div>
 
                 <p
                   className="mt-1 text-sm"

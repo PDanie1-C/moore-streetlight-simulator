@@ -1,4 +1,5 @@
 
+import { FiActivity } from 'react-icons/fi';
 import type { SimulationSnapshot } from '../../backend/types';
 
 interface SystemOverviewProps {
@@ -43,7 +44,7 @@ function SystemOverview({ snapshot }: SystemOverviewProps) {
           ? `${snapshot.luxValue} lux`
           : '--',
       detail: snapshot.luxCategory ?? 'No classification',
-      valueColor: 'var(--color-primary)',
+      valueColor: 'var(--color-primary-text)',
     },
     {
       label: 'Main Controllers',
@@ -82,12 +83,20 @@ function SystemOverview({ snapshot }: SystemOverviewProps) {
       }}
     >
       <div className="mb-3">
-        <h2
-          className="text-sm font-bold"
-          style={{ color: 'var(--color-text)' }}
-        >
-          System Overview
-        </h2>
+        <div className="flex items-center gap-2">
+          <FiActivity
+            size={15}
+            aria-hidden="true"
+            className="shrink-0"
+            style={{ color: 'var(--color-text-muted)' }}
+          />
+          <h2
+            className="text-sm font-bold"
+            style={{ color: 'var(--color-text)' }}
+          >
+            System Overview
+          </h2>
+        </div>
 
         <p
           className="mt-1 text-xs"
@@ -97,13 +106,20 @@ function SystemOverview({ snapshot }: SystemOverviewProps) {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
         {overviewItems.map((item) => (
           <div
             key={item.label}
-            className="min-w-0 rounded-lg px-3 py-2.5 transition-colors"
+            className="min-w-0 rounded-lg border px-3 py-2.5 transition-colors"
             style={{
-              backgroundColor: item.label == 'Ambient Light' ? 'var(--color-primary-subtle)' : 'var(--color-surface-elevated)',
+              backgroundColor:
+                item.label === 'Ambient Light'
+                  ? 'var(--color-primary-subtle)'
+                  : 'var(--color-surface-elevated)',
+              borderColor:
+                item.label === 'Ambient Light'
+                  ? 'var(--color-primary-muted)'
+                  : 'var(--color-border-subtle)',
             }}
           >
             <p

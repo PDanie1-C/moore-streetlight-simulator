@@ -230,7 +230,7 @@ function InfraredVehicleControls({
                         className="text-sm font-semibold"
                         style={{ color: 'var(--color-text)' }}
                       >
-                        🚗 {vehicle.id}
+                        {vehicle.id}
                       </p>
 
                       <p

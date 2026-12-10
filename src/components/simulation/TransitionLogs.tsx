@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
+import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
 import {
   formatOutput,
@@ -12,6 +13,8 @@ interface TransitionLogsProps {
 }
 
 type MachineFilter = 'all' | MachineKind;
+
+const PAGE_SIZE = 10;
 
 const machineLabels: Record<MachineKind, string> = {
   lux: 'Lux Sensor',
@@ -37,9 +40,58 @@ const machineBadgeStyles: Record<MachineKind, CSSProperties> = {
   },
 };
 
+function getPageItems(
+  currentPage: number,
+  totalPages: number,
+): (number | 'ellipsis')[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  if (currentPage <= 4) {
+    return [1, 2, 3, 4, 5, 'ellipsis', totalPages];
+  }
+
+  if (currentPage >= totalPages - 3) {
+    return [
+      1,
+      'ellipsis',
+      totalPages - 4,
+      totalPages - 3,
+      totalPages - 2,
+      totalPages - 1,
+      totalPages,
+    ];
+  }
+
+  return [
+    1,
+    'ellipsis',
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    'ellipsis',
+    totalPages,
+  ];
+}
+
 function TransitionLogs({ logs }: TransitionLogsProps) {
   const [machineFilter, setMachineFilter] =
     useState<MachineFilter>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+
+  // Detect simulation resets (cleared or newly started log stream) to reset back to page 1.
+  const logSessionKey =
+    logs.length === 0
+      ? 'empty'
+      : `${logs[0].id}-${logs[0].timestamp}`;
+  const [prevSessionKey, setPrevSessionKey] = useState(logSessionKey);
+  if (prevSessionKey !== logSessionKey) {
+    setPrevSessionKey(logSessionKey);
+    if (currentPage !== 1) {
+      setCurrentPage(1);
+    }
+  }
 
   const filteredLogs =
     machineFilter === 'all'
@@ -47,6 +99,12 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
       : logs.filter((log) => log.machine === machineFilter);
 
   const displayedLogs = [...filteredLogs].reverse();
+  const totalPages = Math.max(1, Math.ceil(displayedLogs.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * PAGE_SIZE;
+  const endIndex = Math.min(startIndex + PAGE_SIZE, displayedLogs.length);
+  const paginatedLogs = displayedLogs.slice(startIndex, endIndex);
+  const pageItems = getPageItems(safePage, totalPages);
 
   const filterOptions: { value: MachineFilter; label: string }[] = [
     { value: 'all', label: 'All Machines' },
@@ -54,6 +112,11 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
     { value: 'ir', label: 'IR Sensors' },
     { value: 'main', label: 'Main Machine' },
   ];
+
+  const handleFilterChange = (nextFilter: MachineFilter) => {
+    setMachineFilter(nextFilter);
+    setCurrentPage(1);
+  };
 
   return (
     <div className="space-y-4">
@@ -82,10 +145,9 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                   backgroundColor: 'var(--color-primary)',
                   borderColor: 'var(--color-primary)',
                   color: 'var(--color-text-inverse)',
-                  boxShadow: '0 0 1rem var(--shadow-gold)'
                 }
               : {
-                  backgroundColor: 'var(--color-surface)',
+                  backgroundColor: 'var(--color-surface-elevated)',
                   borderColor: 'var(--color-border)',
                   color: 'var(--color-text-secondary)',
                 };
@@ -94,8 +156,9 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
               <button
                 key={option.value}
                 type="button"
-                onClick={() => setMachineFilter(option.value)}
-                className="rounded-lg border px-3 py-2 text-xs font-semibold transition"
+                onClick={() => handleFilterChange(option.value)}
+                aria-pressed={isSelected}
+                className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
                 style={buttonStyle}
               >
                 {option.label}
@@ -145,7 +208,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
               <tr
                 className="border-b text-xs uppercase tracking-wider"
                 style={{
-                  backgroundColor: 'var(--color-primary-subtle)',
+                  backgroundColor: 'var(--color-surface-elevated)',
                   borderColor: 'var(--color-border)',
                   color: 'var(--color-text-secondary)',
                 }}
@@ -161,7 +224,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
             </thead>
 
             <tbody>
-              {displayedLogs.map((log) => (
+              {paginatedLogs.map((log) => (
                 <tr
                   key={log.id}
                   className="transition-colors duration-150"
@@ -172,7 +235,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                 >
                   {/* TIMESTAMP */}
                   <td
-                    className="whitespace-nowrap px-4 py-3 text-xs"
+                    className="whitespace-nowrap px-4 py-3 text-xs tabular-nums"
                     style={{ color: 'var(--color-text-secondary)' }}
                   >
                     {new Date(log.timestamp).toLocaleTimeString()}
@@ -246,21 +309,102 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
         </div>
       )}
 
-      {/* FOOTER */}
+      {/* PAGINATION & FOOTER */}
       <div
-        className="flex items-center justify-between border-t pt-3"
+        className="flex flex-col gap-3 border-t pt-3 sm:flex-row sm:items-center sm:justify-between"
         style={{
           borderColor: 'var(--color-border)',
           color: 'var(--color-text-muted)',
         }}
       >
-        <p className="text-xs">
-          Showing {displayedLogs.length} of {logs.length} transitions
+        <p className="text-xs tabular-nums">
+          {displayedLogs.length === 0
+            ? 'Showing 0 transitions'
+            : `Showing ${startIndex + 1}–${endIndex} of ${displayedLogs.length} transitions`}
         </p>
 
-        <p className="text-xs">
-          Live simulation records
-        </p>
+        {displayedLogs.length > 0 && (
+          <nav
+            aria-label="Transition log pagination"
+            className="flex flex-wrap items-center gap-1"
+          >
+            <button
+              type="button"
+              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+              disabled={safePage <= 1}
+              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+              style={{
+                backgroundColor: 'var(--color-surface-elevated)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text)',
+              }}
+            >
+              <FiChevronLeft size={14} aria-hidden="true" />
+              <span>Previous</span>
+            </button>
+
+            <div className="flex items-center gap-1">
+              {pageItems.map((item, index) => {
+                if (item === 'ellipsis') {
+                  return (
+                    <span
+                      key={`ellipsis-${index}`}
+                      aria-hidden="true"
+                      className="px-2 py-1 text-xs select-none"
+                      style={{ color: 'var(--color-text-muted)' }}
+                    >
+                      …
+                    </span>
+                  );
+                }
+
+                const isCurrent = item === safePage;
+
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setCurrentPage(item)}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className="min-w-8 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tabular-nums transition-colors"
+                    style={
+                      isCurrent
+                        ? {
+                            backgroundColor: 'var(--color-primary)',
+                            borderColor: 'var(--color-primary)',
+                            color: 'var(--color-text-inverse)',
+                          }
+                        : {
+                            backgroundColor: 'var(--color-surface-elevated)',
+                            borderColor: 'var(--color-border)',
+                            color: 'var(--color-text-secondary)',
+                          }
+                    }
+                  >
+                    {item}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                setCurrentPage((page) => Math.min(totalPages, page + 1))
+              }
+              disabled={safePage >= totalPages}
+              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+              style={{
+                backgroundColor: 'var(--color-surface-elevated)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text)',
+              }}
+            >
+              <span>Next</span>
+              <FiChevronRight size={14} aria-hidden="true" />
+            </button>
+          </nav>
+        )}
       </div>
     </div>
   );

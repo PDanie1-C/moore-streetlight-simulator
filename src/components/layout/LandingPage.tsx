@@ -136,16 +136,14 @@ function LandingPage({ theme, onToggleTheme, onLaunch }: LandingPageProps) {
                 }}
               />
             ))}
-            <div className="absolute right-[12%] top-20 h-20 w-20 rounded-full bg-amber-200/15 blur-2xl" />
-            <div className="absolute right-[13%] top-22 flex h-12 w-12 items-center justify-center rounded-full border border-amber-200/20 bg-amber-100/10 text-amber-200 shadow-[0_0_40px_rgba(253,224,71,0.22)]">
-              <MoonIcon className="h-6 w-6" />
+            <div className="absolute right-[13%] top-20 flex h-12 w-12 items-center justify-center rounded-full border border-amber-200/20 bg-slate-900/60 text-amber-200">
+              <MoonIcon className="h-5 w-5" />
             </div>
           </>
         ) : (
           <>
-            <div className="absolute right-[10%] top-16 h-28 w-28 rounded-full bg-amber-300/45 blur-2xl" />
-            <div className="absolute right-[12%] top-20 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-400 text-amber-900 shadow-[0_0_50px_rgba(251,191,36,0.65)]">
-              <SunIcon className="h-7 w-7" />
+            <div className="absolute right-[12%] top-20 flex h-12 w-12 items-center justify-center rounded-full border border-amber-400/60 bg-amber-300 text-amber-900 shadow-sm">
+              <SunIcon className="h-6 w-6" />
             </div>
             <div className="absolute left-[10%] top-24 h-8 w-28 rounded-full bg-white/70 blur-[2px]" />
             <div className="absolute left-[64%] top-32 h-7 w-24 rounded-full bg-white/60 blur-[2px]" />
@@ -164,9 +162,7 @@ function LandingPage({ theme, onToggleTheme, onLaunch }: LandingPageProps) {
         >
           <span
             className={`h-2 w-2 rounded-full ${
-              isNight
-                ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]'
-                : 'bg-amber-500'
+              isNight ? 'bg-amber-400' : 'bg-amber-500'
             }`}
           />
           Group 6 - Automata and Language Theory
@@ -205,33 +201,13 @@ function LandingPage({ theme, onToggleTheme, onLaunch }: LandingPageProps) {
 
       {/* Center Hero */}
       <main className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 py-6 text-center sm:px-8">
-        <span
-          className={`mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[11px] font-semibold uppercase tracking-widest transition-colors duration-500 ${
-            isNight
-              ? 'bg-amber-400/10 text-amber-300 ring-1 ring-amber-400/25'
-              : 'bg-white/80 text-sky-800 ring-1 ring-sky-300/80'
-          }`}
-        >
-          {isNight
-            ? 'Night Preview · Advance Illumination Active'
-            : 'Morning Preview · q1 Daytime Override (Lights Off)'}
-        </span>
-
         <h1
           className={`text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl ${
-            isNight
-              ? 'text-white drop-shadow-[0_0_30px_rgba(251,191,36,0.22)]'
-              : 'text-slate-900'
+            isNight ? 'text-white' : 'text-slate-900'
           }`}
         >
           Let There Be{' '}
-          <span
-            className={
-              isNight
-                ? 'bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-300 bg-clip-text text-transparent'
-                : 'text-amber-600'
-            }
-          >
+          <span className={isNight ? 'text-amber-300' : 'text-amber-600'}>
             Moore Light
           </span>
         </h1>
@@ -250,10 +226,10 @@ function LandingPage({ theme, onToggleTheme, onLaunch }: LandingPageProps) {
             type="button"
             onClick={handleLaunch}
             disabled={isLaunching}
-            className={`group inline-flex items-center gap-3 rounded-xl px-7 py-3.5 text-sm font-bold tracking-wide transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-75 sm:text-base ${
+            className={`group inline-flex items-center gap-3 rounded-xl border px-7 py-3.5 text-sm font-bold tracking-wide transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-75 sm:text-base ${
               isNight
-                ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shadow-[0_0_28px_rgba(251,191,36,0.45)] hover:scale-[1.02] hover:shadow-[0_0_38px_rgba(251,191,36,0.65)] focus:ring-offset-slate-950'
-                : 'bg-slate-900 text-white shadow-lg hover:scale-[1.02] hover:bg-slate-800 focus:ring-offset-sky-100'
+                ? 'border-amber-300/60 bg-amber-400 text-slate-950 shadow-sm hover:bg-amber-300 focus:ring-offset-slate-950'
+                : 'border-slate-900 bg-slate-900 text-white shadow-sm hover:bg-slate-800 focus:ring-offset-sky-100'
             }`}
           >
             <span>{isLaunching ? 'Launching Simulator…' : 'Launch Simulation'}</span>
