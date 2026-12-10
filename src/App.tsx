@@ -1,10 +1,11 @@
 
 import './App.css';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import SystemOverview from './components/layout/SystemOverview';
 import DashboardHeader from './components/layout/DashboardHeader';
+import LandingPage, { type ThemeMode } from './components/layout/LandingPage';
 import DashboardPanel from './components/ui/DashboardPanel';
 
 import RoadVisualization from './components/simulation/RoadVisualization';
@@ -15,9 +16,35 @@ import TransitionLogs from './components/simulation/TransitionLogs';
 
 import { useStreetlightSimulation } from './hooks/useStreetlightSimulation';
 
+const THEME_STORAGE_KEY = 'moore-light-theme';
+
+function getInitialTheme(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'morning' || saved === 'night') return saved;
+  } catch {
+    // Ignore storage access errors in restricted environments.
+  }
+  return 'night';
+}
+
 function App() {
   type DashboardTab = 'machines' | 'logs';
+  const [showLanding, setShowLanding] = useState(true);
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [activeTab, setActiveTab] = useState<DashboardTab>('machines');
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage write errors.
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'night' ? 'morning' : 'night'));
+  };
 
   const {
     snapshot,
@@ -42,11 +69,33 @@ function App() {
     resetScenario,
   } = useStreetlightSimulation();
 
+  if (showLanding) {
+    return (
+      <LandingPage
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onLaunch={() => setShowLanding(false)}
+      />
+    );
+  }
+
+  const isNight = theme === 'night';
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div
+      data-theme={theme}
+      className={`sim-reveal min-h-screen transition-colors duration-300 ${
+        isNight ? 'bg-slate-950 text-slate-900' : 'bg-slate-50 text-slate-900'
+      }`}
+    >
 
       {/* Header */}
-      <DashboardHeader onReset={reset} />
+      <DashboardHeader
+        onReset={reset}
+        onReturnHome={() => setShowLanding(true)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
 
       {/* Dashboard Content */}
       <div className="mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6">
@@ -177,7 +226,13 @@ function App() {
         </section>
 
         {/* Footer */}
-        <footer className="border-t border-slate-200 pt-5 text-center text-xs text-slate-400">
+        <footer
+          className={`border-t pt-5 text-center text-xs ${
+            isNight
+              ? 'border-slate-800 text-slate-400'
+              : 'border-slate-200 text-slate-400'
+          }`}
+        >
           Moore Light · Adaptive Streetlight Control Simulator
         </footer>
 
