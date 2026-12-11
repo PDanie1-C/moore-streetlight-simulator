@@ -29,7 +29,7 @@ export const IR_TRANSITIONS: Record<IRState, Record<IRInput, IRState>> = {
   },
 };
 
-// public interface ng isang per-zone ir machine
+// public interface ng isang per-zone ir machine what it returns for other files
 export interface IRMachine {
   readonly zoneId: string;
   getState: () => IRState;
@@ -51,10 +51,10 @@ export function createIRMachine(zoneId: string): IRMachine {
     getLastTransition: () => lastTransition,
     // lipat ng state base s local clear/detect input at ibalik ung bagong ir signal
     step(input: IRInput) {
-      const fromState = state;
-      const toState = IR_TRANSITIONS[fromState][input];
-      state = toState;
-      lastTransition = { from: fromState, to: toState, input };
+      const fromState = state; //current 
+      const toState = IR_TRANSITIONS[fromState][input]; //looks up 
+      state = toState; //next
+      lastTransition = { from: fromState, to: toState, input }; //logs
 
       return {
         fromState,

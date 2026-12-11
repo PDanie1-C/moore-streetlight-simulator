@@ -39,7 +39,8 @@ export const MAIN_OUTPUTS: Record<MainState, MainOutput> = {
   'Advance-Illumination': { zoneLight: 'full', advanceRequest: 0 },
 };
 
-// ung mga wala s table (Ø) automatic magiging self-loop s resolveMainTransition
+
+//transition table
 export const MAIN_DEFINED_TRANSITIONS: Record<
   MainState,
   Partial<Record<MainInput, MainState>>
@@ -89,7 +90,7 @@ export const MAIN_DEFINED_TRANSITIONS: Record<
 
 // total transition function: pag undefined (Ø) stay lng s current state
 export function resolveMainTransition(state: MainState, input: MainInput): MainState {
-  return MAIN_DEFINED_TRANSITIONS[state][input] ?? state;
+  return MAIN_DEFINED_TRANSITIONS[state][input] ?? state; //stay current state
 }
 
 // public interface ng isang dedicated main moore machine per streetlight
@@ -102,7 +103,7 @@ export interface MainMooreMachine {
   reset: () => void;
 }
 
-// factory ng pure moore controller, di n need ng timer o hidden memory
+// moore contr for main (what it returns for other files)oller
 export function createMainMachine(zoneId?: string): MainMooreMachine {
   let state: MainState = MAIN_INITIAL_STATE;
   let lastTransition: LastTransition<MainState, MainInput> | null = null;

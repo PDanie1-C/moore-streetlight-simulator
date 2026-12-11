@@ -65,10 +65,10 @@ export function createLuxMachine(): LuxMachine {
     getLastTransition: () => lastTransition,
     // apply delta(state, input) tapos ibalik ung state-only output ng bagong state
     step(input: LuxInput) {
-      const fromState = state;
-      const toState = LUX_TRANSITIONS[fromState][input];
-      state = toState;
-      lastTransition = { from: fromState, to: toState, input };
+      const fromState = state; //state ur leaving from
+      const toState = LUX_TRANSITIONS[fromState][input]; //where am i going? table
+      state = toState; //here
+      lastTransition = { from: fromState, to: toState, input }; //logs this for frontend
 
       return {
         fromState,
