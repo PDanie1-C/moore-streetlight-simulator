@@ -73,24 +73,24 @@ function SensorControls({
       id: 'ambient',
       label: 'Ambient',
       badge: luxBadge,
-      icon: <FiSun size={14} />,
+      icon: <FiSun size={13} />,
     },
     {
       id: 'infrared',
-      label: 'IR Vehicles',
+      label: 'Vehicles',
       badge: String(snapshot.vehicles.length),
-      icon: <FiRadio size={14} />,
+      icon: <FiRadio size={13} />,
     },
     {
       id: 'scenarios',
       label: 'Scenarios',
       badge: scenarioBadge,
-      icon: <FiPlayCircle size={14} />,
+      icon: <FiPlayCircle size={13} />,
     },
   ];
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="@container flex min-h-0 flex-1 flex-col gap-2.5">
       {/* UNIFIED SEGMENTED TAB BAR */}
       <div
         role="tablist"
@@ -138,7 +138,7 @@ function SensorControls({
               <span className="truncate">{tab.label}</span>
               {tab.badge && (
                 <span
-                  className="hidden rounded-full px-1.5 py-px text-[10px] font-bold tabular-nums sm:inline-flex"
+                  className="hidden shrink-0 rounded-full px-1.5 py-px text-[10px] font-bold tabular-nums @[340px]:inline-flex"
                   style={{
                     backgroundColor: isActive
                       ? 'rgba(0, 0, 0, 0.16)'

@@ -65,10 +65,10 @@ function DefenseScenarioControls({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+    <div className="@container flex min-h-0 flex-1 flex-col gap-2.5">
       {/* SCENARIO SELECTOR */}
       <div
-        className="shrink-0 space-y-2 rounded-lg border p-3"
+        className="shrink-0 space-y-1.5 rounded-lg border p-2.5"
         style={{
           backgroundColor: 'var(--color-surface-elevated)',
           borderColor: 'var(--color-border)',
@@ -114,7 +114,7 @@ function DefenseScenarioControls({
       </div>
 
       {/* COMPACT EXECUTION TOOLBAR */}
-      <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:grid-cols-4">
+      <div className="grid shrink-0 grid-cols-2 gap-1.5 @[330px]:grid-cols-4">
         <button
           type="button"
           onClick={handleStart}

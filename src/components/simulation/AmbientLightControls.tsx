@@ -72,10 +72,10 @@ function AmbientLightControls({ snapshot, setLux, setWeatherPreset }: Props) {
     snapshot.luxCategory?.replace(' LUX', '') ?? 'UNSET';
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-0.5">
+    <div className="@container flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pr-0.5">
       {/* COMPACT LUX READING & SLIDER CARD */}
       <div
-        className="space-y-3 rounded-lg border p-3.5"
+        className="space-y-2.5 rounded-lg border p-3"
         style={{
           backgroundColor: 'var(--color-surface-elevated)',
           borderColor: 'var(--color-border)',
@@ -207,7 +207,7 @@ function AmbientLightControls({ snapshot, setLux, setWeatherPreset }: Props) {
           Weather Presets
         </p>
 
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+        <div className="flex flex-wrap gap-1.5">
           {weatherPresets.map((preset) => {
             const isActive = snapshot.weatherPreset === preset.value;
 
@@ -218,7 +218,7 @@ function AmbientLightControls({ snapshot, setLux, setWeatherPreset }: Props) {
                 onClick={() => setWeatherPreset(preset.value)}
                 title={preset.description}
                 aria-pressed={isActive}
-                className="flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-center transition-colors hover:bg-(--color-surface-hover)"
+                className="flex min-w-[82px] flex-1 basis-[calc(33.333%-6px)] flex-col items-center justify-center gap-0.5 rounded-lg border px-2 py-1.5 text-center transition-colors hover:bg-(--color-surface-hover) @[430px]:basis-[calc(20%-6px)]"
                 style={{
                   backgroundColor: isActive
                     ? 'var(--color-primary-subtle)'

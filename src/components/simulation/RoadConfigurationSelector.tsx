@@ -105,7 +105,7 @@ function RoadConfigurationSelector({
 
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border px-3 py-2.5 transition-colors duration-200"
+      className="@container flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 transition-colors duration-200"
       style={{
         backgroundColor: 'var(--color-surface-elevated)',
         borderColor: 'var(--color-border)',
@@ -150,7 +150,7 @@ function RoadConfigurationSelector({
               step="1"
               value={zoneCount}
               onChange={(event) => setZoneCount(Number(event.target.value))}
-              className="w-16 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tabular-nums outline-none transition focus:ring-2"
+              className="w-15 rounded-lg border px-2 py-1.5 text-xs font-semibold tabular-nums outline-none transition focus:ring-2"
               style={fieldStyle}
             />
           </div>
@@ -160,6 +160,7 @@ function RoadConfigurationSelector({
           type="button"
           onClick={handleApply}
           disabled={isApplyDisabled}
+          title="Applying a different road layout resets the simulation"
           className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed"
           style={applyButtonStyle}
         >
@@ -168,10 +169,10 @@ function RoadConfigurationSelector({
       </div>
 
       <p
-        className="text-[11px]"
+        className="hidden text-[11px] @[490px]:block"
         style={{ color: 'var(--color-text-muted)' }}
       >
-        Changing layout resets simulation
+        Resets on apply
       </p>
     </div>
   );

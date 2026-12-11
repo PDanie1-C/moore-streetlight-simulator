@@ -22,7 +22,10 @@ function DashboardHeader({
         borderColor: 'var(--color-border)',
       }}
     >
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2.5">
+      <div
+        className="mx-auto flex flex-wrap items-center justify-between gap-2.5"
+        style={{ maxWidth: 'var(--dashboard-max-width)' }}
+      >
         <div className="flex flex-col justify-center">
           <h1
             className="text-lg font-bold tracking-wide"

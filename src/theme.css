@@ -63,8 +63,9 @@
   --bg-ambient-vignette: rgba(0, 0, 0, 0.32);
 
   /* Layout Sizing */
-  --workspace-panel-height: 510px;
-  --fsm-diagram-height: 360px;
+  --dashboard-max-width: 1740px;
+  --workspace-panel-height: 530px;
+  --fsm-diagram-min-height: 250px;
 
   /* Road Scene Lux-Reactive Environment */
   --road-ambient-wait: #171613;
@@ -175,8 +176,9 @@
   --bg-ambient-vignette: rgba(80, 68, 36, 0.05);
 
   /* Layout Sizing */
-  --workspace-panel-height: 510px;
-  --fsm-diagram-height: 360px;
+  --dashboard-max-width: 1740px;
+  --workspace-panel-height: 530px;
+  --fsm-diagram-min-height: 250px;
 
   /* Road Scene Lux-Reactive Environment */
   --road-ambient-wait: #eae7dc;

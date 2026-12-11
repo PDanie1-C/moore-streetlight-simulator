@@ -119,7 +119,7 @@ function InfraredVehicleControls({
           aria-label="Spawn zone"
           value={validSelectedZone}
           onChange={(event) => setSelectedZone(event.target.value)}
-          className="min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 text-xs outline-none transition focus:ring-2"
+          className="min-w-[132px] flex-1 rounded-lg border px-2.5 py-1.5 text-xs outline-none transition focus:ring-2"
           style={{
             backgroundColor: 'var(--color-surface-inset)',
             borderColor: 'var(--color-border)',

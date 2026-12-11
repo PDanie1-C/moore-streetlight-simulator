@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { FiArrowRight } from 'react-icons/fi';
 
 import {
@@ -12,6 +12,7 @@ import {
   MarkerType,
   Position,
   ReactFlow,
+  useReactFlow,
   type Edge,
   type EdgeProps,
   type Node,
@@ -87,7 +88,7 @@ function MachineStateNode({ data }: NodeProps<MachineFlowNode>) {
 
   return (
     <div
-      className="relative min-w-[170px] rounded-full border-[3px] px-5 py-4 text-center transition-all duration-300"
+      className="relative min-w-[144px] rounded-full border-[2.5px] px-4 py-2.5 text-center transition-all duration-300"
       style={nodeStyle}
     >
       {/* CONNECTION HANDLES */}
@@ -282,6 +283,37 @@ const edgeTypes = {
   machineTransition: MachineTransitionEdge,
 };
 
+function DiagramAutoFit({
+  graphKey,
+  containerRef,
+}: {
+  graphKey: string;
+  containerRef: RefObject<HTMLDivElement | null>;
+}) {
+  const { fitView } = useReactFlow();
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      void fitView({ padding: 0.16, duration: 180 });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [graphKey, fitView]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const observer = new ResizeObserver(() => {
+      void fitView({ padding: 0.16 });
+    });
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [containerRef, fitView]);
+
+  return null;
+}
+
 interface MachineDiagramProps<
   S extends string,
   I extends string,
@@ -297,15 +329,16 @@ function MachineDiagram<
 >({ graph }: MachineDiagramProps<S, I, O>) {
   const isLight = useIsLightTheme();
   const dotColor = isLight ? '#D4CBAA' : '#403818';
+  const flowContainerRef = useRef<HTMLDivElement | null>(null);
 
   const { nodes, edges } = useMemo(() => {
     const count = graph.nodes.length;
 
-    const centerX = 350;
-    const centerY = 220;
+    const centerX = 320;
+    const centerY = 195;
 
-    const radiusX = count === 2 ? 210 : count === 3 ? 230 : 270;
-    const radiusY = count === 2 ? 0 : count === 3 ? 150 : 175;
+    const radiusX = count === 2 ? 175 : count === 3 ? 195 : 235;
+    const radiusY = count === 2 ? 0 : count === 3 ? 125 : 148;
 
     const positions = new Map<string, { x: number; y: number }>();
 
@@ -317,13 +350,13 @@ function MachineDiagram<
         x = centerX;
         y = centerY;
       } else if (count === 2) {
-        x = 100 + index * 420;
+        x = 95 + index * 340;
         y = centerY;
       } else {
         const angle = -Math.PI / 2 + (2 * Math.PI * index) / count;
 
-        x = centerX + radiusX * Math.cos(angle) - 85;
-        y = centerY + radiusY * Math.sin(angle) - 45;
+        x = centerX + radiusX * Math.cos(angle) - 72;
+        y = centerY + radiusY * Math.sin(angle) - 38;
       }
 
       positions.set(node.id, { x, y });
@@ -437,10 +470,10 @@ function MachineDiagram<
   }, [graph]);
 
   return (
-    <div className="space-y-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       {/* COMPACT LIVE STATUS BAR (MATCHES TRANSITION TABLE VIEW) */}
       <div
-        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border px-3.5 py-2 text-xs transition-colors duration-200"
+        className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors duration-200"
         style={{
           backgroundColor: 'var(--color-surface-elevated)',
           borderColor: 'var(--color-border)',
@@ -511,7 +544,7 @@ function MachineDiagram<
 
       {/* FSM DIAGRAM CANVAS */}
       <div
-        className="overflow-hidden rounded-lg border transition-colors duration-200"
+        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border transition-colors duration-200"
         style={{
           backgroundColor: 'var(--color-surface-inset)',
           borderColor: 'var(--color-border)',
@@ -519,38 +552,41 @@ function MachineDiagram<
       >
         {/* COMPACT DIAGRAM HEADER */}
         <div
-          className="flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5"
           style={{
             backgroundColor: 'var(--color-surface-elevated)',
             borderColor: 'var(--color-border)',
           }}
         >
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs">
             <span
-              className="font-bold"
+              className="truncate font-bold"
               style={{ color: 'var(--color-text)' }}
             >
               {graph.title}
             </span>
-            <span style={{ color: 'var(--color-text-muted)' }}>
-              &middot; {graph.nodes.length} states &middot; {graph.edges.length} transitions
+            <span
+              className="text-[11px]"
+              style={{ color: 'var(--color-text-muted)' }}
+            >
+              &middot; {graph.nodes.length} states
             </span>
           </div>
 
           {/* LEGEND */}
           <div
-            className="flex flex-wrap items-center gap-3 text-[11px]"
+            className="flex flex-wrap items-center gap-2.5 text-[11px]"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1">
               <span
                 className="h-2 w-2 rounded-full border"
                 style={{ borderColor: 'var(--color-text-muted)' }}
               />
-              Inactive
+              Idle
             </span>
 
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1">
               <span
                 className="h-2 w-2 rounded-full"
                 style={{
@@ -560,22 +596,15 @@ function MachineDiagram<
               />
               Active
             </span>
-
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-0.5 w-3.5"
-                style={{ backgroundColor: 'var(--color-text-muted)' }}
-              />
-              Transition
-            </span>
           </div>
         </div>
 
         {/* REACT FLOW */}
         <div
-          className="w-full transition-colors duration-200"
+          ref={flowContainerRef}
+          className="min-h-0 w-full flex-1 transition-colors duration-200"
           style={{
-            height: 'var(--fsm-diagram-height)',
+            minHeight: 'var(--fsm-diagram-min-height)',
             backgroundColor: 'var(--color-surface-inset)',
           }}
         >
@@ -585,7 +614,7 @@ function MachineDiagram<
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             fitView
-            fitViewOptions={{ padding: 0.2 }}
+            fitViewOptions={{ padding: 0.16 }}
             minZoom={0.25}
             maxZoom={1.5}
             nodesDraggable={false}
@@ -594,6 +623,11 @@ function MachineDiagram<
             zoomOnDoubleClick={false}
             proOptions={{ hideAttribution: true }}
           >
+            <DiagramAutoFit
+              graphKey={`${graph.id}-${graph.nodes.length}`}
+              containerRef={flowContainerRef}
+            />
+
             <Background
               variant={BackgroundVariant.Dots}
               gap={18}
