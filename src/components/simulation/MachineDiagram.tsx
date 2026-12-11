@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { FiArrowRight } from 'react-icons/fi';
 
 import {
   Background,
@@ -436,108 +437,133 @@ function MachineDiagram<
   }, [graph]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
+      {/* COMPACT LIVE STATUS BAR (MATCHES TRANSITION TABLE VIEW) */}
+      <div
+        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border px-3.5 py-2 text-xs transition-colors duration-200"
+        style={{
+          backgroundColor: 'var(--color-surface-elevated)',
+          borderColor: 'var(--color-border)',
+        }}
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <div className="flex items-center gap-2">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{
+                backgroundColor: 'var(--color-primary)',
+                boxShadow: '0 0 8px var(--shadow-gold)',
+              }}
+            />
+            <span style={{ color: 'var(--color-text-muted)' }}>State</span>
+            <span
+              className="font-bold"
+              style={{ color: 'var(--color-text)' }}
+            >
+              {graph.activeState}
+            </span>
+          </div>
 
-      {/* MACHINE STATUS */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p
-            className="text-sm"
-            style={{ color: 'var(--color-text-secondary)' }}
-          >
-            Current State
-          </p>
+          <span
+            aria-hidden="true"
+            className="hidden h-3.5 w-px sm:inline-block"
+            style={{ backgroundColor: 'var(--color-border)' }}
+          />
 
-          <p
-            className="mt-1 text-lg font-bold"
-            style={{ color: 'var(--color-text)' }}
-          >
-            {graph.activeState}
-          </p>
+          <div className="flex items-center gap-2">
+            <span style={{ color: 'var(--color-text-muted)' }}>Output</span>
+            <span style={{ color: 'var(--color-primary-text)' }}>
+              <MachineOutputDisplay output={graph.activeOutput} inline />
+            </span>
+          </div>
         </div>
 
-        <div
-          className="rounded-lg border px-4 py-2"
-          style={{
-            backgroundColor: 'var(--color-primary-subtle)',
-            borderColor: 'var(--color-primary-muted)',
-          }}
-        >
-          <p
-            className="text-xs"
-            style={{ color: 'var(--color-primary)' }}
+        {graph.lastTransition && (
+          <div
+            className="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px]"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border-subtle)',
+              color: 'var(--color-text-secondary)',
+            }}
           >
-            Current Output
-          </p>
-
-          <p
-            className="mt-1 text-sm font-bold"
-            style={{ color: 'var(--color-text)' }}
-          >
-            <MachineOutputDisplay output={graph.activeOutput} />
-          </p>
-        </div>
+            <span className="font-medium">{graph.lastTransition.from}</span>
+            <span
+              className="font-mono text-[10px] font-semibold"
+              style={{ color: 'var(--color-primary-text)' }}
+            >
+              [{graph.lastTransition.input}]
+            </span>
+            <FiArrowRight
+              size={11}
+              aria-hidden="true"
+              style={{ color: 'var(--color-text-muted)' }}
+            />
+            <span
+              className="font-semibold"
+              style={{ color: 'var(--color-text)' }}
+            >
+              {graph.lastTransition.to}
+            </span>
+          </div>
+        )}
       </div>
 
-      {/* FSM DIAGRAM */}
+      {/* FSM DIAGRAM CANVAS */}
       <div
-        className="overflow-hidden rounded-xl border transition-colors duration-200"
+        className="overflow-hidden rounded-lg border transition-colors duration-200"
         style={{
           backgroundColor: 'var(--color-surface-inset)',
           borderColor: 'var(--color-border)',
         }}
       >
-        {/* DIAGRAM HEADER */}
+        {/* COMPACT DIAGRAM HEADER */}
         <div
-          className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"
+          className="flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2"
           style={{
             backgroundColor: 'var(--color-surface-elevated)',
             borderColor: 'var(--color-border)',
           }}
         >
-          <div>
-            <p
-              className="text-sm font-bold"
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span
+              className="font-bold"
               style={{ color: 'var(--color-text)' }}
             >
-              State Transition Diagram
-            </p>
-
-            <p
-              className="text-xs"
-              style={{ color: 'var(--color-text-secondary)' }}
-            >
-              Moore Machine · {graph.nodes.length} states · {graph.edges.length} transitions
-            </p>
+              {graph.title}
+            </span>
+            <span style={{ color: 'var(--color-text-muted)' }}>
+              &middot; {graph.nodes.length} states &middot; {graph.edges.length} transitions
+            </span>
           </div>
 
           {/* LEGEND */}
           <div
-            className="flex flex-wrap gap-3 text-[10px] font-medium"
+            className="flex flex-wrap items-center gap-3 text-[11px]"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            <span className="flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5">
               <span
-                className="h-2.5 w-2.5 rounded-full border-2"
+                className="h-2 w-2 rounded-full border"
                 style={{ borderColor: 'var(--color-text-muted)' }}
               />
               Inactive
             </span>
 
-            <span className="flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5">
               <span
-                className="h-2.5 w-2.5 rounded-full"
+                className="h-2 w-2 rounded-full"
                 style={{
                   backgroundColor: 'var(--color-primary)',
-                  boxShadow: '0 0 6px var(--color-primary-muted)',
+                  boxShadow: '0 0 6px var(--shadow-gold)',
                 }}
               />
               Active
             </span>
 
-            <span className="flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5">
               <span
-                className="h-0.5 w-4"
+                className="h-0.5 w-3.5"
                 style={{ backgroundColor: 'var(--color-text-muted)' }}
               />
               Transition
@@ -547,8 +573,11 @@ function MachineDiagram<
 
         {/* REACT FLOW */}
         <div
-          className="h-[440px] w-full transition-colors duration-200"
-          style={{ backgroundColor: 'var(--color-surface-inset)' }}
+          className="w-full transition-colors duration-200"
+          style={{
+            height: 'var(--fsm-diagram-height)',
+            backgroundColor: 'var(--color-surface-inset)',
+          }}
         >
           <ReactFlow
             nodes={nodes}
@@ -579,40 +608,6 @@ function MachineDiagram<
           </ReactFlow>
         </div>
       </div>
-
-      {/* MOST RECENT TRANSITION */}
-      {graph.lastTransition && (
-        <div
-          className="rounded-lg border p-3"
-          style={{
-            backgroundColor: 'var(--color-primary-subtle)',
-            borderColor: 'var(--color-primary-muted)',
-          }}
-        >
-          <p
-            className="text-xs font-semibold uppercase tracking-wide"
-            style={{ color: 'var(--color-primary)' }}
-          >
-            Most Recent Transition
-          </p>
-
-          <p
-            className="mt-1 text-sm"
-            style={{ color: 'var(--color-text)' }}
-          >
-            {graph.lastTransition.from}
-            {' — '}
-            <span
-              className="font-bold"
-              style={{ color: 'var(--color-primary)' }}
-            >
-              {graph.lastTransition.input}
-            </span>
-            {' → '}
-            {graph.lastTransition.to}
-          </p>
-        </div>
-      )}
     </div>
   );
 }

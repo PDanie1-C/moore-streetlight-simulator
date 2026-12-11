@@ -13,7 +13,7 @@ function RoadConfigurationSelector({
   setRoadConfig,
 }: RoadConfigurationSelectorProps) {
   const [selectedType, setSelectedType] = useState<RoadType>(
-    currentConfig.type
+    currentConfig.type,
   );
 
   const [zoneCount, setZoneCount] = useState(
@@ -21,7 +21,7 @@ function RoadConfigurationSelector({
       ? currentConfig.lightCount
       : currentConfig.type === 'double-lane'
         ? currentConfig.lightsPerLane
-        : 5
+        : 5,
   );
 
   const handleApply = () => {
@@ -53,9 +53,7 @@ function RoadConfigurationSelector({
   };
 
   const hasValidCount =
-    Number.isInteger(zoneCount) &&
-    zoneCount >= 1 &&
-    zoneCount <= 30;
+    Number.isInteger(zoneCount) && zoneCount >= 1 && zoneCount <= 30;
 
   const isSameConfiguration = (() => {
     if (selectedType !== currentConfig.type) return false;
@@ -72,8 +70,7 @@ function RoadConfigurationSelector({
   })();
 
   const isApplyDisabled =
-    (selectedType !== 'intersection' && !hasValidCount) ||
-    isSameConfiguration;
+    (selectedType !== 'intersection' && !hasValidCount) || isSameConfiguration;
 
   const handleTypeChange = (type: RoadType) => {
     setSelectedType(type);
@@ -89,7 +86,7 @@ function RoadConfigurationSelector({
 
   const fieldStyle: CSSProperties = {
     backgroundColor: 'var(--color-surface-inset)',
-    borderColor: 'var(--color-border-strong)',
+    borderColor: 'var(--color-border)',
     color: 'var(--color-text)',
     ['--tw-ring-color' as string]: 'var(--color-focus)',
   };
@@ -97,86 +94,84 @@ function RoadConfigurationSelector({
   const applyButtonStyle: CSSProperties = isApplyDisabled
     ? {
         backgroundColor: 'var(--color-surface-hover)',
+        borderColor: 'var(--color-border-subtle)',
         color: 'var(--color-text-muted)',
       }
     : {
         backgroundColor: 'var(--color-primary)',
+        borderColor: 'var(--color-primary)',
         color: 'var(--color-text-inverse)',
       };
 
   return (
     <div
-      className="flex flex-wrap items-center gap-3 rounded-lg border p-3 transition-colors duration-200"
+      className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border px-3 py-2.5 transition-colors duration-200"
       style={{
         backgroundColor: 'var(--color-surface-elevated)',
         borderColor: 'var(--color-border)',
       }}
     >
-      <label
-        htmlFor="road-type"
-        className="text-xs font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        Road Configuration
-      </label>
+      <div className="flex flex-wrap items-center gap-2">
+        <label
+          htmlFor="road-type"
+          className="text-[11px] font-semibold uppercase tracking-wider"
+          style={{ color: 'var(--color-text-muted)' }}
+        >
+          Layout
+        </label>
 
-      <select
-        id="road-type"
-        value={selectedType}
-        onChange={(event) =>
-          handleTypeChange(event.target.value as RoadType)
-        }
-        className="min-w-36 rounded-lg border px-3 py-2 text-sm outline-none transition focus:ring-2"
-        style={fieldStyle}
-      >
-        <option value="single-lane">Single Lane</option>
-        <option value="double-lane">Double Lane</option>
-        <option value="intersection">Intersection</option>
-      </select>
+        <select
+          id="road-type"
+          value={selectedType}
+          onChange={(event) => handleTypeChange(event.target.value as RoadType)}
+          className="rounded-lg border px-2.5 py-1.5 text-xs font-medium outline-none transition focus:ring-2"
+          style={fieldStyle}
+        >
+          <option value="single-lane">1-Way Single Lane</option>
+          <option value="double-lane">2-Way Double Lane</option>
+          <option value="intersection">4-Way Intersection</option>
+        </select>
 
-      {selectedType !== 'intersection' && (
-        <div className="flex items-center gap-2">
-          <label
-            htmlFor="zone-count"
-            className="text-xs"
-            style={{ color: 'var(--color-text-secondary)' }}
-          >
-            {selectedType === 'single-lane'
-              ? 'Zones'
-              : 'Zones per lane'}
-          </label>
+        {selectedType !== 'intersection' && (
+          <div className="flex items-center gap-1.5">
+            <label
+              htmlFor="zone-count"
+              className="text-xs"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
+              {selectedType === 'single-lane' ? 'Zones' : 'Per lane'}
+            </label>
 
-          <input
-            id="zone-count"
-            type="number"
-            min="1"
-            max="30"
-            step="1"
-            value={zoneCount}
-            onChange={(event) =>
-              setZoneCount(Number(event.target.value))
-            }
-            className="w-20 rounded-lg border px-3 py-2 text-sm outline-none transition focus:ring-2"
-            style={fieldStyle}
-          />
-        </div>
-      )}
+            <input
+              id="zone-count"
+              type="number"
+              min="1"
+              max="30"
+              step="1"
+              value={zoneCount}
+              onChange={(event) => setZoneCount(Number(event.target.value))}
+              className="w-16 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tabular-nums outline-none transition focus:ring-2"
+              style={fieldStyle}
+            />
+          </div>
+        )}
 
-      <button
-        type="button"
-        onClick={handleApply}
-        disabled={isApplyDisabled}
-        className="rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed"
-        style={applyButtonStyle}
-      >
-        Apply
-      </button>
+        <button
+          type="button"
+          onClick={handleApply}
+          disabled={isApplyDisabled}
+          className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed"
+          style={applyButtonStyle}
+        >
+          Apply
+        </button>
+      </div>
 
       <p
-        className="w-full text-[11px]"
-        style={{ color: 'var(--color-text-secondary)' }}
+        className="text-[11px]"
+        style={{ color: 'var(--color-text-muted)' }}
       >
-        Applying a different configuration resets the simulation.
+        Changing layout resets simulation
       </p>
     </div>
   );

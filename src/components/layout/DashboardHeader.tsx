@@ -16,16 +16,16 @@ function DashboardHeader({
 
   return (
     <header
-      className="border-b px-5 py-4 transition-colors duration-200 sm:px-8"
+      className="border-b px-4 py-2.5 transition-colors duration-200 sm:px-6"
       style={{
         backgroundColor: 'var(--color-surface-panel)',
         borderColor: 'var(--color-border)',
       }}
     >
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
-        <div className="flex min-h-16 flex-col justify-center">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-col justify-center">
           <h1
-            className="text-xl font-bold tracking-wide"
+            className="text-lg font-bold tracking-wide"
             style={{ color: 'var(--color-text)' }}
           >
             LET THERE BE MOORE{' '}
@@ -35,7 +35,7 @@ function DashboardHeader({
           </h1>
 
           <p
-            className="mt-1 text-sm"
+            className="text-xs"
             style={{ color: 'var(--color-text-secondary)' }}
           >
             <span
@@ -48,11 +48,11 @@ function DashboardHeader({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onReturnHome}
-            className="inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors hover:bg-(--color-surface-hover)"
+            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover)"
             style={{
               backgroundColor: 'var(--color-surface-elevated)',
               borderColor: 'var(--color-border-strong)',
@@ -60,7 +60,7 @@ function DashboardHeader({
             }}
           >
             <FiHome
-              size={15}
+              size={14}
               aria-hidden="true"
               className="shrink-0"
               style={{ color: 'var(--color-text-secondary)' }}
@@ -73,7 +73,7 @@ function DashboardHeader({
             onClick={onToggleTheme}
             aria-label={`Switch to ${isLight ? 'dark' : 'light'} mode`}
             aria-pressed={isLight}
-            className="inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors hover:bg-(--color-surface-hover)"
+            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover)"
             style={{
               backgroundColor: 'var(--color-surface-elevated)',
               borderColor: 'var(--color-border-strong)',
@@ -85,7 +85,7 @@ function DashboardHeader({
               className="inline-flex shrink-0"
               style={{ color: 'var(--color-text-secondary)' }}
             >
-              {isLight ? <FiSun size={15} /> : <FiMoon size={15} />}
+              {isLight ? <FiSun size={14} /> : <FiMoon size={14} />}
             </span>
             <span>{isLight ? 'Light Mode' : 'Dark Mode'}</span>
           </button>

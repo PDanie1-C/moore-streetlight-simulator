@@ -13,6 +13,7 @@ import {
 import SystemOverview from './components/layout/SystemOverview';
 import DashboardHeader from './components/layout/DashboardHeader';
 import LandingPage from './components/layout/LandingPage';
+import AmbientSpotlightBackground from './components/ui/AmbientSpotlightBackground';
 import DashboardPanel from './components/ui/DashboardPanel';
 
 import RoadVisualization from './components/simulation/RoadVisualization';
@@ -97,54 +98,65 @@ function App() {
   }
 
   const activeTabStyle = {
-    borderBottomColor: 'var(--color-primary)',
-    color: 'var(--color-text)',
+    backgroundColor: 'var(--color-primary)',
+    borderColor: 'var(--color-primary)',
+    color: 'var(--color-text-inverse)',
   };
 
   const inactiveTabStyle = {
-    borderBottomColor: 'transparent',
-    color: 'var(--color-text-muted)',
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
+    color: 'var(--color-text-secondary)',
   };
 
   return (
     <div
-      className="sim-reveal min-h-screen transition-colors duration-200"
+      className="sim-reveal relative min-h-screen transition-colors duration-200"
       style={{
         backgroundColor: 'var(--color-bg)',
         color: 'var(--color-text)',
       }}
     >
+      {/* Subtle Ambient Flashlight Background */}
+      <AmbientSpotlightBackground />
+
       {/* Header */}
-      <DashboardHeader
-        onReturnHome={() => setShowLanding(true)}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
+      <div className="relative z-10">
+        <DashboardHeader
+          onReturnHome={() => setShowLanding(true)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+      </div>
 
       {/* Dashboard Content */}
-      <div className="mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6">
+      <div className="relative z-10 mx-auto max-w-[1600px] space-y-3.5 p-3.5 sm:p-4">
 
-        {/* System Overview */}
+        {/* Compact System Overview + Expandable Modal */}
         <SystemOverview snapshot={snapshot} />
 
-        {/* Main Simulation Workspace */}
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        {/* Main Simulation Workspace (Both Panels Locked to Consistent Fixed Height) */}
+        <div className="grid items-stretch gap-3.5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
 
           {/* Left Column: Road Simulation */}
-          <div className="min-w-0 lg:sticky lg:top-4">
+          <div className="min-w-0">
             <DashboardPanel
               id="road"
               title="Road Simulation"
-              description="Visual representation of road zones, vehicles, and streetlight conditions."
-              icon={<FiMap size={16} />}
+              description="Live road zones, vehicles, and streetlight conditions."
+              icon={<FiMap size={15} />}
+              className="overflow-hidden"
+              style={{ height: 'var(--workspace-panel-height)' }}
             >
-              <div className="space-y-5">
+              <div className="flex min-h-0 flex-1 flex-col gap-3">
                 <RoadVisualization snapshot={snapshot} />
 
-                <RoadConfigurationSelector
-                  currentConfig={snapshot.roadConfig}
-                  setRoadConfig={setRoadConfig}
-                />
+                <div className="shrink-0">
+                  <RoadConfigurationSelector
+                    currentConfig={snapshot.roadConfig}
+                    setRoadConfig={setRoadConfig}
+                  />
+                </div>
               </div>
             </DashboardPanel>
           </div>
@@ -154,13 +166,15 @@ function App() {
             <DashboardPanel
               id="control-center"
               title="Control Center"
-              description="Manage ambient lighting, vehicle detection, and defense scenarios."
-              icon={<FiSliders size={16} />}
+              description="Manage ambient lighting, vehicle detection, and scenarios."
+              icon={<FiSliders size={15} />}
+              className="overflow-hidden"
+              style={{ height: 'var(--workspace-panel-height)' }}
               headerAction={
                 <button
                   type="button"
                   onClick={reset}
-                  className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover)"
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover)"
                   style={{
                     backgroundColor: 'var(--color-surface-elevated)',
                     borderColor: 'var(--color-border-strong)',
@@ -168,12 +182,12 @@ function App() {
                   }}
                 >
                   <FiRotateCcw
-                    size={13}
+                    size={12}
                     aria-hidden="true"
                     className="shrink-0"
                     style={{ color: 'var(--color-text-secondary)' }}
                   />
-                  <span>Reset Simulation</span>
+                  <span>Reset</span>
                 </button>
               }
             >
@@ -197,7 +211,7 @@ function App() {
           </div>
         </div>
 
-        {/* Additional Information Tabs */}
+        {/* Lower Section: FSM Diagrams & Transition Logs */}
         <section
           className="overflow-hidden rounded-xl border"
           style={{
@@ -206,81 +220,101 @@ function App() {
             boxShadow: 'var(--shadow-sm)',
           }}
         >
-          {/* Tab Navigation */}
+          {/* Compact Unified Header with Segmented Section Tabs */}
           <div
-            className="flex overflow-x-auto border-b px-3 sm:px-5"
-            style={{ borderColor: 'var(--color-border)' }}
+            className="flex flex-wrap items-center justify-between gap-2.5 border-b px-4 py-2.5"
+            style={{
+              backgroundColor: 'var(--color-surface-panel)',
+              borderColor: 'var(--color-border)',
+            }}
           >
-            <button
-              type="button"
-              onClick={() => setActiveTab('machines')}
-              className="inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3.5 text-sm font-semibold transition-colors"
-              style={activeTab === 'machines' ? activeTabStyle : inactiveTabStyle}
-            >
-              <FiGitBranch
-                size={15}
+            <div className="flex items-center gap-2">
+              <span
                 aria-hidden="true"
-                className="shrink-0"
-                style={{
-                  color:
-                    activeTab === 'machines'
-                      ? 'var(--color-primary-text)'
-                      : 'var(--color-text-muted)',
-                }}
-              />
-              <span>FSM Diagrams</span>
-            </button>
+                className="inline-flex shrink-0"
+                style={{ color: 'var(--color-primary-text)' }}
+              >
+                {activeTab === 'machines' ? (
+                  <FiGitBranch size={15} />
+                ) : (
+                  <FiFileText size={15} />
+                )}
+              </span>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('logs')}
-              className="inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3.5 text-sm font-semibold transition-colors"
-              style={activeTab === 'logs' ? activeTabStyle : inactiveTabStyle}
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <h3
+                  className="text-sm font-bold"
+                  style={{ color: 'var(--color-text)' }}
+                >
+                  {activeTab === 'machines'
+                    ? 'Finite State Machines'
+                    : 'Transition Logs'}
+                </h3>
+                <span
+                  className="hidden text-xs sm:inline"
+                  style={{ color: 'var(--color-text-secondary)' }}
+                >
+                  {activeTab === 'machines'
+                    ? 'States, outputs, and transitions across coordinated Moore machines'
+                    : 'Chronological record of simulation transitions'}
+                </span>
+              </div>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Inspection views"
+              className="inline-flex items-center gap-1 rounded-lg border p-1"
+              style={{
+                backgroundColor: 'var(--color-surface-elevated)',
+                borderColor: 'var(--color-border)',
+              }}
             >
-              <FiFileText
-                size={15}
-                aria-hidden="true"
-                className="shrink-0"
-                style={{
-                  color:
-                    activeTab === 'logs'
-                      ? 'var(--color-primary-text)'
-                      : 'var(--color-text-muted)',
-                }}
-              />
-              <span>Transition Logs</span>
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'machines'}
+                onClick={() => setActiveTab('machines')}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-all duration-150"
+                style={activeTab === 'machines' ? activeTabStyle : inactiveTabStyle}
+              >
+                <FiGitBranch size={13} aria-hidden="true" className="shrink-0" />
+                <span>FSM Diagrams</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'logs'}
+                onClick={() => setActiveTab('logs')}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-all duration-150"
+                style={activeTab === 'logs' ? activeTabStyle : inactiveTabStyle}
+              >
+                <FiFileText size={13} aria-hidden="true" className="shrink-0" />
+                <span>Transition Logs</span>
+                <span
+                  className="rounded-full px-1.5 py-px text-[10px] font-bold tabular-nums"
+                  style={{
+                    backgroundColor:
+                      activeTab === 'logs'
+                        ? 'rgba(0, 0, 0, 0.16)'
+                        : 'var(--color-surface)',
+                    color:
+                      activeTab === 'logs'
+                        ? 'var(--color-text-inverse)'
+                        : 'var(--color-text-muted)',
+                  }}
+                >
+                  {snapshot.logs.length}
+                </span>
+              </button>
+            </div>
           </div>
 
           {/* Tab Content */}
-          <div className="p-4 sm:p-6">
-
+          <div className="p-3.5 sm:p-4">
             {/* FSM Diagrams */}
             <section hidden={activeTab !== 'machines'}>
-              <div className="mb-5">
-                <div className="flex items-center gap-2">
-                  <FiGitBranch
-                    size={16}
-                    aria-hidden="true"
-                    className="shrink-0"
-                    style={{ color: 'var(--color-text-muted)' }}
-                  />
-                  <h3
-                    className="text-base font-bold"
-                    style={{ color: 'var(--color-text)' }}
-                  >
-                    Finite State Machines
-                  </h3>
-                </div>
-
-                <p
-                  className="mt-1 text-sm"
-                  style={{ color: 'var(--color-text-secondary)' }}
-                >
-                  Monitor the states and transitions of the three coordinated machines.
-                </p>
-              </div>
-
               <MachineDiagrams
                 graphs={graphs}
                 transitionTables={transitionTables}
@@ -289,30 +323,6 @@ function App() {
 
             {/* Transition Logs */}
             <section hidden={activeTab !== 'logs'}>
-              <div className="mb-5">
-                <div className="flex items-center gap-2">
-                  <FiFileText
-                    size={16}
-                    aria-hidden="true"
-                    className="shrink-0"
-                    style={{ color: 'var(--color-text-muted)' }}
-                  />
-                  <h3
-                    className="text-base font-bold"
-                    style={{ color: 'var(--color-text)' }}
-                  >
-                    Transition Logs
-                  </h3>
-                </div>
-
-                <p
-                  className="mt-1 text-sm"
-                  style={{ color: 'var(--color-text-secondary)' }}
-                >
-                  A chronological record of machine transitions and simulation events.
-                </p>
-              </div>
-
               <TransitionLogs logs={snapshot.logs} />
             </section>
           </div>
@@ -320,7 +330,7 @@ function App() {
 
         {/* Footer */}
         <footer
-          className="border-t pt-5 text-center text-xs"
+          className="border-t pt-3.5 text-center text-xs"
           style={{
             borderColor: 'var(--color-border)',
             color: 'var(--color-text-muted)',

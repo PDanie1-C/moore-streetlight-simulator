@@ -1,7 +1,9 @@
-
 import { useState } from 'react';
+import { FaCarSide } from 'react-icons/fa';
+import { FiArrowRight, FiFastForward, FiPlus, FiTrash2 } from 'react-icons/fi';
 
 import type { SimulationSnapshot } from '../../backend/types';
+import { getVehicleColor } from './road/roadTheme';
 
 interface Props {
   snapshot: SimulationSnapshot;
@@ -11,7 +13,14 @@ interface Props {
   removeVehicle: (vehicleId: string) => void;
 }
 
-const zoneDirectionLabels: Record<string, string> = {
+const zoneDirectionShort: Record<string, string> = {
+  N_OUT: 'N',
+  E_OUT: 'E',
+  S_OUT: 'S',
+  W_OUT: 'W',
+};
+
+const zoneDirectionFull: Record<string, string> = {
   N_OUT: 'North',
   E_OUT: 'East',
   S_OUT: 'South',
@@ -28,7 +37,7 @@ function InfraredVehicleControls({
   const [selectedZone, setSelectedZone] = useState('');
 
   const validSelectedZone = snapshot.zones.some(
-    (zone) => zone.id === selectedZone
+    (zone) => zone.id === selectedZone,
   )
     ? selectedZone
     : '';
@@ -41,93 +50,78 @@ function InfraredVehicleControls({
     .filter((zone) => zone.occupied)
     .map((zone) => zone.zoneId);
 
-  const secondaryButtonStyle = {
-    backgroundColor: 'var(--color-surface-elevated)',
-    borderColor: 'var(--color-border)',
-    color: 'var(--color-text)',
-  };
-
   return (
-    <section
-      className="rounded-xl border p-4"
-      style={{
-        backgroundColor: 'var(--color-surface-panel)',
-        borderColor: 'var(--color-border)',
-      }}
-    >
-      <div className="mb-3">
-        <h4
-          className="font-semibold"
-          style={{ color: 'var(--color-text)' }}
-        >
-          Infrared Vehicle Detection
-        </h4>
-
-        <p
-          className="mt-1 text-xs"
-          style={{ color: 'var(--color-text-secondary)' }}
-        >
-          Simulate vehicle detection across road zones.
-        </p>
-      </div>
-
-      {/* IR Status */}
-      <div className="mb-3 grid grid-cols-2 gap-2">
-        <div
-          className="rounded-lg border p-3"
-          style={{
-            backgroundColor: 'var(--color-surface-elevated)',
-            borderColor: 'var(--color-border-subtle)',
-          }}
-        >
-          <p
-            className="text-xs"
-            style={{ color: 'var(--color-info)' }}
+    <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+      {/* COMPACT IR SUMMARY STRIP */}
+      <div
+        className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs"
+        style={{
+          backgroundColor: 'var(--color-surface-elevated)',
+          borderColor: 'var(--color-border)',
+        }}
+      >
+        <div className="flex items-center gap-2">
+          <span
+            className="text-[11px] font-semibold uppercase tracking-wider"
+            style={{ color: 'var(--color-text-muted)' }}
           >
-            Active Vehicles
-          </p>
-
-          <p
-            className="mt-1 text-xl font-bold"
-            style={{ color: 'var(--color-info)' }}
+            Active
+          </span>
+          <span
+            className="rounded-md border px-1.5 py-0.5 font-bold tabular-nums"
+            style={{
+              backgroundColor: 'var(--color-info-subtle)',
+              borderColor: 'var(--color-info)',
+              color: 'var(--color-info)',
+            }}
           >
             {snapshot.vehicles.length}
-          </p>
+          </span>
         </div>
 
-        <div
-          className="rounded-lg border p-3"
-          style={{
-            backgroundColor: 'var(--color-surface-elevated)',
-            borderColor: 'var(--color-border-subtle)',
-          }}
-        >
-          <p
-            className="text-xs"
-            style={{ color: 'var(--color-text-secondary)' }}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span
+            className="text-[11px] font-semibold uppercase tracking-wider"
+            style={{ color: 'var(--color-text-muted)' }}
           >
-            Occupied Zones (IR)
-          </p>
-
-          <p
-            className="mt-1 break-words text-sm font-bold"
-            style={{ color: 'var(--color-text)' }}
-          >
-            {occupiedZones.length > 0
-              ? occupiedZones.join(', ')
-              : 'All Clear'}
-          </p>
+            IR Occupied
+          </span>
+          {occupiedZones.length > 0 ? (
+            <div className="flex flex-wrap gap-1">
+              {occupiedZones.map((zoneId) => (
+                <span
+                  key={zoneId}
+                  className="rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+                  style={{
+                    backgroundColor: 'var(--color-primary-subtle)',
+                    borderColor: 'var(--color-primary-muted)',
+                    color: 'var(--color-primary-text)',
+                  }}
+                >
+                  {zoneId}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <span
+              className="text-[11px] font-medium"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
+              All Clear
+            </span>
+          )}
         </div>
       </div>
 
-      {/* Spawn Vehicle */}
-      <div className="flex flex-col gap-2 sm:flex-row">
+      {/* COMPACT SPAWN & STEP TOOLBAR */}
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
         <select
+          aria-label="Spawn zone"
           value={validSelectedZone}
           onChange={(event) => setSelectedZone(event.target.value)}
-          className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none"
+          className="min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 text-xs outline-none transition focus:ring-2"
           style={{
-            backgroundColor: 'var(--color-surface-elevated)',
+            backgroundColor: 'var(--color-surface-inset)',
             borderColor: 'var(--color-border)',
             color: 'var(--color-text)',
           }}
@@ -144,39 +138,45 @@ function InfraredVehicleControls({
         <button
           type="button"
           onClick={handleSpawnVehicle}
-          className="rounded-lg px-4 py-2 text-sm font-semibold transition hover:brightness-110 active:scale-[0.98]"
+          className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition hover:brightness-105 active:scale-[0.98]"
           style={{
             backgroundColor: 'var(--color-primary)',
+            borderColor: 'var(--color-primary)',
             color: 'var(--color-text-inverse)',
           }}
         >
-          + Spawn Vehicle
+          <FiPlus size={13} aria-hidden="true" />
+          <span>Spawn</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={stepAllVehicles}
+          disabled={snapshot.vehicles.length === 0}
+          className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+          style={{
+            backgroundColor: 'var(--color-surface-elevated)',
+            borderColor: 'var(--color-border)',
+            color: 'var(--color-text)',
+          }}
+          title="Move all vehicles one step forward"
+        >
+          <FiFastForward size={12} aria-hidden="true" />
+          <span>Step All</span>
         </button>
       </div>
 
-      {/* Move All */}
-      <button
-        type="button"
-        onClick={stepAllVehicles}
-        disabled={snapshot.vehicles.length === 0}
-        className="mt-2 w-full rounded-lg border px-4 py-2 text-sm font-medium transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-        style={secondaryButtonStyle}
-      >
-        Move All Vehicles
-      </button>
-
-      {/* Vehicle List */}
-      <div className="mt-4">
-        <div className="mb-2 flex items-center justify-between">
+      {/* COMPACT VEHICLE LIST WITH COLOR-MATCHED CAR ICONS */}
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+        <div className="flex shrink-0 items-center justify-between">
           <p
-            className="text-sm font-semibold"
-            style={{ color: 'var(--color-text)' }}
+            className="text-[11px] font-semibold uppercase tracking-wider"
+            style={{ color: 'var(--color-text-muted)' }}
           >
-            Vehicle List
+            Vehicles on Road
           </p>
-
           <span
-            className="text-xs"
+            className="text-[11px] tabular-nums"
             style={{ color: 'var(--color-text-muted)' }}
           >
             {snapshot.vehicles.length} total
@@ -185,108 +185,133 @@ function InfraredVehicleControls({
 
         {snapshot.vehicles.length === 0 ? (
           <div
-            className="rounded-lg border-2 border-dashed p-4 text-center"
-            style={{ borderColor: 'var(--color-border)' }}
+            className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed px-4 py-5 text-center"
+            style={{
+              backgroundColor: 'var(--color-surface-elevated)',
+              borderColor: 'var(--color-border)',
+            }}
           >
+            <FaCarSide
+              size={20}
+              aria-hidden="true"
+              className="mb-1.5 opacity-45"
+              style={{ color: 'var(--color-text-muted)' }}
+            />
             <p
-              className="text-sm"
+              className="text-xs font-medium"
               style={{ color: 'var(--color-text-secondary)' }}
             >
-              No vehicles detected.
+              No vehicles detected
             </p>
-
             <p
-              className="mt-1 text-xs"
+              className="mt-0.5 text-[11px]"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              Spawn a vehicle to activate an IR sensor.
+              Spawn a vehicle to trigger an IR sensor.
             </p>
           </div>
         ) : (
-          <div className="max-h-[360px] space-y-2 overflow-y-auto pr-1">
+          <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-0.5">
             {snapshot.vehicles.map((vehicle) => {
               const currentZone = snapshot.zones.find(
-                (zone) => zone.id === vehicle.zoneId
+                (zone) => zone.id === vehicle.zoneId,
               );
-
-              const availableNextZones =
-                currentZone?.nextZones ?? [];
-
-              const requiresRouteChoice =
-                availableNextZones.length > 1;
+              const availableNextZones = currentZone?.nextZones ?? [];
+              const requiresRouteChoice = availableNextZones.length > 1;
+              const carColor = getVehicleColor(vehicle.id);
 
               return (
                 <div
                   key={vehicle.id}
-                  className="rounded-lg border p-3"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-2 transition-colors"
                   style={{
                     backgroundColor: 'var(--color-surface-elevated)',
                     borderColor: 'var(--color-border)',
                   }}
                 >
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <div>
-                      <p
-                        className="text-sm font-semibold"
+                  {/* VEHICLE ICON + IDENTITY */}
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border"
+                      style={{
+                        backgroundColor: 'var(--color-surface)',
+                        borderColor: 'var(--color-border-subtle)',
+                        color: carColor,
+                      }}
+                    >
+                      <FaCarSide size={14} />
+                    </span>
+
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span
+                        className="text-xs font-bold"
                         style={{ color: 'var(--color-text)' }}
                       >
                         {vehicle.id}
-                      </p>
-
-                      <p
-                        className="text-xs"
-                        style={{ color: 'var(--color-text-secondary)' }}
+                      </span>
+                      <span
+                        className="rounded border px-1.5 py-px font-mono text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--color-surface)',
+                          borderColor: 'var(--color-border-subtle)',
+                          color: 'var(--color-text-secondary)',
+                        }}
                       >
-                        Currently in {vehicle.zoneId}
-                      </p>
+                        {vehicle.zoneId}
+                      </span>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => removeVehicle(vehicle.id)}
-                      className="rounded-md border px-3 py-1.5 text-xs font-semibold transition hover:brightness-110"
-                      style={{
-                        borderColor: 'var(--color-danger)',
-                        color: 'var(--color-danger)',
-                        backgroundColor: 'transparent',
-                      }}
-                    >
-                      Remove
-                    </button>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  {/* INLINE MOVEMENT + REMOVE ACTIONS */}
+                  <div className="flex flex-wrap items-center gap-1">
                     {requiresRouteChoice ? (
                       availableNextZones.map((nextZoneId) => (
                         <button
                           key={nextZoneId}
                           type="button"
-                          onClick={() =>
-                            stepVehicle(vehicle.id, nextZoneId)
-                          }
-                          className="rounded-md px-3 py-2 text-xs font-semibold transition hover:brightness-110"
+                          onClick={() => stepVehicle(vehicle.id, nextZoneId)}
+                          title={`Exit ${zoneDirectionFull[nextZoneId] ?? nextZoneId}`}
+                          className="rounded-md border px-2 py-1 text-[11px] font-bold transition hover:brightness-105"
                           style={{
                             backgroundColor: 'var(--color-primary)',
+                            borderColor: 'var(--color-primary)',
                             color: 'var(--color-text-inverse)',
                           }}
                         >
-                          Exit{' '}
-                          {zoneDirectionLabels[nextZoneId] ?? nextZoneId}
+                          {zoneDirectionShort[nextZoneId] ?? nextZoneId}
                         </button>
                       ))
                     ) : (
                       <button
                         type="button"
                         onClick={() => stepVehicle(vehicle.id)}
-                        className="rounded-md px-3 py-2 text-xs font-semibold transition hover:brightness-110"
+                        className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover)"
                         style={{
-                          backgroundColor: 'var(--color-surface-hover)',
+                          backgroundColor: 'var(--color-surface)',
+                          borderColor: 'var(--color-border)',
                           color: 'var(--color-text)',
                         }}
                       >
-                        Move →
+                        <span>Move</span>
+                        <FiArrowRight size={11} aria-hidden="true" />
                       </button>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => removeVehicle(vehicle.id)}
+                      aria-label={`Remove vehicle ${vehicle.id}`}
+                      title="Remove vehicle"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors hover:bg-(--color-danger-subtle)"
+                      style={{
+                        borderColor: 'var(--color-border)',
+                        color: 'var(--color-danger)',
+                        backgroundColor: 'transparent',
+                      }}
+                    >
+                      <FiTrash2 size={12} aria-hidden="true" />
+                    </button>
                   </div>
                 </div>
               );
@@ -294,7 +319,7 @@ function InfraredVehicleControls({
           </div>
         )}
       </div>
-    </section>
+    </div>
   );
 }
 
