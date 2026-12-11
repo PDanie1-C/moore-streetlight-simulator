@@ -16,6 +16,7 @@ import SequenceEvaluator from './components/simulation/SequenceEvaluator';
 import SimulationWorkspace from './components/simulation/SimulationWorkspace';
 import TransitionLogs from './components/simulation/TransitionLogs';
 
+import { useAnimatedFavicon } from './hooks/useAnimatedFavicon';
 import { useStreetlightSimulation } from './hooks/useStreetlightSimulation';
 
 export type ThemeMode = 'dark' | 'light';
@@ -25,6 +26,8 @@ const THEME_STORAGE_KEY = 'moore-light-theme';
 type LowerTab = 'logs' | 'definitions' | 'evaluator';
 
 function App() {
+  useAnimatedFavicon();
+
   const [showLanding, setShowLanding] = useState(true);
   const [lowerTab, setLowerTab] = useState<LowerTab>('logs');
 
