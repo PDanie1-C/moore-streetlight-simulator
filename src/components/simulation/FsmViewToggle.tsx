@@ -1,4 +1,5 @@
 import { FiGitBranch, FiGrid } from 'react-icons/fi';
+import Button from '../ui/Button';
 
 export type FsmViewMode = 'diagram' | 'table';
 
@@ -30,27 +31,29 @@ function FsmViewToggle({ activeView, onChange }: FsmViewToggleProps) {
         borderColor: 'var(--color-border)',
       }}
     >
-      <button
-        type="button"
+      <Button
+        variant="tab"
+        active={activeView === 'diagram'}
         onClick={() => onChange('diagram')}
         aria-pressed={activeView === 'diagram'}
-        className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-all duration-150"
+        className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold"
         style={activeView === 'diagram' ? activeStyle : inactiveStyle}
       >
         <FiGitBranch size={11} aria-hidden="true" />
         <span>Diagram</span>
-      </button>
+      </Button>
 
-      <button
-        type="button"
+      <Button
+        variant="tab"
+        active={activeView === 'table'}
         onClick={() => onChange('table')}
         aria-pressed={activeView === 'table'}
-        className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-all duration-150"
+        className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold"
         style={activeView === 'table' ? activeStyle : inactiveStyle}
       >
         <FiGrid size={11} aria-hidden="true" />
         <span>Table</span>
-      </button>
+      </Button>
     </div>
   );
 }

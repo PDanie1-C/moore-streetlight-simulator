@@ -10,6 +10,7 @@ import type {
 
 import type { ScenarioRunner } from '../../backend/scenarios';
 
+import Button from '../ui/Button';
 import AmbientLightControls from './AmbientLightControls';
 import InfraredVehicleControls from './InfraredVehicleControls';
 import DefenseScenarioControls from './DefenseScenarioControls';
@@ -105,13 +106,14 @@ function SensorControls({
           const isActive = activeTab === tab.id;
 
           return (
-            <button
+            <Button
               key={tab.id}
-              type="button"
+              variant="tab"
+              active={isActive}
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-xs font-semibold transition-all duration-150"
+              className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-xs font-semibold"
               style={{
                 backgroundColor: isActive
                   ? 'var(--color-primary)'
@@ -151,7 +153,7 @@ function SensorControls({
                   {tab.badge}
                 </span>
               )}
-            </button>
+            </Button>
           );
         })}
       </div>

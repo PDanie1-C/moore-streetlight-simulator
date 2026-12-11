@@ -13,6 +13,7 @@ import {
   type TransitionLogEntry,
 } from '../../backend/types';
 import { exportLogsToCsv, exportLogsToJson } from '../../backend';
+import Button from '../ui/Button';
 
 interface TransitionLogsProps {
   logs: TransitionLogEntry[];
@@ -181,12 +182,13 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
               const isSelected = machineFilter === option.value;
 
               return (
-                <button
+                <Button
                   key={option.value}
-                  type="button"
+                  variant="tab"
+                  active={isSelected}
                   onClick={() => handleFilterChange(option.value)}
                   aria-pressed={isSelected}
-                  className="rounded-md border px-2.5 py-1 text-xs font-semibold transition-all duration-150"
+                  className="rounded-md border px-2.5 py-1 text-xs font-semibold"
                   style={
                     isSelected
                       ? {
@@ -202,18 +204,18 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                   }
                 >
                   {option.label}
-                </button>
+                </Button>
               );
             })}
           </div>
 
           <div className="inline-flex items-center gap-1">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() => handleExport('csv')}
               disabled={filteredLogs.length === 0}
               title="Export filtered logs as CSV"
-              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 borderColor: 'var(--color-border)',
@@ -222,14 +224,14 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
             >
               <FiDownload size={12} aria-hidden="true" style={{ color: 'var(--color-primary-text)' }} />
               <span>Export CSV</span>
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() => handleExport('json')}
               disabled={filteredLogs.length === 0}
               title="Export filtered logs as JSON"
-              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 borderColor: 'var(--color-border)',
@@ -238,7 +240,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
             >
               <FiDownload size={12} aria-hidden="true" style={{ color: 'var(--color-primary-text)' }} />
               <span>JSON</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -413,11 +415,11 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
             aria-label="Transition log pagination"
             className="flex flex-wrap items-center gap-1"
           >
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
               disabled={safePage <= 1}
-              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 borderColor: 'var(--color-border)',
@@ -426,7 +428,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
             >
               <FiChevronLeft size={13} aria-hidden="true" />
               <span>Prev</span>
-            </button>
+            </Button>
 
             <div className="flex items-center gap-1">
               {pageItems.map((item, index) => {
@@ -446,12 +448,12 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                 const isCurrent = item === safePage;
 
                 return (
-                  <button
+                  <Button
                     key={item}
-                    type="button"
+                    variant={isCurrent ? 'primary' : 'secondary'}
                     onClick={() => setCurrentPage(item)}
                     aria-current={isCurrent ? 'page' : undefined}
-                    className="min-w-7 rounded-md border px-2 py-1 text-[11px] font-semibold tabular-nums transition-colors"
+                    className="min-w-7 rounded-md border px-2 py-1 text-[11px] font-semibold tabular-nums"
                     style={
                       isCurrent
                         ? {
@@ -467,18 +469,18 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                     }
                   >
                     {item}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
 
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() =>
                 setCurrentPage((page) => Math.min(totalPages, page + 1))
               }
               disabled={safePage >= totalPages}
-              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 borderColor: 'var(--color-border)',
@@ -487,7 +489,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
             >
               <span>Next</span>
               <FiChevronRight size={13} aria-hidden="true" />
-            </button>
+            </Button>
           </nav>
         )}
       </div>

@@ -109,3 +109,105 @@ body {
   box-shadow: 0 0 28px var(--landing-sky-cursor-core);
   transition: opacity 260ms ease;
 }
+
+/* =========================================
+   SUBTLE TAILORED BUTTON INTERACTIONS
+========================================= */
+
+.ui-btn {
+  cursor: pointer;
+  transition: var(--btn-transition);
+}
+
+.ui-btn:disabled {
+  cursor: not-allowed;
+}
+
+.ui-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Primary (Gold Accent) */
+.ui-btn-primary:not(:disabled):hover {
+  background-color: var(--color-primary-hover) !important;
+  border-color: var(--color-primary-hover) !important;
+  box-shadow: var(--btn-primary-hover-shadow);
+  transform: translateY(-0.5px);
+}
+
+.ui-btn-primary:not(:disabled):active {
+  background-color: var(--color-primary-active) !important;
+  border-color: var(--color-primary-active) !important;
+  transform: translateY(0);
+}
+
+/* Secondary (Elevated Neutral) */
+.ui-btn-secondary:not(:disabled):hover {
+  background-color: var(--color-surface-hover) !important;
+  border-color: var(--btn-secondary-hover-border) !important;
+  box-shadow: var(--btn-secondary-hover-shadow);
+  transform: translateY(-0.5px);
+}
+
+.ui-btn-secondary:not(:disabled):active {
+  transform: translateY(0);
+}
+
+/* Danger (Destructive / Reset) */
+.ui-btn-danger:not(:disabled):hover {
+  background-color: var(--color-danger-subtle) !important;
+  border-color: var(--btn-danger-hover-border) !important;
+  box-shadow: var(--btn-danger-hover-shadow);
+}
+
+.ui-btn-danger:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+/* Segmented Tabs */
+.ui-btn-tab:not(:disabled):not([data-active="true"]):hover {
+  background-color: var(--btn-tab-hover-bg) !important;
+  color: var(--color-text) !important;
+}
+
+.ui-btn-tab[data-active="true"]:not(:disabled):hover {
+  background-color: var(--color-primary-hover) !important;
+  border-color: var(--color-primary-hover) !important;
+  box-shadow: var(--btn-primary-hover-shadow);
+}
+
+/* Chips & Presets (Zones, Weather) */
+.ui-btn-chip:not(:disabled):not([data-active="true"]):hover {
+  background-color: var(--color-surface-hover) !important;
+  border-color: var(--btn-chip-hover-border) !important;
+  transform: translateY(-0.5px);
+}
+
+.ui-btn-chip[data-active="true"]:not(:disabled):hover {
+  box-shadow: var(--btn-chip-active-hover-shadow);
+}
+
+.ui-btn-chip:not(:disabled):active {
+  transform: translateY(0);
+}
+
+/* Ghost (HUD / Minimal Icon Controls) */
+.ui-btn-ghost:not(:disabled):hover {
+  background-color: var(--btn-ghost-hover-bg) !important;
+  color: var(--color-text) !important;
+}
+
+.ui-btn-ghost:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn {
+    transition: none;
+  }
+  .ui-btn:not(:disabled):hover,
+  .ui-btn:not(:disabled):active {
+    transform: none;
+  }
+}

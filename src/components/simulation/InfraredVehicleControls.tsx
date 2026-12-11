@@ -3,6 +3,7 @@ import { FaCarSide } from 'react-icons/fa';
 import { FiArrowRight, FiFastForward, FiPlus, FiTrash2 } from 'react-icons/fi';
 
 import type { SimulationSnapshot } from '../../backend/types';
+import Button from '../ui/Button';
 import { getVehicleColor } from './road/roadTheme';
 
 interface Props {
@@ -135,10 +136,10 @@ function InfraredVehicleControls({
           ))}
         </select>
 
-        <button
-          type="button"
+        <Button
+          variant="primary"
           onClick={handleSpawnVehicle}
-          className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition hover:brightness-105 active:scale-[0.98]"
+          className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold"
           style={{
             backgroundColor: 'var(--color-primary)',
             borderColor: 'var(--color-primary)',
@@ -147,13 +148,13 @@ function InfraredVehicleControls({
         >
           <FiPlus size={13} aria-hidden="true" />
           <span>Spawn</span>
-        </button>
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={stepAllVehicles}
           disabled={snapshot.vehicles.length === 0}
-          className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-40"
           style={{
             backgroundColor: 'var(--color-surface-elevated)',
             borderColor: 'var(--color-border)',
@@ -163,7 +164,7 @@ function InfraredVehicleControls({
         >
           <FiFastForward size={12} aria-hidden="true" />
           <span>Step All</span>
-        </button>
+        </Button>
       </div>
 
       {/* COMPACT VEHICLE LIST WITH COLOR-MATCHED CAR ICONS */}
@@ -267,12 +268,12 @@ function InfraredVehicleControls({
                   <div className="flex flex-wrap items-center gap-1">
                     {requiresRouteChoice ? (
                       availableNextZones.map((nextZoneId) => (
-                        <button
+                        <Button
                           key={nextZoneId}
-                          type="button"
+                          variant="primary"
                           onClick={() => stepVehicle(vehicle.id, nextZoneId)}
                           title={`Exit ${zoneDirectionFull[nextZoneId] ?? nextZoneId}`}
-                          className="rounded-md border px-2 py-1 text-[11px] font-bold transition hover:brightness-105"
+                          className="rounded-md border px-2 py-1 text-[11px] font-bold"
                           style={{
                             backgroundColor: 'var(--color-primary)',
                             borderColor: 'var(--color-primary)',
@@ -280,13 +281,13 @@ function InfraredVehicleControls({
                           }}
                         >
                           {zoneDirectionShort[nextZoneId] ?? nextZoneId}
-                        </button>
+                        </Button>
                       ))
                     ) : (
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
                         onClick={() => stepVehicle(vehicle.id)}
-                        className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover)"
+                        className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold"
                         style={{
                           backgroundColor: 'var(--color-surface)',
                           borderColor: 'var(--color-border)',
@@ -295,15 +296,15 @@ function InfraredVehicleControls({
                       >
                         <span>Move</span>
                         <FiArrowRight size={11} aria-hidden="true" />
-                      </button>
+                      </Button>
                     )}
 
-                    <button
-                      type="button"
+                    <Button
+                      variant="danger"
                       onClick={() => removeVehicle(vehicle.id)}
                       aria-label={`Remove vehicle ${vehicle.id}`}
                       title="Remove vehicle"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors hover:bg-(--color-danger-subtle)"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border"
                       style={{
                         borderColor: 'var(--color-border)',
                         color: 'var(--color-danger)',
@@ -311,7 +312,7 @@ function InfraredVehicleControls({
                       }}
                     >
                       <FiTrash2 size={12} aria-hidden="true" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );

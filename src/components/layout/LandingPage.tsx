@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FiArrowRight, FiMoon, FiSun } from 'react-icons/fi';
 
 import type { ThemeMode } from '../../App';
+import Button from '../ui/Button';
 import LandingSky from './landing/LandingSky';
 import LandingRoadScene from './landing/LandingRoadScene';
 
@@ -102,12 +103,12 @@ function LandingPage({ theme, onToggleTheme, onLaunch }: LandingPageProps) {
           <span>Group 6 &ndash; Automata and Language Theory</span>
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={onToggleTheme}
           disabled={isLaunching}
           aria-label={`Switch to ${isNight ? 'Morning (Light Mode)' : 'Night (Dark Mode)'}`}
-          className="inline-flex items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-60"
           style={{
             backgroundColor: 'var(--color-surface-elevated)',
             borderColor: 'var(--color-border-strong)',
@@ -132,7 +133,7 @@ function LandingPage({ theme, onToggleTheme, onLaunch }: LandingPageProps) {
           >
             {isNight ? 'Switch to Morning' : 'Switch to Night'}
           </span>
-        </button>
+        </Button>
       </header>
 
       {/* Center Hero */}
@@ -156,11 +157,11 @@ function LandingPage({ theme, onToggleTheme, onLaunch }: LandingPageProps) {
         </p>
 
         <div className="mt-8 flex flex-col items-center gap-3">
-          <button
-            type="button"
+          <Button
+            variant="primary"
             onClick={handleLaunch}
             disabled={isLaunching}
-            className="group inline-flex items-center gap-3 rounded-xl border px-7 py-3.5 text-sm font-bold tracking-wide transition-all duration-200 hover:brightness-105 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-75 sm:text-base"
+            className="group inline-flex items-center gap-3 rounded-xl border px-7 py-3.5 text-sm font-bold tracking-wide disabled:opacity-75 sm:text-base"
             style={{
               backgroundColor: 'var(--color-primary)',
               borderColor: 'var(--color-primary-active)',
@@ -178,7 +179,7 @@ function LandingPage({ theme, onToggleTheme, onLaunch }: LandingPageProps) {
                 isLaunching ? 'translate-x-2' : 'group-hover:translate-x-1'
               }`}
             />
-          </button>
+          </Button>
 
           <p
             className="text-xs"

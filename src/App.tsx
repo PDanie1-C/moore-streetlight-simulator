@@ -8,6 +8,7 @@ import SystemOverview from './components/layout/SystemOverview';
 import DashboardHeader from './components/layout/DashboardHeader';
 import LandingPage from './components/layout/LandingPage';
 import AmbientSpotlightBackground from './components/ui/AmbientSpotlightBackground';
+import Button from './components/ui/Button';
 import DashboardPanel from './components/ui/DashboardPanel';
 
 import FormalMachineDefinitions from './components/simulation/FormalMachineDefinitions';
@@ -196,13 +197,14 @@ function App() {
               ).map((tab) => {
                 const isActive = lowerTab === tab.id;
                 return (
-                  <button
+                  <Button
                     key={tab.id}
-                    type="button"
+                    variant="tab"
+                    active={isActive}
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setLowerTab(tab.id)}
-                    className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-all duration-150"
+                    className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold"
                     style={
                       isActive
                         ? {
@@ -233,7 +235,7 @@ function App() {
                         {tab.badge}
                       </span>
                     )}
-                  </button>
+                  </Button>
                 );
               })}
             </div>

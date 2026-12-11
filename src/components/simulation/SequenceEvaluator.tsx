@@ -18,6 +18,7 @@ import {
   type RoadConfig,
   type ZoneConfig,
 } from '../../backend/types';
+import Button from '../ui/Button';
 
 type EvaluatorMode = 'lux' | 'ir' | 'main' | 'coupled';
 
@@ -143,25 +144,26 @@ function SequenceEvaluator({ roadConfig, zones }: SequenceEvaluatorProps) {
           ).map((item) => {
             const isActive = mode === item.id;
             return (
-              <button
+              <Button
                 key={item.id}
-                type="button"
+                variant="tab"
+                active={isActive}
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setMode(item.id)}
-                className="rounded-md border px-2.5 py-1 text-xs font-semibold transition-all duration-150"
+                className="rounded-md border px-2.5 py-1 text-xs font-semibold"
                 style={isActive ? activePillStyle : inactivePillStyle}
               >
                 {item.label}
-              </button>
+              </Button>
             );
           })}
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="danger"
           onClick={handleClear}
-          className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-danger-subtle)"
+          className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold"
           style={{
             backgroundColor: 'var(--color-surface-elevated)',
             borderColor: 'var(--color-border)',
@@ -170,7 +172,7 @@ function SequenceEvaluator({ roadConfig, zones }: SequenceEvaluatorProps) {
         >
           <FiTrash2 size={12} aria-hidden="true" />
           <span>Clear Sequence</span>
-        </button>
+        </Button>
       </div>
 
       {/* INPUT BUILDER */}
@@ -191,11 +193,11 @@ function SequenceEvaluator({ roadConfig, zones }: SequenceEvaluatorProps) {
                 Append Input:
               </span>
               {currentAlphabet.map((input) => (
-                <button
+                <Button
                   key={input}
-                  type="button"
+                  variant="secondary"
                   onClick={() => handleAppendInput(input)}
-                  className="rounded-md border px-2 py-1 font-mono text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover)"
+                  className="rounded-md border px-2 py-1 font-mono text-[11px] font-semibold"
                   style={{
                     backgroundColor: 'var(--color-surface)',
                     borderColor: 'var(--color-border)',
@@ -203,7 +205,7 @@ function SequenceEvaluator({ roadConfig, zones }: SequenceEvaluatorProps) {
                   }}
                 >
                   + {input}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -260,8 +262,8 @@ function SequenceEvaluator({ roadConfig, zones }: SequenceEvaluatorProps) {
                     color: 'var(--color-text)',
                   }}
                 />
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
                   onClick={() =>
                     setCoupledEvents((prev) => [
                       ...prev,
@@ -273,7 +275,7 @@ function SequenceEvaluator({ roadConfig, zones }: SequenceEvaluatorProps) {
                 >
                   <FiPlay size={10} aria-hidden="true" />
                   <span>+ Lux Event</span>
-                </button>
+                </Button>
               </div>
 
               <span
@@ -301,15 +303,15 @@ function SequenceEvaluator({ roadConfig, zones }: SequenceEvaluatorProps) {
                   ))}
                 </select>
 
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
                   onClick={() =>
                     setCoupledEvents((prev) => [
                       ...prev,
                       { type: 'ir', zoneId: activeCoupledZone, input: 'DETECT' },
                     ])
                   }
-                  className="rounded-md border px-2 py-1 font-mono text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover)"
+                  className="rounded-md border px-2 py-1 font-mono text-[11px] font-semibold"
                   style={{
                     backgroundColor: 'var(--color-surface)',
                     borderColor: 'var(--color-border)',
@@ -317,17 +319,17 @@ function SequenceEvaluator({ roadConfig, zones }: SequenceEvaluatorProps) {
                   }}
                 >
                   + DETECT
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
                   onClick={() =>
                     setCoupledEvents((prev) => [
                       ...prev,
                       { type: 'ir', zoneId: activeCoupledZone, input: 'CLEAR' },
                     ])
                   }
-                  className="rounded-md border px-2 py-1 font-mono text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover)"
+                  className="rounded-md border px-2 py-1 font-mono text-[11px] font-semibold"
                   style={{
                     backgroundColor: 'var(--color-surface)',
                     borderColor: 'var(--color-border)',
@@ -335,7 +337,7 @@ function SequenceEvaluator({ roadConfig, zones }: SequenceEvaluatorProps) {
                   }}
                 >
                   + CLEAR
-                </button>
+                </Button>
               </div>
             </div>
 

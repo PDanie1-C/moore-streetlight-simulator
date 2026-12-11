@@ -6,6 +6,7 @@ import type {
   SimulationTransitionTables,
 } from '../../backend/types';
 
+import Button from '../ui/Button';
 import FsmViewToggle, { type FsmViewMode } from './FsmViewToggle';
 import MachineDiagram from './MachineDiagram';
 import TransitionTableView from './TransitionTableView';
@@ -114,13 +115,14 @@ function MachineDiagrams({
             const isActive = activeMachine === tab.id;
 
             return (
-              <button
+              <Button
                 key={tab.id}
-                type="button"
+                variant="tab"
+                active={isActive}
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveMachine(tab.id)}
-                className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-xs font-semibold transition-all duration-150"
+                className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-xs font-semibold"
                 style={isActive ? activePillStyle : inactivePillStyle}
               >
                 <span
@@ -148,7 +150,7 @@ function MachineDiagrams({
                 >
                   {tab.badge}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -184,12 +186,13 @@ function MachineDiagrams({
                 const isOccupied = graph.activeState === 'Zone Occupied';
 
                 return (
-                  <button
+                  <Button
                     key={zoneId}
-                    type="button"
+                    variant="chip"
+                    active={isSelected}
                     onClick={() => setSelectedZone(zoneId)}
                     aria-pressed={isSelected}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold transition-colors"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold"
                     style={{
                       backgroundColor: isSelected
                         ? 'var(--color-primary)'
@@ -213,7 +216,7 @@ function MachineDiagrams({
                       }}
                     />
                     {zoneId}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -250,12 +253,13 @@ function MachineDiagrams({
                 const isFull = graph.activeOutput.zoneLight === 'full';
 
                 return (
-                  <button
+                  <Button
                     key={zoneId}
-                    type="button"
+                    variant="chip"
+                    active={isSelected}
                     onClick={() => setSelectedZone(zoneId)}
                     aria-pressed={isSelected}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold transition-colors"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold"
                     style={{
                       backgroundColor: isSelected
                         ? 'var(--color-primary)'
@@ -281,7 +285,7 @@ function MachineDiagrams({
                       }}
                     />
                     {zoneId}
-                  </button>
+                  </Button>
                 );
               })}
             </div>

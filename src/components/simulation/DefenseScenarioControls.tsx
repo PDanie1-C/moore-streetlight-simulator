@@ -16,6 +16,7 @@ import type {
 } from '../../backend/types';
 
 import type { ScenarioRunner } from '../../backend/scenarios';
+import Button from '../ui/Button';
 
 interface Props {
   scenarios: readonly ScenarioDefinition[];
@@ -92,11 +93,11 @@ function DefenseScenarioControls({
             Defense Scenario
           </label>
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={handleVerifyAll}
             title="Run all defense scenarios in batch"
-            className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold transition-colors hover:bg-(--color-surface-hover)"
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold"
             style={{
               backgroundColor: 'var(--color-surface)',
               borderColor: 'var(--color-border)',
@@ -105,7 +106,7 @@ function DefenseScenarioControls({
           >
             <FiShield size={10} aria-hidden="true" />
             <span>Verify All</span>
-          </button>
+          </Button>
         </div>
 
         {batchResults && (
@@ -127,13 +128,13 @@ function DefenseScenarioControls({
               {batchResults.filter((r) => r.passed).length} /{' '}
               {batchResults.length} scenarios passed
             </span>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={() => setBatchResults(null)}
-              className="text-[10px] underline opacity-80 hover:opacity-100"
+              className="rounded px-1.5 py-0.5 text-[10px] underline opacity-85 hover:opacity-100"
             >
               Dismiss
-            </button>
+            </Button>
           </div>
         )}
 
@@ -170,44 +171,44 @@ function DefenseScenarioControls({
 
       {/* COMPACT EXECUTION TOOLBAR */}
       <div className="grid shrink-0 grid-cols-2 gap-1.5 @[330px]:grid-cols-4">
-        <button
-          type="button"
+        <Button
+          variant="primary"
           onClick={handleStart}
           disabled={!selectedScenario}
-          className="inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-40"
           style={primaryButtonStyle}
         >
           <FiPlay size={12} aria-hidden="true" />
           <span>Start</span>
-        </button>
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={nextScenarioStep}
           disabled={!isStarted || isDone}
-          className="inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-40"
           style={neutralButtonStyle}
         >
           <FiSkipForward size={12} aria-hidden="true" />
           <span>Step</span>
-        </button>
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={runRemainingScenarioSteps}
           disabled={!isStarted || isDone}
-          className="inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-40"
           style={neutralButtonStyle}
         >
           <FiFastForward size={12} aria-hidden="true" />
           <span>Run All</span>
-        </button>
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="danger"
           onClick={resetScenario}
           disabled={!isStarted}
-          className="inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-danger-subtle) disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-40"
           style={{
             backgroundColor: 'var(--color-surface-elevated)',
             borderColor: 'var(--color-border)',
@@ -216,7 +217,7 @@ function DefenseScenarioControls({
         >
           <FiRotateCcw size={12} aria-hidden="true" />
           <span>Reset</span>
-        </button>
+        </Button>
       </div>
 
       {/* EMPTY STATE */}

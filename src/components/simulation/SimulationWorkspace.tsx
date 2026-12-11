@@ -13,6 +13,7 @@ import type {
 import type { ScenarioRunner } from '../../backend/scenarios';
 
 import DashboardPanel from '../ui/DashboardPanel';
+import Button from '../ui/Button';
 import FsmViewToggle, { type FsmViewMode } from './FsmViewToggle';
 import MachineDiagrams from './MachineDiagrams';
 import RoadConfigurationSelector from './RoadConfigurationSelector';
@@ -127,10 +128,10 @@ function SimulationWorkspace({
           className="overflow-hidden"
           style={panelHeightStyle}
           headerAction={
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={reset}
-              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover)"
+              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 borderColor: 'var(--color-border-strong)',
@@ -144,7 +145,7 @@ function SimulationWorkspace({
                 style={{ color: 'var(--color-text-secondary)' }}
               />
               <span>Reset</span>
-            </button>
+            </Button>
           }
         >
           <SensorControls

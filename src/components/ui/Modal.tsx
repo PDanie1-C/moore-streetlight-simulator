@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { FiX } from 'react-icons/fi';
+import Button from './Button';
 
 interface ModalProps {
   open: boolean;
@@ -100,11 +101,11 @@ function Modal({
             )}
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={onClose}
             aria-label="Close modal"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors hover:bg-(--color-surface-hover)"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
             style={{
               backgroundColor: 'var(--color-surface)',
               borderColor: 'var(--color-border)',
@@ -112,7 +113,7 @@ function Modal({
             }}
           >
             <FiX size={16} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>

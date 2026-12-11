@@ -1,5 +1,6 @@
 import type { ThemeMode } from '../../App';
 import { FiHome, FiMoon, FiSun } from 'react-icons/fi';
+import Button from '../ui/Button';
 
 interface DashboardHeaderProps {
   onReturnHome: () => void;
@@ -52,10 +53,10 @@ function DashboardHeader({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={onReturnHome}
-            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover)"
+            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold"
             style={{
               backgroundColor: 'var(--color-surface-elevated)',
               borderColor: 'var(--color-border-strong)',
@@ -69,14 +70,14 @@ function DashboardHeader({
               style={{ color: 'var(--color-text-secondary)' }}
             />
             <span>Title Screen</span>
-          </button>
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={onToggleTheme}
             aria-label={`Switch to ${isLight ? 'dark' : 'light'} mode`}
             aria-pressed={isLight}
-            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover)"
+            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold"
             style={{
               backgroundColor: 'var(--color-surface-elevated)',
               borderColor: 'var(--color-border-strong)',
@@ -91,7 +92,7 @@ function DashboardHeader({
               {isLight ? <FiSun size={14} /> : <FiMoon size={14} />}
             </span>
             <span>{isLight ? 'Light Mode' : 'Dark Mode'}</span>
-          </button>
+          </Button>
         </div>
       </div>
     </header>

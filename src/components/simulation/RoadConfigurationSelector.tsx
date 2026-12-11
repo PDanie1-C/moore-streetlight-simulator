@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 
 import type { RoadConfig, RoadType } from '../../backend/types';
+import Button from '../ui/Button';
 
 interface RoadConfigurationSelectorProps {
   currentConfig: RoadConfig;
@@ -156,16 +157,16 @@ function RoadConfigurationSelector({
           </div>
         )}
 
-        <button
-          type="button"
+        <Button
+          variant="primary"
           onClick={handleApply}
           disabled={isApplyDisabled}
           title="Applying a different road layout resets the simulation"
-          className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed"
+          className="rounded-lg border px-3 py-1.5 text-xs font-semibold"
           style={applyButtonStyle}
         >
           Apply
-        </button>
+        </Button>
       </div>
 
       <p

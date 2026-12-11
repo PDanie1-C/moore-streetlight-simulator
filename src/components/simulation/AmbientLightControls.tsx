@@ -9,6 +9,7 @@ import {
 
 import { WEATHER_PRESETS } from '../../backend/luxClassifier';
 import type { SimulationSnapshot, WeatherPreset } from '../../backend/types';
+import Button from '../ui/Button';
 
 interface Props {
   snapshot: SimulationSnapshot;
@@ -212,13 +213,14 @@ function AmbientLightControls({ snapshot, setLux, setWeatherPreset }: Props) {
             const isActive = snapshot.weatherPreset === preset.value;
 
             return (
-              <button
+              <Button
                 key={preset.value}
-                type="button"
+                variant="chip"
+                active={isActive}
                 onClick={() => setWeatherPreset(preset.value)}
                 title={preset.description}
                 aria-pressed={isActive}
-                className="flex min-w-[82px] flex-1 basis-[calc(33.333%-6px)] flex-col items-center justify-center gap-0.5 rounded-lg border px-2 py-1.5 text-center transition-colors hover:bg-(--color-surface-hover) @[430px]:basis-[calc(20%-6px)]"
+                className="flex min-w-[82px] flex-1 basis-[calc(33.333%-6px)] flex-col items-center justify-center gap-0.5 rounded-lg border px-2 py-1.5 text-center @[430px]:basis-[calc(20%-6px)]"
                 style={{
                   backgroundColor: isActive
                     ? 'var(--color-primary-subtle)'
@@ -256,7 +258,7 @@ function AmbientLightControls({ snapshot, setLux, setWeatherPreset }: Props) {
                 >
                   {preset.lux} lux
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>

@@ -3,6 +3,7 @@ import { FiCpu, FiRadio, FiSun } from 'react-icons/fi';
 
 import { getMachineDefinitions } from '../../backend';
 import type { AnyOutput, MachineKind } from '../../backend/types';
+import Button from '../ui/Button';
 import MachineOutputDisplay from './MachineOutputDisplay';
 
 const MACHINE_META: {
@@ -65,13 +66,14 @@ function FormalMachineDefinitions() {
             const def = definitions[meta.id];
 
             return (
-              <button
+              <Button
                 key={meta.id}
-                type="button"
+                variant="tab"
+                active={isSelected}
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setSelectedMachine(meta.id)}
-                className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-all duration-150"
+                className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold"
                 style={isSelected ? activePillStyle : inactivePillStyle}
               >
                 <span
@@ -86,7 +88,7 @@ function FormalMachineDefinitions() {
                   {meta.icon}
                 </span>
                 <span>{def.title}</span>
-              </button>
+              </Button>
             );
           })}
         </div>
