@@ -1,12 +1,19 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
-import { FiArrowRight, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import {
+  FiArrowRight,
+  FiChevronLeft,
+  FiChevronRight,
+  FiDownload,
+} from 'react-icons/fi';
 
 import {
   formatOutput,
   type MachineKind,
   type TransitionLogEntry,
 } from '../../backend/types';
+import { exportLogsToCsv, exportLogsToJson } from '../../backend';
+import Button from '../ui/Button';
 
 interface TransitionLogsProps {
   logs: TransitionLogEntry[];
@@ -115,9 +122,39 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
     setCurrentPage(1);
   };
 
+  const downloadFile = (content: string, filename: string, mimeType: string) => {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExport = (format: 'csv' | 'json') => {
+    if (filteredLogs.length === 0) return;
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    if (format === 'csv') {
+      downloadFile(
+        exportLogsToCsv(filteredLogs),
+        `streetlight-logs-${stamp}.csv`,
+        'text/csv;charset=utf-8',
+      );
+    } else {
+      downloadFile(
+        exportLogsToJson(filteredLogs, true),
+        `streetlight-logs-${stamp}.json`,
+        'application/json;charset=utf-8',
+      );
+    }
+  };
+
   return (
     <div className="space-y-3">
-      {/* COMPACT FILTER TOOLBAR */}
+      {/* COMPACT FILTER & EXPORT TOOLBAR */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p
           className="text-xs"
@@ -133,41 +170,78 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
           {displayedLogs.length === 1 ? 'entry' : 'entries'}
         </p>
 
-        <div
-          className="inline-flex items-center gap-1 rounded-lg border p-1"
-          style={{
-            backgroundColor: 'var(--color-surface-elevated)',
-            borderColor: 'var(--color-border)',
-          }}
-        >
-          {filterOptions.map((option) => {
-            const isSelected = machineFilter === option.value;
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="inline-flex items-center gap-1 rounded-lg border p-1"
+            style={{
+              backgroundColor: 'var(--color-surface-elevated)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
+            {filterOptions.map((option) => {
+              const isSelected = machineFilter === option.value;
 
-            return (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => handleFilterChange(option.value)}
-                aria-pressed={isSelected}
-                className="rounded-md border px-2.5 py-1 text-xs font-semibold transition-all duration-150"
-                style={
-                  isSelected
-                    ? {
-                        backgroundColor: 'var(--color-primary)',
-                        borderColor: 'var(--color-primary)',
-                        color: 'var(--color-text-inverse)',
-                      }
-                    : {
-                        backgroundColor: 'transparent',
-                        borderColor: 'transparent',
-                        color: 'var(--color-text-secondary)',
-                      }
-                }
-              >
-                {option.label}
-              </button>
-            );
-          })}
+              return (
+                <Button
+                  key={option.value}
+                  variant="tab"
+                  active={isSelected}
+                  onClick={() => handleFilterChange(option.value)}
+                  aria-pressed={isSelected}
+                  className="rounded-md border px-2.5 py-1 text-xs font-semibold"
+                  style={
+                    isSelected
+                      ? {
+                          backgroundColor: 'var(--color-primary)',
+                          borderColor: 'var(--color-primary)',
+                          color: 'var(--color-text-inverse)',
+                        }
+                      : {
+                          backgroundColor: 'transparent',
+                          borderColor: 'transparent',
+                          color: 'var(--color-text-secondary)',
+                        }
+                  }
+                >
+                  {option.label}
+                </Button>
+              );
+            })}
+          </div>
+
+          <div className="inline-flex items-center gap-1">
+            <Button
+              variant="secondary"
+              onClick={() => handleExport('csv')}
+              disabled={filteredLogs.length === 0}
+              title="Export filtered logs as CSV"
+              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-40"
+              style={{
+                backgroundColor: 'var(--color-surface-elevated)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text)',
+              }}
+            >
+              <FiDownload size={12} aria-hidden="true" style={{ color: 'var(--color-primary-text)' }} />
+              <span>Export CSV</span>
+            </Button>
+
+            <Button
+              variant="secondary"
+              onClick={() => handleExport('json')}
+              disabled={filteredLogs.length === 0}
+              title="Export filtered logs as JSON"
+              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-40"
+              style={{
+                backgroundColor: 'var(--color-surface-elevated)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text)',
+              }}
+            >
+              <FiDownload size={12} aria-hidden="true" style={{ color: 'var(--color-primary-text)' }} />
+              <span>JSON</span>
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -341,11 +415,11 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
             aria-label="Transition log pagination"
             className="flex flex-wrap items-center gap-1"
           >
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
               disabled={safePage <= 1}
-              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 borderColor: 'var(--color-border)',
@@ -354,7 +428,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
             >
               <FiChevronLeft size={13} aria-hidden="true" />
               <span>Prev</span>
-            </button>
+            </Button>
 
             <div className="flex items-center gap-1">
               {pageItems.map((item, index) => {
@@ -374,12 +448,12 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                 const isCurrent = item === safePage;
 
                 return (
-                  <button
+                  <Button
                     key={item}
-                    type="button"
+                    variant={isCurrent ? 'primary' : 'secondary'}
                     onClick={() => setCurrentPage(item)}
                     aria-current={isCurrent ? 'page' : undefined}
-                    className="min-w-7 rounded-md border px-2 py-1 text-[11px] font-semibold tabular-nums transition-colors"
+                    className="min-w-7 rounded-md border px-2 py-1 text-[11px] font-semibold tabular-nums"
                     style={
                       isCurrent
                         ? {
@@ -395,18 +469,18 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
                     }
                   >
                     {item}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
 
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() =>
                 setCurrentPage((page) => Math.min(totalPages, page + 1))
               }
               disabled={safePage >= totalPages}
-              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 borderColor: 'var(--color-border)',
@@ -415,7 +489,7 @@ function TransitionLogs({ logs }: TransitionLogsProps) {
             >
               <span>Next</span>
               <FiChevronRight size={13} aria-hidden="true" />
-            </button>
+            </Button>
           </nav>
         )}
       </div>

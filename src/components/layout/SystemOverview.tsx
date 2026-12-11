@@ -10,6 +10,7 @@ import {
 import { FaCarSide } from 'react-icons/fa';
 
 import type { SimulationSnapshot, ZoneLightLevel } from '../../backend/types';
+import Button from '../ui/Button';
 import Modal from '../ui/Modal';
 
 interface SystemOverviewProps {
@@ -207,10 +208,10 @@ function SystemOverview({ snapshot }: SystemOverviewProps) {
           </div>
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={() => setIsExpanded(true)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors hover:bg-(--color-surface-hover)"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold"
           style={{
             backgroundColor: 'var(--color-surface-elevated)',
             borderColor: 'var(--color-border-strong)',
@@ -223,7 +224,7 @@ function SystemOverview({ snapshot }: SystemOverviewProps) {
             style={{ color: 'var(--color-primary-text)' }}
           />
           <span>Expand</span>
-        </button>
+        </Button>
       </aside>
 
       {/* EXPANDED SYSTEM OVERVIEW MODAL */}

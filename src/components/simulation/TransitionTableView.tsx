@@ -22,10 +22,10 @@ function TransitionTableView<
   O extends AnyOutput,
 >({ table }: TransitionTableViewProps<S, I, O>) {
   return (
-    <div className="space-y-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       {/* COMPACT LIVE STATUS BAR */}
       <div
-        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border px-3.5 py-2.5 text-xs transition-colors duration-200"
+        className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors duration-200"
         style={{
           backgroundColor: 'var(--color-surface-elevated)',
           borderColor: 'var(--color-border)',
@@ -96,14 +96,14 @@ function TransitionTableView<
 
       {/* SIMPLE CLEAN TRANSITION TABLE */}
       <div
-        className="overflow-x-auto rounded-lg border transition-colors duration-200"
+        className="min-h-0 flex-1 overflow-auto rounded-lg border transition-colors duration-200"
         style={{
           backgroundColor: 'var(--color-surface)',
           borderColor: 'var(--color-border)',
         }}
       >
         <table className="w-full min-w-max border-collapse text-left text-xs">
-          <thead>
+          <thead className="sticky top-0 z-20">
             <tr
               className="border-b text-[11px] uppercase tracking-wider"
               style={{
@@ -294,7 +294,7 @@ function TransitionTableView<
 
       {/* MINIMAL LEGEND */}
       <div
-        className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]"
+        className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 text-[11px]"
         style={{ color: 'var(--color-text-muted)' }}
       >
         <span className="inline-flex items-center gap-1.5">

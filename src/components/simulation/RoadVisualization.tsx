@@ -4,6 +4,7 @@ import { Layer, Rect, Stage } from 'react-konva';
 import { FiMaximize2, FiMinus, FiPlus } from 'react-icons/fi';
 
 import type { SimulationSnapshot } from '../../backend/types';
+import Button from '../ui/Button';
 import { buildRoadSceneLayout } from './road/roadScene';
 import {
   getLuxEnvironment,
@@ -437,8 +438,8 @@ function RoadVisualization({ snapshot }: RoadVisualizationProps) {
             borderColor: 'var(--color-border)',
           }}
         >
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={() =>
               zoomAtPoint(
                 camera.scale / ZOOM_STEP,
@@ -449,11 +450,11 @@ function RoadVisualization({ snapshot }: RoadVisualizationProps) {
             disabled={camera.scale <= MIN_SCALE + 0.01}
             aria-label="Zoom out"
             title="Zoom out"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md disabled:opacity-40"
             style={{ color: 'var(--color-text)' }}
           >
             <FiMinus size={13} aria-hidden="true" />
-          </button>
+          </Button>
 
           <span
             className="min-w-11 text-center text-[11px] font-semibold tabular-nums"
@@ -462,8 +463,8 @@ function RoadVisualization({ snapshot }: RoadVisualizationProps) {
             {zoomPercent}%
           </span>
 
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={() =>
               zoomAtPoint(
                 camera.scale * ZOOM_STEP,
@@ -474,11 +475,11 @@ function RoadVisualization({ snapshot }: RoadVisualizationProps) {
             disabled={camera.scale >= MAX_SCALE - 0.01}
             aria-label="Zoom in"
             title="Zoom in"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-(--color-surface-hover) disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md disabled:opacity-40"
             style={{ color: 'var(--color-text)' }}
           >
             <FiPlus size={13} aria-hidden="true" />
-          </button>
+          </Button>
 
           <span
             aria-hidden="true"
@@ -486,16 +487,16 @@ function RoadVisualization({ snapshot }: RoadVisualizationProps) {
             style={{ backgroundColor: 'var(--color-border)' }}
           />
 
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={fitToViewport}
             title="Fit road to view"
-            className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition-colors hover:bg-(--color-surface-hover)"
+            className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-semibold"
             style={{ color: 'var(--color-primary-text)' }}
           >
             <FiMaximize2 size={11} aria-hidden="true" />
             <span>Fit</span>
-          </button>
+          </Button>
         </div>
       </div>
 

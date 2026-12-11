@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from 'react';
-import { FiCpu, FiGitBranch, FiGrid, FiRadio, FiSun } from 'react-icons/fi';
+import { FiCpu, FiRadio, FiSun } from 'react-icons/fi';
 
 import type {
   SimulationGraphs,
   SimulationTransitionTables,
 } from '../../backend/types';
 
+import Button from '../ui/Button';
+import FsmViewToggle, { type FsmViewMode } from './FsmViewToggle';
 import MachineDiagram from './MachineDiagram';
 import TransitionTableView from './TransitionTableView';
 
@@ -14,15 +16,23 @@ type MachineTab = 'lux' | 'ir' | 'main';
 interface MachineDiagramsProps {
   graphs: SimulationGraphs;
   transitionTables: SimulationTransitionTables;
+  view?: FsmViewMode;
+  onViewChange?: (view: FsmViewMode) => void;
 }
 
 function MachineDiagrams({
   graphs,
   transitionTables,
+  view,
+  onViewChange,
 }: MachineDiagramsProps) {
   const [activeMachine, setActiveMachine] = useState<MachineTab>('lux');
   const [selectedZone, setSelectedZone] = useState('');
-  const [activeView, setActiveView] = useState<'diagram' | 'table'>('diagram');
+  const [internalView, setInternalView] = useState<FsmViewMode>('diagram');
+
+  const isViewControlled = view !== undefined;
+  const activeView = view ?? internalView;
+  const handleViewChange = onViewChange ?? setInternalView;
 
   const irGraphs = Object.entries(graphs.ir);
   const mainGraphs = Object.entries(graphs.main);
@@ -58,19 +68,19 @@ function MachineDiagrams({
   }[] = [
     {
       id: 'lux',
-      label: 'Ambient Light',
+      label: 'Ambient',
       badge: graphs.lux.activeState,
       icon: <FiSun size={13} />,
     },
     {
       id: 'ir',
-      label: 'IR Detection',
+      label: 'IR Sensor',
       badge: `${occupiedCount}/${irGraphs.length}`,
       icon: <FiRadio size={13} />,
     },
     {
       id: 'main',
-      label: 'Main Controller',
+      label: 'Main FSM',
       badge: `${requestingCount} req`,
       icon: <FiCpu size={13} />,
     },
@@ -89,14 +99,13 @@ function MachineDiagrams({
   };
 
   return (
-    <div className="space-y-3">
-      {/* UNIFIED MACHINE + VIEW TOOLBAR */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {/* MACHINE SEGMENTED SWITCHER */}
+    <div className="@container flex min-h-0 flex-1 flex-col gap-2.5">
+      {/* MACHINE SEGMENTED TAB BAR (MATCHES CONTROL CENTER TABS) */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <div
           role="tablist"
           aria-label="Finite state machines"
-          className="flex flex-wrap items-center gap-1 rounded-lg border p-1"
+          className="grid min-w-0 flex-1 grid-cols-3 gap-1 rounded-lg border p-1"
           style={{
             backgroundColor: 'var(--color-surface-elevated)',
             borderColor: 'var(--color-border)',
@@ -106,13 +115,14 @@ function MachineDiagrams({
             const isActive = activeMachine === tab.id;
 
             return (
-              <button
+              <Button
                 key={tab.id}
-                type="button"
+                variant="tab"
+                active={isActive}
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveMachine(tab.id)}
-                className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-all duration-150"
+                className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-xs font-semibold"
                 style={isActive ? activePillStyle : inactivePillStyle}
               >
                 <span
@@ -126,9 +136,9 @@ function MachineDiagrams({
                 >
                   {tab.icon}
                 </span>
-                <span>{tab.label}</span>
+                <span className="truncate">{tab.label}</span>
                 <span
-                  className="hidden rounded-full px-1.5 py-px text-[10px] font-bold tabular-nums sm:inline-flex"
+                  className="hidden shrink-0 rounded-full px-1.5 py-px text-[10px] font-bold tabular-nums @[420px]:inline-flex"
                   style={{
                     backgroundColor: isActive
                       ? 'rgba(0, 0, 0, 0.16)'
@@ -140,72 +150,49 @@ function MachineDiagrams({
                 >
                   {tab.badge}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
 
-        {/* DIAGRAM / TABLE VIEW SWITCH */}
-        <div
-          className="inline-flex items-center gap-1 rounded-lg border p-1"
-          style={{
-            backgroundColor: 'var(--color-surface-elevated)',
-            borderColor: 'var(--color-border)',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setActiveView('diagram')}
-            aria-pressed={activeView === 'diagram'}
-            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-all duration-150"
-            style={activeView === 'diagram' ? activePillStyle : inactivePillStyle}
-          >
-            <FiGitBranch size={12} aria-hidden="true" />
-            <span>Diagram</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveView('table')}
-            aria-pressed={activeView === 'table'}
-            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-all duration-150"
-            style={activeView === 'table' ? activePillStyle : inactivePillStyle}
-          >
-            <FiGrid size={12} aria-hidden="true" />
-            <span>Transition Table</span>
-          </button>
-        </div>
+        {!isViewControlled && (
+          <FsmViewToggle
+            activeView={activeView}
+            onChange={handleViewChange}
+          />
+        )}
       </div>
 
       {/* COMPACT ZONE BAR FOR IR & MAIN MACHINES */}
       {activeMachine === 'ir' && irGraphs.length > 0 && (
         <div
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5"
+          className="flex shrink-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5"
           style={{
             backgroundColor: 'var(--color-surface-elevated)',
             borderColor: 'var(--color-border)',
           }}
         >
-          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-0.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
             <span
-              className="shrink-0 text-[11px] font-semibold uppercase tracking-wider"
+              className="shrink-0 text-[10px] font-semibold uppercase tracking-wider"
               style={{ color: 'var(--color-text-muted)' }}
             >
               Zone
             </span>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               {irGraphs.map(([zoneId, graph]) => {
                 const isSelected = activeZone?.[0] === zoneId;
                 const isOccupied = graph.activeState === 'Zone Occupied';
 
                 return (
-                  <button
+                  <Button
                     key={zoneId}
-                    type="button"
+                    variant="chip"
+                    active={isSelected}
                     onClick={() => setSelectedZone(zoneId)}
                     aria-pressed={isSelected}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] font-semibold transition-colors"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold"
                     style={{
                       backgroundColor: isSelected
                         ? 'var(--color-primary)'
@@ -229,49 +216,50 @@ function MachineDiagrams({
                       }}
                     />
                     {zoneId}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
           </div>
 
           <span
-            className="shrink-0 text-[11px]"
+            className="hidden shrink-0 text-[11px] tabular-nums @[380px]:inline"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            {occupiedCount} occupied &middot; {irGraphs.length} IR sensors
+            {occupiedCount}/{irGraphs.length} occ
           </span>
         </div>
       )}
 
       {activeMachine === 'main' && mainGraphs.length > 0 && (
         <div
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5"
+          className="flex shrink-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5"
           style={{
             backgroundColor: 'var(--color-surface-elevated)',
             borderColor: 'var(--color-border)',
           }}
         >
-          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-0.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
             <span
-              className="shrink-0 text-[11px] font-semibold uppercase tracking-wider"
+              className="shrink-0 text-[10px] font-semibold uppercase tracking-wider"
               style={{ color: 'var(--color-text-muted)' }}
             >
               Zone
             </span>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               {mainGraphs.map(([zoneId, graph]) => {
                 const isSelected = activeMainZone?.[0] === zoneId;
                 const isFull = graph.activeOutput.zoneLight === 'full';
 
                 return (
-                  <button
+                  <Button
                     key={zoneId}
-                    type="button"
+                    variant="chip"
+                    active={isSelected}
                     onClick={() => setSelectedZone(zoneId)}
                     aria-pressed={isSelected}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] font-semibold transition-colors"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold"
                     style={{
                       backgroundColor: isSelected
                         ? 'var(--color-primary)'
@@ -297,71 +285,72 @@ function MachineDiagrams({
                       }}
                     />
                     {zoneId}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
           </div>
 
           <span
-            className="shrink-0 text-[11px]"
+            className="hidden shrink-0 text-[11px] tabular-nums @[420px]:inline"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            {detectedCount} detected &middot; {advanceLitCount} advance-lit &middot;{' '}
-            {requestingCount} requesting
+            {detectedCount} det &middot; {advanceLitCount} adv &middot; {requestingCount} req
           </span>
         </div>
       )}
 
-      {/* ACTIVE VISUALIZATION */}
-      {activeMachine === 'lux' &&
-        (activeView === 'diagram' ? (
-          <MachineDiagram graph={graphs.lux} />
-        ) : (
-          <TransitionTableView table={transitionTables.lux} />
-        ))}
-
-      {activeMachine === 'ir' &&
-        (activeZone ? (
-          activeView === 'diagram' ? (
-            <MachineDiagram graph={activeZone[1]} />
+      {/* ACTIVE VISUALIZATION (FLEX-FILLS REMAINING PANEL HEIGHT) */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        {activeMachine === 'lux' &&
+          (activeView === 'diagram' ? (
+            <MachineDiagram graph={graphs.lux} />
           ) : (
-            <TransitionTableView table={transitionTables.ir[activeZone[0]]} />
-          )
-        ) : (
-          <p
-            className="rounded-lg border border-dashed p-5 text-center text-xs"
-            style={{
-              backgroundColor: 'var(--color-surface-elevated)',
-              borderColor: 'var(--color-border)',
-              color: 'var(--color-text-secondary)',
-            }}
-          >
-            No IR sensor machines are currently available.
-          </p>
-        ))}
+            <TransitionTableView table={transitionTables.lux} />
+          ))}
 
-      {activeMachine === 'main' &&
-        (activeMainZone ? (
-          activeView === 'diagram' ? (
-            <MachineDiagram graph={activeMainZone[1]} />
+        {activeMachine === 'ir' &&
+          (activeZone ? (
+            activeView === 'diagram' ? (
+              <MachineDiagram graph={activeZone[1]} />
+            ) : (
+              <TransitionTableView table={transitionTables.ir[activeZone[0]]} />
+            )
           ) : (
-            <TransitionTableView
-              table={transitionTables.main[activeMainZone[0]]}
-            />
-          )
-        ) : (
-          <p
-            className="rounded-lg border border-dashed p-5 text-center text-xs"
-            style={{
-              backgroundColor: 'var(--color-surface-elevated)',
-              borderColor: 'var(--color-border)',
-              color: 'var(--color-text-secondary)',
-            }}
-          >
-            No Main controller machines are currently available.
-          </p>
-        ))}
+            <p
+              className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-5 text-center text-xs"
+              style={{
+                backgroundColor: 'var(--color-surface-elevated)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text-secondary)',
+              }}
+            >
+              No IR sensor machines are currently available.
+            </p>
+          ))}
+
+        {activeMachine === 'main' &&
+          (activeMainZone ? (
+            activeView === 'diagram' ? (
+              <MachineDiagram graph={activeMainZone[1]} />
+            ) : (
+              <TransitionTableView
+                table={transitionTables.main[activeMainZone[0]]}
+              />
+            )
+          ) : (
+            <p
+              className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-5 text-center text-xs"
+              style={{
+                backgroundColor: 'var(--color-surface-elevated)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text-secondary)',
+              }}
+            >
+              No Main controller machines are currently available.
+            </p>
+          ))}
+      </div>
     </div>
   );
 }

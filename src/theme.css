@@ -49,6 +49,18 @@
   --color-focus: #F8D048;
   --color-selection: rgba(248, 208, 72, 0.25);
 
+  /* Button Hover & Interaction Tokens */
+  --btn-transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 180ms ease, transform 140ms ease;
+  --btn-primary-hover-shadow: 0 4px 14px rgba(248, 208, 72, 0.24);
+  --btn-secondary-hover-border: #786327;
+  --btn-secondary-hover-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  --btn-danger-hover-border: #e08677;
+  --btn-danger-hover-shadow: 0 3px 12px rgba(217, 120, 104, 0.2);
+  --btn-tab-hover-bg: rgba(245, 240, 220, 0.06);
+  --btn-chip-hover-border: #66521C;
+  --btn-chip-active-hover-shadow: 0 0 0 1px rgba(248, 208, 72, 0.35), 0 3px 10px rgba(248, 208, 72, 0.14);
+  --btn-ghost-hover-bg: rgba(245, 240, 220, 0.08);
+
   /* Shadows */
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
@@ -63,8 +75,9 @@
   --bg-ambient-vignette: rgba(0, 0, 0, 0.32);
 
   /* Layout Sizing */
-  --workspace-panel-height: 510px;
-  --fsm-diagram-height: 360px;
+  --dashboard-max-width: 1740px;
+  --workspace-panel-height: 530px;
+  --fsm-diagram-min-height: 250px;
 
   /* Road Scene Lux-Reactive Environment */
   --road-ambient-wait: #171613;
@@ -161,6 +174,18 @@
   --color-focus: #B58B19;
   --color-selection: rgba(248, 208, 72, 0.30);
 
+  /* Button Hover & Interaction Tokens */
+  --btn-transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 180ms ease, transform 140ms ease;
+  --btn-primary-hover-shadow: 0 4px 14px rgba(181, 139, 25, 0.26);
+  --btn-secondary-hover-border: #BFA86A;
+  --btn-secondary-hover-shadow: 0 3px 10px rgba(50, 40, 10, 0.09);
+  --btn-danger-hover-border: #B94F43;
+  --btn-danger-hover-shadow: 0 3px 10px rgba(185, 79, 67, 0.16);
+  --btn-tab-hover-bg: rgba(36, 32, 24, 0.055);
+  --btn-chip-hover-border: #CBB87A;
+  --btn-chip-active-hover-shadow: 0 0 0 1px rgba(181, 139, 25, 0.28), 0 3px 10px rgba(181, 139, 25, 0.14);
+  --btn-ghost-hover-bg: rgba(36, 32, 24, 0.07);
+
   /* Shadows */
   --shadow-sm: 0 2px 6px rgba(50, 40, 10, 0.05);
   --shadow-md: 0 6px 18px rgba(50, 40, 10, 0.08);
@@ -175,8 +200,9 @@
   --bg-ambient-vignette: rgba(80, 68, 36, 0.05);
 
   /* Layout Sizing */
-  --workspace-panel-height: 510px;
-  --fsm-diagram-height: 360px;
+  --dashboard-max-width: 1740px;
+  --workspace-panel-height: 530px;
+  --fsm-diagram-min-height: 250px;
 
   /* Road Scene Lux-Reactive Environment */
   --road-ambient-wait: #eae7dc;
