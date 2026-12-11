@@ -109,6 +109,11 @@ export function useStreetlightSimulation() {
   );
 
   // General simulation controls
+  const step = useCallback(() => {
+    simulator.step();
+    refresh();
+  }, [simulator, refresh]);
+
   const reset = useCallback(() => {
     simulator.reset();
     refresh();
@@ -201,6 +206,7 @@ export function useStreetlightSimulation() {
     stepAllVehicles,
     removeVehicle,
 
+    step,
     reset,
     setRoadConfig,
 

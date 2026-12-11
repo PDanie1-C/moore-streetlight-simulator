@@ -2,7 +2,7 @@ import './App.css';
 import './theme.css';
 
 import { useEffect, useState } from 'react';
-import { FiFileText } from 'react-icons/fi';
+import { FiBookOpen, FiFileText, FiTerminal } from 'react-icons/fi';
 
 import SystemOverview from './components/layout/SystemOverview';
 import DashboardHeader from './components/layout/DashboardHeader';
@@ -10,6 +10,8 @@ import LandingPage from './components/layout/LandingPage';
 import AmbientSpotlightBackground from './components/ui/AmbientSpotlightBackground';
 import DashboardPanel from './components/ui/DashboardPanel';
 
+import FormalMachineDefinitions from './components/simulation/FormalMachineDefinitions';
+import SequenceEvaluator from './components/simulation/SequenceEvaluator';
 import SimulationWorkspace from './components/simulation/SimulationWorkspace';
 import TransitionLogs from './components/simulation/TransitionLogs';
 
@@ -19,8 +21,11 @@ export type ThemeMode = 'dark' | 'light';
 
 const THEME_STORAGE_KEY = 'moore-light-theme';
 
+type LowerTab = 'logs' | 'definitions' | 'evaluator';
+
 function App() {
   const [showLanding, setShowLanding] = useState(true);
+  const [lowerTab, setLowerTab] = useState<LowerTab>('logs');
 
   // Dark mode is the default in your CSS variables; light mode uses [data-theme="light"].
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -136,27 +141,112 @@ function App() {
           resetScenario={resetScenario}
         />
 
-        {/* Lower Section: Transition Logs */}
+        {/* Lower Section: Transition Logs, Formal Machine Definitions & Sequence Evaluator */}
         <DashboardPanel
           id="transition-logs"
-          title="Transition Logs"
-          description="Chronological record of simulation transitions across all machines."
-          icon={<FiFileText size={15} />}
+          title={
+            lowerTab === 'logs'
+              ? 'Transition Logs'
+              : lowerTab === 'definitions'
+                ? 'Formal Machine Definitions'
+                : 'Sequence Evaluator'
+          }
+          description={
+            lowerTab === 'logs'
+              ? 'Chronological record of simulation transitions across all machines.'
+              : lowerTab === 'definitions'
+                ? 'Formal 6-tuple specifications (Q, Σ, Δ, δ, q₀, λ) for the three Moore machines.'
+                : 'JFLAP-compatible fast-run evaluator for standalone and coupled input sequences.'
+          }
+          icon={
+            lowerTab === 'logs' ? (
+              <FiFileText size={15} />
+            ) : lowerTab === 'definitions' ? (
+              <FiBookOpen size={15} />
+            ) : (
+              <FiTerminal size={15} />
+            )
+          }
           headerAction={
-            <span
-              className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums"
+            <div
+              role="tablist"
+              aria-label="Lower inspection tabs"
+              className="inline-flex flex-wrap items-center gap-1 rounded-lg border p-0.5"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 borderColor: 'var(--color-border)',
-                color: 'var(--color-text-secondary)',
               }}
             >
-              {snapshot.logs.length}{' '}
-              {snapshot.logs.length === 1 ? 'entry' : 'entries'}
-            </span>
+              {(
+                [
+                  {
+                    id: 'logs',
+                    label: 'Transition Logs',
+                    badge: String(snapshot.logs.length),
+                  },
+                  {
+                    id: 'definitions',
+                    label: 'Formal Machine Definitions',
+                  },
+                  {
+                    id: 'evaluator',
+                    label: 'Sequence Evaluator',
+                  },
+                ] as { id: LowerTab; label: string; badge?: string }[]
+              ).map((tab) => {
+                const isActive = lowerTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setLowerTab(tab.id)}
+                    className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-all duration-150"
+                    style={
+                      isActive
+                        ? {
+                            backgroundColor: 'var(--color-primary)',
+                            borderColor: 'var(--color-primary)',
+                            color: 'var(--color-text-inverse)',
+                          }
+                        : {
+                            backgroundColor: 'transparent',
+                            borderColor: 'transparent',
+                            color: 'var(--color-text-secondary)',
+                          }
+                    }
+                  >
+                    <span>{tab.label}</span>
+                    {tab.badge && (
+                      <span
+                        className="rounded-full px-1.5 py-px text-[10px] font-bold tabular-nums"
+                        style={{
+                          backgroundColor: isActive
+                            ? 'rgba(0, 0, 0, 0.16)'
+                            : 'var(--color-surface)',
+                          color: isActive
+                            ? 'var(--color-text-inverse)'
+                            : 'var(--color-text-muted)',
+                        }}
+                      >
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           }
         >
-          <TransitionLogs logs={snapshot.logs} />
+          {lowerTab === 'logs' && <TransitionLogs logs={snapshot.logs} />}
+          {lowerTab === 'definitions' && <FormalMachineDefinitions />}
+          {lowerTab === 'evaluator' && (
+            <SequenceEvaluator
+              roadConfig={snapshot.roadConfig}
+              zones={snapshot.zones}
+            />
+          )}
         </DashboardPanel>
 
         {/* Footer */}

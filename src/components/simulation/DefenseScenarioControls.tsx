@@ -4,10 +4,12 @@ import {
   FiFastForward,
   FiPlay,
   FiRotateCcw,
+  FiShield,
   FiSkipForward,
   FiXCircle,
 } from 'react-icons/fi';
 
+import { runAllScenarios } from '../../backend';
 import type {
   ScenarioDefinition,
   ScenarioRunResult,
@@ -39,6 +41,9 @@ function DefenseScenarioControls({
   const [selectedScenarioId, setSelectedScenarioId] = useState(
     scenarios[0]?.id ?? '',
   );
+  const [batchResults, setBatchResults] = useState<ScenarioRunResult[] | null>(
+    null,
+  );
 
   const selectedScenario = scenarios.find(
     (scenario) => scenario.id === selectedScenarioId,
@@ -50,6 +55,10 @@ function DefenseScenarioControls({
   const handleStart = () => {
     if (!selectedScenario) return;
     startScenario(selectedScenario);
+  };
+
+  const handleVerifyAll = () => {
+    setBatchResults(runAllScenarios());
   };
 
   const neutralButtonStyle = {
@@ -74,13 +83,59 @@ function DefenseScenarioControls({
           borderColor: 'var(--color-border)',
         }}
       >
-        <label
-          htmlFor="scenario-select"
-          className="block text-[11px] font-semibold uppercase tracking-wider"
-          style={{ color: 'var(--color-text-muted)' }}
-        >
-          Defense Scenario
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label
+            htmlFor="scenario-select"
+            className="block text-[11px] font-semibold uppercase tracking-wider"
+            style={{ color: 'var(--color-text-muted)' }}
+          >
+            Defense Scenario
+          </label>
+
+          <button
+            type="button"
+            onClick={handleVerifyAll}
+            title="Run all defense scenarios in batch"
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold transition-colors hover:bg-(--color-surface-hover)"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-primary-text)',
+            }}
+          >
+            <FiShield size={10} aria-hidden="true" />
+            <span>Verify All</span>
+          </button>
+        </div>
+
+        {batchResults && (
+          <div
+            className="flex flex-wrap items-center justify-between gap-1.5 rounded-md border px-2 py-1 text-[11px]"
+            style={{
+              backgroundColor: batchResults.every((r) => r.passed)
+                ? 'var(--color-success-subtle)'
+                : 'var(--color-danger-subtle)',
+              borderColor: batchResults.every((r) => r.passed)
+                ? 'var(--color-success)'
+                : 'var(--color-danger)',
+              color: batchResults.every((r) => r.passed)
+                ? 'var(--color-success)'
+                : 'var(--color-danger)',
+            }}
+          >
+            <span className="font-bold">
+              {batchResults.filter((r) => r.passed).length} /{' '}
+              {batchResults.length} scenarios passed
+            </span>
+            <button
+              type="button"
+              onClick={() => setBatchResults(null)}
+              className="text-[10px] underline opacity-80 hover:opacity-100"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         <select
           id="scenario-select"
