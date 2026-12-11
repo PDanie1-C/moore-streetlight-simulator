@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import type { ThemeMode } from '../../App';
-import { FiHome, FiMoon, FiSun } from 'react-icons/fi';
+import { FiHome, FiInfo, FiMoon, FiSun } from 'react-icons/fi';
 import Button from '../ui/Button';
+import HowToUseModal from './HowToUseModal';
 
 interface DashboardHeaderProps {
   onReturnHome: () => void;
@@ -13,10 +15,12 @@ function DashboardHeader({
   theme,
   onToggleTheme,
 }: DashboardHeaderProps) {
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
   const isLight = theme === 'light';
 
   return (
-    <header
+    <>
+      <header
       className="border-b px-4 py-2.5 transition-colors duration-200 sm:px-6"
       style={{
         backgroundColor: 'var(--color-surface-panel)',
@@ -93,9 +97,36 @@ function DashboardHeader({
             </span>
             <span>{isLight ? 'Light Mode' : 'Dark Mode'}</span>
           </Button>
+
+          <Button
+            variant="secondary"
+            onClick={() => setIsGuideOpen(true)}
+            aria-label="How to use the simulator"
+            title="How to use"
+            className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold"
+            style={{
+              backgroundColor: 'var(--color-surface-elevated)',
+              borderColor: 'var(--color-border-strong)',
+              color: 'var(--color-text)',
+            }}
+          >
+            <FiInfo
+              size={14}
+              aria-hidden="true"
+              className="shrink-0"
+              style={{ color: 'var(--color-primary-text)' }}
+            />
+            <span className="hidden sm:inline">How to Use</span>
+          </Button>
         </div>
       </div>
     </header>
+
+      <HowToUseModal
+        open={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
+      />
+    </>
   );
 }
 
